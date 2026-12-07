@@ -1,25 +1,122 @@
 # Research question
 
-Which prior distributions over individual LASSO penalty rates produce estimators with oracle properties in regular GLMs, and under what conditions do EM iterations achieve them?
+## Primary research problem
 
-## Candidate model, not yet confirmed as the intended implementation
+Under what conditions on a hierarchical prior family, its data-driven hyperparameter estimation procedure, the design matrix, and the initialization does an EM-based coefficient-specific LASSO estimator in a generalized linear model satisfy the oracle properties **without cross-validation or externally prescribed sample-size-dependent hyperparameters**?
 
-For fixed $p$ and total log likelihood, consider independent positive rates $\lambda_j$ with common prior $\pi_n$ and conditional Laplace coefficients $\beta_j \mid \lambda_j \sim \mathrm{Laplace}(0,\mathrm{rate}=\lambda_j)$. With $\lambda$ latent in a marginal MAP EM formulation (unit dispersion), the one-step weight at $t=\lvert\beta_j\rvert$ is
+The prior family is fixed, but its shared hyperparameters are unknown and must be estimated from the data. The effective prior may therefore change with sample size through its estimated hyperparameters. Derive this behavior from the estimation procedure; do not assume the desired oracle rates as a substitute for proving them.
+
+## Candidate hierarchical model
+
+For fixed $p$, positive rates $\lambda_j$, unit dispersion initially, and total log-likelihood $\ell_n$, consider
 
 $$
-w_n(t)
-=
-\frac{\int \lambda^{2}\exp(-t\lambda)\,d\pi_n(\lambda)}{\int \lambda\exp(-t\lambda)\,d\pi_n(\lambda)}.
+Y_i\mid x_i,\beta\sim \mathrm{GLM},\qquad
+\beta_j\mid\lambda_j\sim\mathrm{Laplace}(0,\mathrm{rate}=\lambda_j),\qquad
+\lambda_j\mid\theta\overset{\mathrm{iid}}{\sim}\pi_\theta.
 $$
 
-For a root-$n$ consistent initializer, investigate conditions ensuring $w_n(t)/\sqrt{n}$ vanishes at fixed positive $t$ and diverges at $t=c/\sqrt{n}$ for every $c>0$. Monotonicity can connect deterministic bounds to stochastic pilot rates. Establish weighted LASSO selection and asymptotic normality separately under explicit assumptions. Treat $t=0$ moment finiteness and existence of exact M-steps explicitly.
+The common hyperparameter vector $\theta$ is unknown. The individual latent rates need not be marginally independent if a common random hyperparameter is integrated out. Let $S=\{j:\beta_j^0\ne0\}$ denote the true support.
 
-## Research frontier
+For a plug-in hyperparameter estimate $\widehat\theta_n$ and a root-$n$ consistent pilot $\widetilde\beta_n$, define
 
-- Verify exact intended EM objective and updates.
-- Literature antecedent **generalized double Pareto** (Armagan–Dunson–Lee 2013) is now digested in LeanWiki (`src:armagan2013gdp`): $\mathrm{Gamma}(\alpha,\eta)$ mixer yields EM weights $(\alpha+1)/(\lvert\beta_j\rvert/\sigma+\eta)$ and Gaussian one-step / MAP oracle theorems under $n$-dependent hyperparameters. Remaining: map those rates onto $w_n(t)$, check fixed-$(\alpha,\eta)$ limitations, and extend beyond least squares.
-- Prove scalar/orthogonal cases and seek counterexamples.
-- Characterize prior classes, including fixed-prior limitations and Laplace-transform inverse design.
-- Distinguish one-step oracle results from EM convergence and global optimality.
+$$
+w(t;\theta)=
+\frac{\int_{(0,\infty)}\lambda^2 e^{-t\lambda}\,d\pi_\theta(\lambda)}
+{\int_{(0,\infty)}\lambda e^{-t\lambda}\,d\pi_\theta(\lambda)},
+\qquad
+\widehat w_{n,j}=w(|\widetilde\beta_{n,j}|;\widehat\theta_n).
+$$
 
-All mathematical claims above are research targets or candidate definitions, not formally verified theorems.
+The one-step estimator is a minimizer of
+
+$$
+-\ell_n(\beta)+\sum_{j=1}^p\widehat w_{n,j}|\beta_j|.
+$$
+
+For an EM/ECM scheme with latent $\lambda$, define the actual joint objective and updates, including the treatment of $\theta$, before asserting equivalence with this one-step estimator. If dispersion is estimated or a hyperprior is integrated out, derive the appropriate weight and objective rather than reusing the unit-dispersion plug-in formula without justification.
+
+## Target oracle properties
+
+In the regular fixed-$p$ regime, with limiting Fisher information $I$ positive definite, establish both
+
+$$
+\mathbb P(\widehat S_n=S)\to1,\qquad
+\sqrt n(\widehat\beta_{n,S}-\beta^0_S)\Rightarrow
+\mathcal N(0,I_{SS}^{-1}).
+$$
+
+Study sufficient and, where possible, necessary joint conditions on the prior family, the data-driven hyperparameter estimator and the design. For nonstandard designs, explicitly define the information-dependent scaling and the corresponding oracle benchmark. Distinguish these properties from oracle inequalities, exact finite-sample oracle recovery and algorithmic convergence.
+
+## Central proof obligations
+
+1. Define a mathematically well-posed hyperparameter learning procedure. Compare joint marginal MAP in $(\beta,\theta)$, empirical Bayes based on the marginal likelihood integrating out $\beta$ (and latent rates), and hierarchical estimation with a proper hyperprior. These are distinct estimators; do not silently identify them.
+2. Derive the asymptotic behavior of the estimated hyperparameters, including possible boundary limits, nonexistence of optima, and identifiability issues. In particular, fixed $p$ offers only finitely many coefficient-level observations; increasing $n$ does not automatically yield consistent estimation of population hyperparameters.
+3. Prove, refute, or characterize when the learned weights satisfy
+   $$
+   \widehat w_{n,j}/\sqrt n\xrightarrow{p}0\quad(j\in S),
+   \qquad
+   \widehat w_{n,j}/\sqrt n\xrightarrow{p}+\infty\quad(j\notin S).
+   $$
+   These are candidate sufficient weight conditions under regular fixed-$p$ design, not a universal necessary characterization. They must be consequences of the learning rule for a positive result.
+4. Prove a weighted-LASSO oracle theorem under explicit design and likelihood assumptions, using a restricted estimator and KKT witness if useful. Start with scalar and orthogonal Gaussian models, then nonorthogonal fixed-$p$ designs and regular GLMs. Address the design geometry and residual information. Increasing-$p$ regimes are separate extensions.
+5. Establish whether oracle behavior extends beyond one step to finite iterations, stationary points, and global optima. Monotonicity of EM alone does not establish these results.
+6. Investigate impossibility results for fixed proper priors and for particular hyperparameter estimation procedures, and seek counterexamples. Keep known sufficient rates for externally specified priors as benchmarks, not as the solution to automatic estimation.
+
+## Gamma mixing prior: first test case
+
+For $\pi_\theta=\mathrm{Gamma}(a,b)$ in shape-rate parameterization,
+
+$$
+w(t;a,b)=\frac{a+1}{b+t}.
+$$
+
+For the joint marginal MAP formulation with rates latent, the conditional moments are
+
+$$
+m_j=\frac{a+1}{b+|\beta_j|},\qquad
+r_j=\psi(a+1)-\log(b+|\beta_j|).
+$$
+
+The unconstrained Gamma hyperparameter M-step, when an interior maximizer exists, solves
+
+$$
+b_{\mathrm{new}}=\frac{a_{\mathrm{new}}}{\bar m},
+\qquad
+\log a_{\mathrm{new}}-\psi(a_{\mathrm{new}})
+=\log\bar m-\bar r.
+$$
+
+This is not the empirical Bayes marginal-likelihood update. Analyze its well-posedness before any convergence claims. In fact,
+
+$$
+p(\beta_j\mid a,b)=\frac{a b^a}{2(b+|\beta_j|)^{a+1}},
+\qquad
+p(0\mid a,b)=\frac{a}{2b}.
+$$
+
+With $a>0$ fixed and finite $\ell_n(0)$, the joint log objective at $\beta=0$ diverges as $b\downarrow0$. Unrestricted joint maximization thus has no finite global maximizer in this candidate model. Formalize this obstruction and investigate admissible remedies, without assuming they guarantee oracle properties.
+
+Benchmark sufficient Gamma rates for a root-$n$ pilot include
+
+$$
+a_n\to\infty,\qquad
+a_n/\sqrt n\to0,\qquad
+\sqrt n\,b_n/a_n\to0.
+$$
+
+The scientific question is whether suitable **estimated** hyperparameters satisfy such rates in probability (or alternative sufficient conditions), not whether one can prescribe these sequences. Any restrictions, hyperprior, or design/sample-size-dependent tuning used to achieve this must be explicit and justified.
+
+## Literature and research frontier
+
+- Armagan–Dunson–Lee (2013), generalized double Pareto: Gamma mixing and Gaussian oracle benchmarks under sample-size-dependent hyperparameters.
+- Polson–Scott, hierarchical duality: prior/penalty representations and Laplace transforms.
+- Zou (2006), Zou–Li (2008), Huang–Zhang (2012): adaptive penalization, one-step oracles and convex-loss/design theory.
+- Griffin–Brown, Bayesian Hyper-Lassos; Leng–Tran–Nott, Bayesian Adaptive Lasso; Johnson–Lin–Zeng, penalized estimating functions: assess overlap with automatic hyperparameter learning and oracle theory before claiming novelty.
+- Use LeanWiki for verified dependencies; see research/FRONTIER.md and research/REFERENCES.md. Prior characterization, fixed-prior impossibility, and inverse prior design remain supporting research directions.
+
+## Deliverables
+
+Produce precise mathematical statements, reusable Lean proofs, verified counterexamples, reproducible experiments and a manuscript. Document the exact estimator, hyperparameter learning rule, assumptions, and unresolved proof obligations.
+
+This specification states research targets and analytical observations, not formally verified theorems or established novelty.
