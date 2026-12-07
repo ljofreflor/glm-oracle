@@ -6,6 +6,14 @@ Under what conditions on a hierarchical prior family, its data-driven hyperparam
 
 The prior family is fixed, but its shared hyperparameters are unknown and must be estimated from the data. The effective prior may therefore change with sample size through its estimated hyperparameters. Derive this behavior from the estimation procedure; do not assume the desired oracle rates as a substitute for proving them.
 
+## Inverse prior design: primary existence and construction problem
+
+Do not assume a Gamma or any other named family. Find a proper prior family $\mathcal P=\{\pi_\theta:\theta\in\Theta\}$ and a well-posed data-driven learning rule $T$ such that $\widehat\theta_n=T(X_n,Y_n)$ produces oracle-compatible weights under explicitly stated design and likelihood regularity. Determine whether the class of such pairs $(\mathcal P,T)$ is nonempty, characterize it where possible, and construct at least one example or establish an impossibility theorem.
+
+Work backward from sufficient (and, when justified, necessary) statistical conditions to the induced weight functions and then to admissible probability measures. For a positive rate mixture, define $m_\theta(t)=\int\lambda e^{-t\lambda}\,d\pi_\theta(\lambda)$; when differentiable and positive, $w(t;\theta)=-(\log m_\theta)'(t)$. Investigate inverse construction via complete monotonicity and Laplace representation. A representing measure $\mu_\theta$ for a candidate function must admit recovery of a proper prior on positive rates: no mass at zero and $0<\int_{(0,\infty)}\lambda^{-1}\,d\mu_\theta<\infty$. Audit the relevant boundary and moment assumptions, including the behavior of weights at zero. Prove that the actual learning rule achieves the required stochastic conditions; do not encode desired rates into the rule and present them as learned.
+
+Distinguish regularity of the prior-induced penalty and estimation procedure from regularity of the likelihood/design: a prior does not in general make an unidentifiable design identifiable. Study joint conditions and state which assumptions are imposed on the design versus derived from the prior and learning rule.
+
 ## Candidate hierarchical model
 
 For fixed $p$, positive rates $\lambda_j$, unit dispersion initially, and total log-likelihood $\ell_n$, consider
@@ -63,7 +71,7 @@ Study sufficient and, where possible, necessary joint conditions on the prior fa
 5. Establish whether oracle behavior extends beyond one step to finite iterations, stationary points, and global optima. Monotonicity of EM alone does not establish these results.
 6. Investigate impossibility results for fixed proper priors and for particular hyperparameter estimation procedures, and seek counterexamples. Keep known sufficient rates for externally specified priors as benchmarks, not as the solution to automatic estimation.
 
-## Gamma mixing prior: first test case
+## Gamma mixing prior: optional benchmark and counterexample (not a preferred family)
 
 For $\pi_\theta=\mathrm{Gamma}(a,b)$ in shape-rate parameterization,
 
@@ -113,7 +121,7 @@ The scientific question is whether suitable **estimated** hyperparameters satisf
 - Polson–Scott, hierarchical duality: prior/penalty representations and Laplace transforms.
 - Zou (2006), Zou–Li (2008), Huang–Zhang (2012): adaptive penalization, one-step oracles and convex-loss/design theory.
 - Griffin–Brown, Bayesian Hyper-Lassos; Leng–Tran–Nott, Bayesian Adaptive Lasso; Johnson–Lin–Zeng, penalized estimating functions: assess overlap with automatic hyperparameter learning and oracle theory before claiming novelty.
-- Use LeanWiki for verified dependencies; see research/FRONTIER.md and research/REFERENCES.md. Prior characterization, fixed-prior impossibility, and inverse prior design remain supporting research directions.
+- Use LeanWiki for verified dependencies; see research/FRONTIER.md and research/REFERENCES.md. Inverse prior design and existence/characterization of admissible prior–learning-rule pairs are primary research directions. Fixed-prior impossibility and named-family examples provide supporting results.
 
 ## Deliverables
 
