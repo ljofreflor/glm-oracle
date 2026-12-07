@@ -2,7 +2,7 @@
 
 Mathematical research on oracle properties of GLM-LASSO with coefficient-specific regularization and data-driven prior hyperparameter estimation.
 
-The central question is whether a hierarchical prior family with unknown shared hyperparameters can yield oracle-compatible individual penalty weights through automatic estimation, without cross-validation or externally prescribed sample-size-dependent hyperparameter sequences. We investigate the learning rule, design regularity, initialization, support recovery and efficient asymptotic normality. We distinguish one-step estimation, global and local optima, and EM limit points.
+The central question is to find and characterize proper hierarchical prior families and well-posed data-driven hyperparameter learning rules that yield oracle-compatible individual penalty weights, without cross-validation or externally prescribed sample-size-dependent hyperparameter sequences. No named prior family is assumed; inverse prior design and existence or impossibility results are central objectives. We investigate the learning rule, design regularity, initialization, support recovery and efficient asymptotic normality. We distinguish one-step estimation, global and local optima, and EM limit points.
 
 See [research/QUESTION.md](research/QUESTION.md) for the mathematical specification and [research/FRONTIER.md](research/FRONTIER.md) for current proof obligations.
 
