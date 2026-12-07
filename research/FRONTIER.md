@@ -4,13 +4,13 @@
 
 The authoritative problem in QUESTION.md now concerns **data-driven estimation of shared prior hyperparameters** for coefficient-specific LASSO rates. Previously studied sample-size-dependent hyperparameter sequences are oracle benchmarks, not a solution to automatic learning. The project must derive the needed rates from a specified estimation procedure or establish why that procedure cannot achieve them.
 
-### New primary proof obligations (not yet formally established)
+### Primary proof obligations (not yet formally established)
 
-1. Define the candidate joint EM/ECM objective and hyperparameter updates for Gamma mixing; distinguish joint marginal MAP from empirical Bayes and hyperprior-based estimation.
-2. Formalize the unboundedness counterexample for unrestricted joint Gamma mixing: at $\beta=0$, fixed $a>0$, and finite $\ell_n(0)$, the log objective diverges as $b\downarrow0$.
-3. Investigate well-posed data-driven alternatives and the asymptotic behavior of their hyperparameter estimates; distinguish fixed-$p$ from increasing-$p$ information about hyperparameters.
-4. Establish or refute the oracle weight rates for the learned hyperparameters and connect them to one-step support recovery and efficient asymptotic normality under explicit design assumptions.
-5. Study the full EM iterations separately. Prior impossibility and inverse prior design remain supporting lines of research.
+1. Derive sufficient oracle conditions from the weighted-LASSO theorem under explicit design and likelihood regularity.
+2. Translate those conditions into an inverse problem for positive-rate mixing measures via $w=-(\log m)'$, Laplace representations and complete monotonicity; establish properness and moment conditions for candidate priors.
+3. Investigate existence and construct at least one admissible prior family and a well-posed data-driven hyperparameter learning rule, or prove an impossibility result. Distinguish joint marginal MAP, empirical Bayes and hyperprior-based estimation, and fixed-$p$ from increasing-$p$ information about hyperparameters.
+4. Derive the stochastic oracle weight rates from that learning rule and prove one-step support recovery and efficient asymptotic normality under the stated design assumptions. Do not impose the desired rates as the final solution.
+5. Study the full EM iterations separately. Fixed-prior impossibility and the unbounded joint Gamma objective are useful supporting counterexamples, not mandatory starting points.
 6. Review Griffin–Brown, Leng–Tran–Nott and Johnson–Lin–Zeng for overlap before claiming novelty.
 
 ## Claim taxonomy (do not conflate)
