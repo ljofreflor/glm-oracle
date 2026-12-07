@@ -4,78 +4,91 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: glm-oracle
 -/
 import LeanWikiLib.Shrinkage.EmWeight
-import LeanWikiLib.Shrinkage.NormalExpGamma
+import LeanWikiLib.Shrinkage.InversePrior
 import LeanWikiLib.Statistics.OraclePenaltyConditions
 import Mathlib.Tactic
 
 /-!
-# Project-specific EM oracle weights
+# Project EM oracle weights (total-likelihood form)
 
-Candidate one-step / EM weight from a Laplace-rate mixer `π_n`:
+Candidate one-step / EM weight from a Laplace-rate mixer `π_θ`:
 ```
-w_n(t) = (∫ λ² e^{-t λ} dπ_n) / (∫ λ e^{-t λ} dπ_n).
+w(t;θ) = (∫ λ² e^{-t λ} dπ_θ) / (∫ λ e^{-t λ} dπ_θ).
 ```
 
-For `π = Gamma(α,η)` this equals `(α+1)/(η+t)` (LeanWiki `gammaEmWeight_eq`),
-which is the GDP / Griffin–NEG (Laplace-rate view) log-penalty derivative.
+Johnson normalized penalty: `q_n = w_n / n` (see LeanWiki `OraclePenaltyConditions`).
 
-This file records the Gamma closed form as the project's first verified weight
-identity and links it to Johnson–Lin–Zeng C.2 predicates.
+Gamma-on-`λ` is an optional closed-form benchmark only — not the research target.
+Griffin NEG (Gamma-on-`λ²`) is a distinct hierarchy and is not used here.
 -/
 
 namespace GlmOracle
 
 open LeanWikiLib.Shrinkage
+open LeanWikiLib.Shrinkage.InversePrior
 open LeanWikiLib.Statistics
 open Filter
 
-/-- Project EM weight for a Gamma mixer on Laplace rates. -/
+/-- Project EM weight for a Gamma-on-`λ` mixer (benchmark only). -/
 noncomputable abbrev gammaOracleWeight (α η t : ℝ) : ℝ :=
   gammaEmWeight α η t
 
-/-- Verified closed form: Gamma mixer ⇒ GDP / log-penalty weight. -/
 theorem gammaOracleWeight_eq
     (α η t : ℝ) (hα : 0 < α) (hη : 0 < η) (ht : 0 ≤ t) :
     gammaOracleWeight α η t = (α + 1) / (η + t) :=
   gammaEmWeight_eq α η t hα hη ht
 
-/-- Same weight as the log-penalty / double-Pareto derivative factor. -/
 theorem gammaOracleWeight_eq_logPenalty
     (α η t : ℝ) (hα : 0 < α) (hη : 0 < η) (ht : 0 ≤ t) :
     gammaOracleWeight α η t = logPenaltyWeight (α + 1) η t :=
   gammaEmWeight_eq_logPenaltyWeight α η t hα hη ht
 
-/-- Fan–Li / Johnson unbiasedness form at large signals. -/
 theorem gammaOracleWeight_lt_of_large
     (α η t ε : ℝ) (hα : 0 < α) (hη : 0 < η) (hε : 0 < ε)
     (ht : (α + 1) / ε - η < t) (ht0 : 0 ≤ t) :
     gammaOracleWeight α η t < ε :=
   gammaEmWeight_lt_of_large α η t ε hα hη hε ht ht0
 
-/-- Hyperparameter sequences inducing `q_n(t) = (α_n+1)/(η_n+t)`. -/
-noncomputable def gammaPenaltySeq
+/-- Normalized Johnson penalty from a Gamma total-likelihood weight sequence
+`w_n(t)=(α_n+1)/(η_n+t)`, i.e. `q_n = w_n/n`. -/
+noncomputable def gammaEmWeightSeq
+    (α η : ℕ → ℝ) (hα1 : ∀ n, 0 ≤ α n + 1) (hη : ∀ n, 0 < η n) :
+    EmWeightSeq where
+  w := fun n t => (α n + 1) / (η n + t)
+  nonneg := fun n t ht =>
+    div_nonneg (hα1 n) (add_nonneg (hη n).le ht)
+
+noncomputable def gammaJohnsonQ
     (α η : ℕ → ℝ) (hα1 : ∀ n, 0 ≤ α n + 1) (hη : ∀ n, 0 < η n) :
     PenaltyDerivSeq :=
-  logPenaltyDerivSeq_of_pos (fun n => α n + 1) η hα1 hη
+  normalizedPenaltyOfWeight (gammaEmWeightSeq α η hα1 hη)
+    (fun n t => -((α n + 1) / n) / (η n + t) ^ 2)
 
-/-- If `n (α_n+1)/(η_n + M/√n) → ∞`, then Johnson C.2(b) holds for the Gamma
-weight sequence (via the LeanWiki log-penalty lower bound). -/
-theorem gammaPenalty_oracleSparse_of_rates
+/-- Corrected C.2(b) criterion for the *normalized* Gamma penalty
+`q_n = w_n/n`: need `√n · (w_n/(n · denom)) = w_n/(√n · denom) → ∞`, i.e.
+`(α_n+1) / (√n (η_n + M/√n)) → ∞`. -/
+theorem gammaJohnson_oracleSparse_of_rates
     (α η : ℕ → ℝ) (hα1 : ∀ n, 0 ≤ α n + 1) (hη : ∀ n, 0 < η n)
     (hdiv : ∀ M : ℝ, 0 < M →
       Tendsto (fun n : ℕ =>
-        (n : ℝ) * ((α n + 1) / (η n + M / (n : ℝ).sqrt))) atTop atTop)
+        (n : ℝ).sqrt *
+          (((α n + 1) / (n : ℝ)) / (η n + M / (n : ℝ).sqrt))) atTop atTop)
     (M : ℝ) (hM : 0 < M) :
     Tendsto (fun n : ℕ =>
-      (n : ℝ) * sInf ((fun t : ℝ =>
-        (gammaPenaltySeq α η hα1 hη).q n t) '' Set.Icc 0 (M / (n : ℝ).sqrt)))
+      (n : ℝ).sqrt * sInf ((fun t : ℝ =>
+        (logPenaltyDerivSeq_of_pos (fun n => (α n + 1) / n) η
+          (fun n => div_nonneg (hα1 n) (Nat.cast_nonneg n)) hη).q n t) ''
+            Set.Icc 0 (M / (n : ℝ).sqrt)))
       atTop atTop :=
-  logPenalty_oracleSparse_of_lower (fun n => α n + 1) η hα1 hη hdiv M hM
+  logPenalty_oracleSparse_of_lower
+    (fun n => (α n + 1) / n) η
+    (fun n => div_nonneg (hα1 n) (Nat.cast_nonneg n)) hη hdiv M hM
 
-/-- Griffin–Brown NEG shares the same Laplace-rate EM weight as GDP / Gamma. -/
-theorem neg_emWeight_eq_gammaOracleWeight
-    (α η t : ℝ) (hα : 0 < α) (hη : 0 < η) (ht : 0 ≤ t) :
-    gammaEmWeight α η t = logPenaltyWeight (α + 1) η t :=
-  LeanWikiLib.Shrinkage.NEG.neg_emWeight_eq_logPenalty α η t hα hη ht
+/-- Active weight rate ⇒ Johnson `OracleUnbiased` for `q = w/n`. -/
+theorem gamma_weight_implies_johnson_unbiased
+    (α η : ℕ → ℝ) (hα1 : ∀ n, 0 ≤ α n + 1) (hη : ∀ n, 0 < η n)
+    (hw : WeightOracleUnbiased (gammaEmWeightSeq α η hα1 hη)) :
+    OracleUnbiased (gammaJohnsonQ α η hα1 hη) :=
+  johnson_active_of_weight _ _ hw
 
 end GlmOracle
