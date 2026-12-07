@@ -17,9 +17,9 @@ For a root-$n$ consistent initializer, investigate conditions ensuring $w_n(t)/\
 ## Research frontier
 
 - Verify exact intended EM objective and updates.
-- Literature antecedent **generalized double Pareto** (Armagan–Dunson–Lee 2013) is now digested in LeanWiki (`src:armagan2013gdp`): $\mathrm{Gamma}(\alpha,\eta)$ mixer yields EM weights $(\alpha+1)/(\lvert\beta_j\rvert/\sigma+\eta)$ and Gaussian one-step / MAP oracle theorems under $n$-dependent hyperparameters. Remaining: map those rates onto $w_n(t)$, check fixed-$(\alpha,\eta)$ limitations, and extend beyond least squares.
-- Prove scalar/orthogonal cases and seek counterexamples.
-- Characterize prior classes, including fixed-prior limitations and Laplace-transform inverse design.
+- **Gamma mixer closed form verified in Lean** (`GlmOracle.gammaOracleWeight_eq`): $w(t)=(\alpha+1)/(\eta+t)$, matching GDP / Griffin NEG (Laplace-rate view) and the log-penalty derivative. Johnson–Lin–Zeng Condition C.2 is the abstract target for oracle rates; C.2(b) linked for $n$-dependent $(\alpha_n,\eta_n)$.
+- Literature antecedents: Armagan GDP, Griffin NEG (same marginal family), Leng BaLasso (related but Gamma-on-$\lambda^2$), Johnson PEF (C.2 for estimating functions). **Remaining originality:** characterize which $\pi_n$ make $w_n$ oracle for **regular GLM scores** under EM (not only Gaussian MAP/one-step); fixed-prior limitations; inverse Laplace design.
+- Prove scalar/orthogonal GLM cases and seek counterexamples for fixed $(\alpha,\eta)$.
 - Distinguish one-step oracle results from EM convergence and global optimality.
 
-All mathematical claims above are research targets or candidate definitions, not formally verified theorems.
+All mathematical claims above are research targets or candidate definitions, except the explicitly listed verified Lean identities.
