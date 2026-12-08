@@ -29,3 +29,4 @@ import GlmOracle.BoundedWeightImpossibility
 import GlmOracle.EmLocalStability
 import GlmOracle.EndogenousBetaMin
 import GlmOracle.EndogenousSeparationGaussian
+import GlmOracle.DataDrivenScales

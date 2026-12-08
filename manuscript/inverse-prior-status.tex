@@ -200,9 +200,12 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   Lean: \texttt{IntrinsicThreshold.soft\_beats\_zero\_iff\_abs\_threshold},
   \texttt{intrinsicHardSoft\_eq\_zero\_of\_abs\_le},
   \texttt{intrinsicHardSoft\_eq\_soft\_of\_abs\_gt}.
-  Mixed-measure normalization $Z(\lambda,c)=1+2e^{-c}/\lambda$ and the
-  $g=0$ soft-threshold degeneration are formalized
-  (\texttt{MixedMeasureHierarchy}); the genuine EM inequality remains open.
+  Mixed-measure normalization $Z(\lambda,c)=1+2e^{-c}/\lambda$, the
+  $g=0$ soft-threshold degeneration, and global M-step optimality of the
+  intrinsic hard/soft map (maximizing the E-step auxiliary $Q$) are formalized
+  (\texttt{isMinOn\_intrinsicHardSoft},
+  \texttt{isMaxOn\_auxiliary\_of\_intrinsicHardSoft}).
+  Observed-likelihood EM monotonicity and hyperparameter learning remain open.
 
   \item \textbf{Finite-mixer Lipschitz / prior restriction.}
   Discrete Laplace-rate mixers satisfy

@@ -69,8 +69,8 @@
   `learnedWeight_meets_true_of_stricter_scales` reduces it to consistent
   stricter scale estimation; `EmWeightConcentrationGoal` reduced to uniform
   weight-error concentration.
-- Inverse-prior data-driven scale estimator; general-measure `w'=−Var`.
-- RQ8 genuine EM inequality from the mixed measure; hyperparameter learning.
+- Concentration of `DataDrivenScales` estimators; general-measure `w'=−Var`.
+- RQ8 observed-likelihood EM monotonicity under the mixed measure; hyperparameter learning.
 
 ### Newly closed (C9a / EndogenousSeparation packaging)
 - `tendsto_prob_inactive_control_of_noise_cutoff`.
@@ -92,6 +92,8 @@
 - `mixedNorm = 1 + 2 e^{-c}/lam` and positivity
   (`MixedMeasureHierarchy`).
 - C10 degeneration: `g = 0` ⇒ intrinsic hard/soft = soft candidate.
+- Global M-step: `isMinOn_intrinsicHardSoft`; auxiliary Q maximized by
+  hard/soft (`isMaxOn_auxiliary_of_intrinsicHardSoft`).
 
 ### Newly closed (EndogenousSeparation packaging)
 - Bonferroni: `tendsto_prob_inter_of_tendsto_one_measurable` and

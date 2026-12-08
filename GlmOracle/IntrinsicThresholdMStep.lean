@@ -69,4 +69,18 @@ theorem mixed_norm_eq (lam c : ℝ) (hlam : 0 < lam) :
     mixedNorm lam c = 1 + 2 * Real.exp (-c) / lam :=
   mixedNorm_eq lam c hlam
 
+/-- Exact orthogonal M-step: intrinsic hard/soft globally minimizes the mixed
+objective (maximizes the E-step auxiliary Q). -/
+theorem hardSoft_is_minimizer
+    (a w g Z : ℝ) (ha : 0 < a) (hw : 0 ≤ w) (hg : 0 ≤ g) (b : ℝ) :
+    intrinsicObj a w g Z (intrinsicHardSoft a w g Z) ≤
+      intrinsicObj a w g Z b :=
+  isMinOn_intrinsicHardSoft a w g Z ha hw hg b
+
+theorem hardSoft_maximizes_auxiliary
+    (a w g Z : ℝ) (ha : 0 < a) (hw : 0 ≤ w) (hg : 0 ≤ g) (b : ℝ) :
+    -auxiliaryNegQ a w g Z (intrinsicHardSoft a w g Z) ≥
+      -auxiliaryNegQ a w g Z b :=
+  isMaxOn_auxiliary_of_intrinsicHardSoft a w g Z ha hw hg b
+
 end GlmOracle.IntrinsicThresholdMStep
