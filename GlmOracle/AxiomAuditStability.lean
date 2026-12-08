@@ -1,0 +1,7 @@
+import GlmOracle.EmFixedPoint
+import GlmOracle.BetaMin
+import GlmOracle.EmSupportIdentification
+
+#print axioms GlmOracle.EmFixedPoint.em_limit_is_weighted_abs_min
+#print axioms GlmOracle.BetaMin.no_false_neg_of_beta_min
+#print axioms GlmOracle.EmSupportIdentification.finite_support_id_of_geometric

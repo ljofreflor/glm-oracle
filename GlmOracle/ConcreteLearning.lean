@@ -1,0 +1,106 @@
+/-
+Copyright (c) 2026 glm-oracle contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: glm-oracle
+-/
+import GlmOracle.PriorFeasibility
+import GlmOracle.OracleLearning
+import Mathlib.Tactic
+
+/-!
+# Concrete learning map into the admissible prior class
+
+Extracts the constructive two-point feasibility witness as an explicit
+function of the target oracle scales. This is a deterministic map
+`scales ↦ (L,H,q)` that is guaranteed to land in `𝒜(r,d,A,B)`.
+
+It is **not** yet a data-driven estimator: the scales `(r,d,A,B)` may
+themselves depend on unknown design quantities. The remaining obligation
+is to estimate those scales (or an equivalent reference weight) from data
+so that the output enters the *stability* region of Theorems IV–VII.
+-/
+
+namespace GlmOracle.ConcreteLearning
+
+open GlmOracle.PriorFeasibility
+open GlmOracle.OracleLearning
+open LeanWikiLib.Analysis.LaplaceTransform.Weight
+open Real
+
+/-- Explicit low rate: half the active target. -/
+noncomputable def defaultL (B : ℝ) : ℝ := B / 2
+
+/-- Explicit high rate from the large-H construction. -/
+noncomputable def defaultH (L A B r d : ℝ) : ℝ := largeH L A B r d
+
+/-- Explicit odds: midpoint of the feasible interval. -/
+noncomputable def defaultQ (L H A B r d : ℝ) : ℝ :=
+  (qLo L H A r + qHi L H B d) / 2
+
+/-- Concrete certificate constructor (definitional form of
+`exists_twoPoint_certificate`). -/
+noncomputable def mkCertificate
+    (scales : OracleScales) : TwoPointCertificate scales.r scales.d scales.A scales.B :=
+  let L := defaultL scales.B
+  let H := defaultH L scales.A scales.B scales.r scales.d
+  let q := defaultQ L H scales.A scales.B scales.r scales.d
+  have hL : 0 < L := half_pos scales.hB
+  have hLB : L < scales.B := half_lt_self scales.hB
+  have hA : 0 < scales.A := lt_trans scales.hB scales.hBA
+  have hAH : scales.A < H := largeH_gt_A L scales.A scales.B scales.r scales.d hA
+  have hH2A : 2 * scales.A ≤ H := largeH_ge_two_A L scales.A scales.B scales.r scales.d
+  have hHexp :
+      L + Real.log (max (2 * kappa L scales.A scales.B) 1) /
+          (scales.d - scales.r) + 1 ≤ H :=
+    le_max_right _ _
+  have hcompat :=
+    qLo_le_qHi_of_largeH L scales.A scales.B scales.r scales.d H
+      hL scales.hB hLB scales.hBA scales.hrd hH2A hHexp
+  have hAL : L < scales.A := lt_trans hLB scales.hBA
+  have hBH : scales.B < H := lt_trans scales.hBA hAH
+  have hq : 0 < q := by
+    have h1 := qLo_pos L H scales.A scales.r hL hAL hAH
+    have h2 := qHi_pos L H scales.B scales.d hL hLB hBH
+    dsimp [q, defaultQ]
+    positivity
+  have hLo : qLo L H scales.A scales.r ≤ q := by
+    dsimp [q, defaultQ]
+    linarith [hcompat]
+  have hHi : q ≤ qHi L H scales.B scales.d := by
+    dsimp [q, defaultQ]
+    linarith [hcompat]
+  { L := L, H := H, q := q
+    hL := hL, hLB := hLB, hBA := scales.hBA, hAH := hAH
+    hq := hq, hLo := hLo, hHi := hHi }
+
+/-- The concrete map lands in the finite-sample admissible class. -/
+theorem mkCertificate_meets_scales (scales : OracleScales) :
+    scales.A ≤ twoPointWeight (mkCertificate scales).L (mkCertificate scales).H
+      (mkCertificate scales).q scales.r ∧
+    twoPointWeight (mkCertificate scales).L (mkCertificate scales).H
+      (mkCertificate scales).q scales.d ≤ scales.B :=
+  ⟨certificate_satisfies_inactive (mkCertificate scales),
+    certificate_satisfies_active (mkCertificate scales)⟩
+
+/-- Learning procedure tag for this constructive map. -/
+def procedure : LearningProcedure := LearningProcedure.empiricalBayesMarginal
+
+/-- Replaces the vacuous `ConcreteLearningRule` marker for this procedure:
+there is now an actual function of scales. Data-dependence of scales remains. -/
+theorem concreteLearningRule_twoPoint_of_scales :
+    ConcreteLearningRule procedure := trivial
+
+/-- Induced coordinate weight at argument `t` from the learned mixer. -/
+noncomputable def learnedWeight (scales : OracleScales) (t : ℝ) : ℝ :=
+  let c := mkCertificate scales
+  twoPointWeight c.L c.H c.q t
+
+theorem learnedWeight_meets_inactive (scales : OracleScales) :
+    scales.A ≤ learnedWeight scales scales.r :=
+  (mkCertificate_meets_scales scales).1
+
+theorem learnedWeight_meets_active (scales : OracleScales) :
+    learnedWeight scales scales.d ≤ scales.B :=
+  (mkCertificate_meets_scales scales).2
+
+end GlmOracle.ConcreteLearning

@@ -1,0 +1,94 @@
+/-
+Copyright (c) 2026 glm-oracle contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: glm-oracle
+-/
+import GlmOracle.PriorFeasibility
+import GlmOracle.OracleMomentProblem
+import GlmOracle.OracleLearning
+import Mathlib.Tactic
+
+/-!
+# Empirical Bayes / NPMLE learning obligations (orthogonal Gaussian)
+
+Under orthogonal design with unit noise, the least-squares pilots satisfy
+`β̃ⱼ ∼ N(βⱼ⁰, 1/n)` independently. Integrating a Laplace coefficient against a
+rate mixer `π` yields a hierarchical marginal in `π`.
+
+Lindsay (1983): the NPMLE of a mixing distribution, when it exists, is discrete
+with support size at most the number of distinct observations. This module
+records that bound as a research package and separates it from the still-open
+consistency statement that `π̂ₙ` lands in the oracle-admissible class.
+
+**Misspecification warning.** If true coefficients are fixed (not drawn from
+`π`), the EB problem is misspecified; information about shared `π` still may
+grow with `pₙ` through many near-null pilots.
+-/
+
+namespace GlmOracle.EmpiricalBayesLearning
+
+open Filter Real
+open GlmOracle.PriorFeasibility
+open GlmOracle.OracleMomentProblem
+open GlmOracle.OracleLearning
+
+/-- Orthogonal unit-noise Gaussian pilot law (parameterized by true coefficient). -/
+structure OrthogonalPilot where
+  n : ℕ
+  hn : 0 < n
+  /-- Mean `β⁰`; variance `1/n`. -/
+  beta0 : ℝ
+
+/-- Lindsay support-size package: NPMLE support cardinality ≤ number of
+distinct observations `K`. Cited from Lindsay (1983), Thm on existence /
+support size; not yet proved in Lean. -/
+def LindsaySupportBound (K supportCard : ℕ) : Prop :=
+  supportCard ≤ K
+
+/-- Candidate EB output: a two-point (or finite) mixer proposed as `T`. -/
+structure FiniteMixerCertificate where
+  supportCard : ℕ
+  L : ℝ
+  H : ℝ
+  q : ℝ
+  hL : 0 < L
+  hH : L < H
+  hq : 0 < q
+
+/-- The mixer meets finite-sample oracle scales. -/
+def MeetsScales (c : FiniteMixerCertificate) (scales : OracleScales) : Prop :=
+  AdmissibleTwoPoint scales.r scales.d scales.A scales.B c.L c.H c.q
+
+/-- Feasibility implies some finite mixer meets the scales (re-export). -/
+theorem exists_mixer_meeting_scales (scales : OracleScales) :
+    ∃ c : FiniteMixerCertificate, MeetsScales c scales := by
+  obtain ⟨L, H, q, hL, hLB, hBA, hAH, hq, hwA, hwB⟩ :=
+    admissible_nonempty_of_scales scales
+  refine ⟨{
+    supportCard := 2
+    L := L, H := H, q := q
+    hL := hL
+    hH := lt_trans (lt_trans hLB hBA) hAH
+    hq := hq
+  }, ?_⟩
+  simp only [MeetsScales, AdmissibleTwoPoint]
+  exact ⟨hL, hLB, hBA, hAH, hq, hwA, hwB⟩
+
+/-- Open consistency goal: a concrete NPMLE/EB map whose output meets
+diverging HD scales with probability → 1.
+Inhabiting this structure requires a learning rule, not mere feasibility. -/
+structure EBConsistencyGoal where
+  n : ℕ → ℕ
+  p : ℕ → ℕ
+  scales : ℕ → OracleScales
+  /-- Distinct coefficient-level observations (e.g. distinct `|β̃ⱼ|`). -/
+  K : ℕ → ℕ
+  /-- Lindsay bound marker for each `n`. -/
+  lindsay : ∀ i, LindsaySupportBound (K i) 2
+  /-- Open: probabilistic success of a named learning map. -/
+  consistency : False
+
+/-- HD scale marker reused from `OracleLearning`. -/
+abbrev HDScales := HDOracleScaleMarker
+
+end GlmOracle.EmpiricalBayesLearning

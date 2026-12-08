@@ -1,0 +1,5 @@
+import GlmOracle.OracleTransferMeasure
+
+#print axioms GlmOracle.OracleTransferMeasure.tendsto_prob_supportEq_of_tendsto_prob_admissible
+#print axioms GlmOracle.OracleTransferMeasure.measure_supportEq_ge_admissible
+#print axioms GlmOracle.OracleTransferMeasure.subset_supportEq_of_admissible

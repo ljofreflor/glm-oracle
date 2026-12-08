@@ -1,0 +1,4 @@
+import GlmOracle.OracleTransfer
+import GlmOracle.PriorSensitivity
+#print axioms GlmOracle.OracleTransfer.support_eq_of_mem_admissible
+#print axioms GlmOracle.PriorSensitivity.support_stable_of_coeff_pert_below_margin

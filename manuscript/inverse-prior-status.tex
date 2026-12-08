@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{Inverse prior design for hierarchical LASSO rates\\
+\large Status note (verified Lean results)}
+\author{glm-oracle research}
+\date{8 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Objective}
+Characterize proper hierarchical priors $\pi$ on Laplace rates whose data-driven
+hyperparameter learning yields oracle properties in GLMs, without prescribing
+Gamma, horseshoe, finite mixtures, or Dirichlet processes as the solution.
+
+\section{Working definition}
+For a probability measure $\pi$ on $(0,\infty)$,
+\[
+  m_1(t)=\int \lambda e^{-t\lambda}\,\pi(d\lambda),\qquad
+  m_2(t)=\int \lambda^2 e^{-t\lambda}\,\pi(d\lambda),\qquad
+  w_\pi(t)=\frac{m_2(t)}{m_1(t)}\quad(m_1(t)>0).
+\]
+The weight is derived from $\pi$; it is not an independent penalty choice.
+
+\section{Verified results}
+\begin{enumerate}
+  \item \textbf{Moment equivalence.}
+  $w(t)\ge A \iff m_2-Am_1\ge 0$ and $w(t)\le B \iff m_2-Bm_1\le 0$.
+  Lean: \texttt{weight\_ge\_iff\_moment}, \texttt{weight\_le\_iff\_moment}.
+
+  \item \textbf{Feasibility.}
+  For every $0<r<d$ and $0<B<A<\infty$, there exists a (two-point) $\pi$ with
+  $w(r)\ge A$ and $w(d)\le B$.
+  Lean: \texttt{PriorFeasibility.admissible\_nonempty}.
+  Axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.
+
+  \item \textbf{Monotonicity.}
+  Two-point weights are antitone in $t$, so continuum constraints reduce to
+  endpoints. Lean: \texttt{twoPointWeight\_anti}.
+
+  \item \textbf{Convexity.}
+  The two-scale moment inequalities define a convex set in moment space.
+  Lean: \texttt{twoScaleMomentFeasible\_convex}.
+
+  \item \textbf{Asymptotic necessity (two-point).}
+  $w\le H$, hence $A_n\to\infty$ forces $H_n\to\infty$ along certificates.
+  Lean: \texttt{tendsto\_highRate\_of\_tendsto\_inactiveTarget}.
+
+  \item \textbf{EM invariant region (conditional).}
+  If $w\le n\cdot(T/2)$, then $[T/2,T]$ is invariant for soft-threshold
+  updates with pilot $T$. Lean: \texttt{EmInvariant.invariant\_half\_interval}.
+
+  \item \textbf{Two-point $w'=-\mathrm{Var}$.}
+  Size-biased tilted variance; \texttt{FiniteMixer.hasDerivAt\_twoPointWeight}.
+
+  \item \textbf{EM fixed-point freezing (Thm~I).}
+  Limits of exact weighted-abs M-steps minimize the limiting objective.
+  Pathwise only. Lean: \texttt{EmArgminClosed.isWeightedAbsMin\_of\_tendsto}.
+
+  \item \textbf{Orthogonal Lipschitz stability (Thm~II).}
+  $|B(\lambda)-B(\mu)|\le|\lambda-\mu|/n$.
+  Lean: \texttt{orthogonalMap\_lipschitz}.
+
+  \item \textbf{Support stability under selection margins (Thm~IV).}
+  $|\widehat\lambda-\lambda^*|<\Delta_n(\lambda^*)$ preserves soft-threshold support,
+  with no independence assumption. Lean: \texttt{support\_stable\_of\_margin}.
+
+  \item \textbf{Beta-min, endogenous weights (Thm~VI, orthogonal).}
+  $|\beta^0|>\widehat\lambda/n+|Z-\beta^0|$ prevents false negatives.
+  Lean: \texttt{BetaMin.no\_false\_neg\_of\_beta\_min}.
+
+  \item \textbf{Finite support identification (Thm~VIII, conditional).}
+  Geometric weight error below the margin implies eventual support equality.
+  Contractivity of hierarchical EM remains unproved.
+
+  \item \textbf{Admissible weight region (Thm~VII, deterministic core).}
+  Open ball around a reference weight with positive selection margins:
+  every $\lambda$ in the region shares the soft-threshold support.
+  Lean: \texttt{OracleTransfer.support\_eq\_of\_mem\_admissible}.
+  Probabilistic membership of EM weights remains open.
+
+  \item \textbf{Prior sensitivity.}
+  Two-point EM weights are Lipschitz with constant $(H-L)^2/4$ via
+  $\mathrm{Var}\le(H-L)^2/4$. Coefficient error $\varepsilon$ stays inside a
+  margin $\Delta$ when $((H-L)^2/4)\varepsilon<\Delta$.
+  Lean: \texttt{PriorSensitivity.twoPointWeight\_lipschitz}.
+
+  \item \textbf{Cross-Gram score gap (Thm~V, linear).}
+  Under a uniform cross-block bound and $\ell_2$ control on the active
+  coefficient gap, inactive score gaps are $\le nK\varepsilon$, and inactive
+  dual feasibility follows from the margin lemma.
+  Lean: \texttt{ScoreGap.abs\_linearScore\_gap\_le\_of\_crossBlock}.
+
+  \item \textbf{Concrete scales$\to$two-point map.}
+  Explicit $(r,d,A,B)\mapsto(L,H,q)$ lands in $\mathcal A(r,d,A,B)$.
+  Data-driven estimation of the scales remains open.
+  Lean: \texttt{ConcreteLearning.mkCertificate}.
+
+  \item \textbf{EM coordinate Banach convergence (fixed $Z$).}
+  When $(H-L)^2/(4n)<1$, coordinate iterates converge to the unique fixed
+  point. Lean: \texttt{EmContractivity.tendsto\_emCoord\_iterate}.
+  Coefficient convergence implies weight-region membership under positive
+  margins: \texttt{EmWeightBridge}.
+
+  \item \textbf{Fixed-$Z$ EM support identification.}
+  Under contraction and a positive fixed-point margin, endogenous soft-threshold
+  support eventually matches the fixed point.
+  Lean: \texttt{EmIterateSupport.eventually\_support\_eq\_of\_emCoord\_contraction}.
+  Algorithmic only; statistical concentration remains open.
+
+  \item \textbf{Prior gap restriction.}
+  Stability budget $((H-L)^2/4)\varepsilon<\Delta$ forces $|H-L|<2\sqrt{\Delta/\varepsilon}$.
+  Lean: \texttt{PriorSensitivity.rate\_gap\_lt\_of\_stability\_budget}.
+
+  \item \textbf{Probabilistic uniform transfer (no deterministic $\widehat\lambda\to\lambda^*$).}
+  $P(\widehat\lambda\in\mathrm{AdmissibleWeightRegion})\to 1$ implies
+  $P(\mathrm{support\,eq})\to 1$; likewise from
+  $P(\|\widehat\lambda-\lambda^*\|_\infty<\Delta_n)\to 1$ under margin lower bounds.
+  Lean: \texttt{OracleTransferMeasure}, \texttt{OracleTransferOp}.
+
+  \item \textbf{Finite-mixer Lipschitz / prior restriction.}
+  Discrete Laplace-rate mixers satisfy
+  $|w(t_1)-w(t_2)|\le ((H-L)^2/4)|t_1-t_2|$ via $w'=-\mathrm{Var}$ and Popoviciu.
+  Lean: \texttt{FiniteWeightDeriv.finiteWeight\_lipschitz}.
+
+  \item \textbf{ECM-style coupled $(\beta,t)$ contraction.}
+  Joint map $(\beta,t)\mapsto(B(w(t)),|B(w(t))|)$ is Lipschitz with constant
+  $(H-L)^2/(2n)$ in the product absolute metric.
+  Lean: \texttt{EmCouple.emCoupleTwoPoint\_lipschitz}.
+\end{enumerate}
+
+\section{Literature audit}
+Zhang (2015) Bernstein Thm~17 uses \emph{prescribed} $(\eta_n,\alpha_n)$, not learned
+mixers. Zhang--Li (2013) subordinators/ECME require care with properness.
+Lindsay (1983): NPMLE support size $\le K$ distinct observations (candidate learning
+geometry). Winkler (1988): extreme moment measures (PDF pending).
+Bertsimas--Popescu (2005): polynomial moment SDP; exponential kernels not automatic.
+Fan--Xue--Zou folded-concave vanishing derivatives do not apply verbatim to
+strictly positive Laplace-mixture weights.
+
+\section{Open}
+Inhabit \texttt{EmWeightConcentrationGoal} for concrete EM/EB
+(high-probability region membership; transfer already proved);
+data-driven scales; full $(\beta,\theta)$ EM contractivity;
+nonlinear GLM score gaps; Winkler extremes; probabilistic Gaussian maxima;
+general-measure differentiability $w'=-\mathrm{Var}$.
+
+\section*{Novelty note}
+Finite-sample feasibility of oracle weight scales as a generalized moment problem
+appears original relative to Zhang Bernstein (prescribed sequences) and
+Polson--Scott (envelope duality). Claim provisional pending Winkler/Lindsay audit.
+\end{document}

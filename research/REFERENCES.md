@@ -28,12 +28,36 @@
 
 Shared frontier: [frontier:diverging-p-2026-12](../../lean-wiki/wiki/frontiers/diverging-p-2026-12.md).
 
+## Inverse prior / Bernstein / moment geometry (acquired 2026-12-08)
+
+| Cite | Role for this project | LeanWiki entry |
+| --- | --- | --- |
+| Zhang (2015). Nonconvex Penalization… Bernstein Function. arXiv [1510.08633](https://arxiv.org/abs/1510.08633) | Bernstein penalties; Thm 17 oracle with **prescribed** `η_n,α_n`; Tauberian link | [src:zhang2015bernstein](../../lean-wiki/wiki/sources/zhang2015bernstein.md); source `sources/arxiv/zhang2015bernstein.tar.gz` |
+| Zhang & Li (2013). Compound Poisson… Latent Shrinkage. arXiv [1308.6069](https://arxiv.org/abs/1308.6069) | Subordinators; Laplace exponents; ECME; proper vs improper priors | [src:zhangli2013compound](../../lean-wiki/wiki/sources/zhangli2013compound.md); source `sources/arxiv/zhangli2013compound.tar.gz` |
+| Winkler (1988). Extreme Points of Moment Sets. DOI [10.1287/moor.13.4.581](https://doi.org/10.1287/moor.13.4.581) | Extreme measures under moment constraints | [src:winkler1988extrememoments](../../lean-wiki/wiki/sources/winkler1988extrememoments.md) (PDF pending) |
+| Bertsimas & Popescu (2005). Optimal Inequalities…. DOI [10.1137/S1052623401399903](https://doi.org/10.1137/S1052623401399903) | Duality for moment problems; **polynomial** SDP kernels — do not transfer to exponential oracle kernels without proof | [src:bertsimas2005optimal](../../lean-wiki/wiki/sources/bertsimas2005optimal.md); PDF `sources/arxiv/bertsimas2005optimal.pdf` |
+| Lindsay (1983). Geometry of Mixture Likelihoods. *Ann. Statist.* 11:86–94 | NPMLE support ≤ K; directional derivatives | [src:lindsay1983mixture](../../lean-wiki/wiki/sources/lindsay1983mixture.md) |
+
 ## Pending acquisition (LeanWiki `sources/pending.jsonl`)
 
 - Knight & Fu (2000). Asymptotics for lasso-type estimators. DOI 10.1214/aos/1015957397
 - Geyer (1994). On the asymptotics of constrained M-estimation. DOI 10.1214/aos/1176325768
 - Wu (1983) IMS PDF (finite EM core already formalized from ELBO)
 - Johnson–Lin–Zeng (2008) PDF (PMC HTML digested; PDF placeholder)
+
+## Endogenous EM / oracle-transfer formalization (Lean dependencies)
+
+| Ingredient | LeanWiki / project module |
+| --- | --- |
+| Soft-threshold / orthogonal Lipschitz | `WeightedLassoStability` |
+| EM argmin closedness (Thm I) | `EmArgminClosed` / `EmFixedPoint` |
+| KKT margins + score gap | `KKTMargins`, `ScoreGap` |
+| Two-point / finite `w'=-Var`, Popoviciu | `FiniteMixer`, `PriorSensitivity`, `FiniteWeightDeriv` |
+| Admissible region + probabilistic transfer | `OracleTransfer`, `OracleTransferMeasure`, `OracleTransferOp` |
+| Fixed-`Z` / ECM `(β,t)` dynamics | `EmContractivity`, `EmCouple`, `EmIterateSupport` |
+
+Distinguish: algorithmic EM convergence ≠ statistical weight concentration
+(`EmWeightConcentrationGoal` open) ≠ independence of weights and scores.
 
 ## Provenance note
 
