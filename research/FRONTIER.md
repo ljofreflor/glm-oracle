@@ -1,8 +1,8 @@
 # glm-oracle research frontier
 
-Updated after semantic audit of Johnson C.2 and NEG≠GDP (2026-12-07).
+Updated after diverging-$p$ literature ingest (2026-12-08).
 
-## Corrected interfaces
+## Corrected interfaces (fixed $p$)
 
 | Object | Meaning |
 | --- | --- |
@@ -17,6 +17,7 @@ Updated after semantic audit of Johnson C.2 and NEG≠GDP (2026-12-07).
 * **GDP**: Gamma on Laplace rate `λ` → closed form `w=(α+1)/(η+t)`
 * **NEG**: Gamma on `λ²` → distinct; no GDP identification
 * Gamma closed form remains a **benchmark only** for inverse design
+* Two-Laplace mixture ECM is an **optional** diverging-$p$ benchmark
 
 ## Verified project Lean
 
@@ -28,18 +29,31 @@ Updated after semantic audit of Johnson C.2 and NEG≠GDP (2026-12-07).
 | `InverseDesign.exists_laplace_measure_of_bernstein` | proved |
 | `InverseDesign.one_step_quadratic_isMinOn` | proved (KKT half) |
 | `SatisfiesWeightOracle` / `InverseDesignGoal` | defined |
+| `Dimensionality.fanPeng_of_exactPower_lt_quarter` | proved |
+| `Dimensionality.o_n_of_exactPower_lt_one` | proved |
+| `MixtureRates.ecm_ge_card` / `resp_rewrite` | re-export proved LeanWiki algebra |
 
-## Primary open problem (inverse prior design)
+## Diverging-$p$ dependencies (LeanWiki)
 
-Characterize proper mixing families `π_θ` and data-driven rules `T` such that
-learned weights satisfy `SatisfiesWeightOracle` for regular GLM scores.
-Do not assume Gamma. Use Bernstein–Widder existence, weighted KKT, and the
-corrected C.2. Concrete non-Gamma construction or impossibility is next.
+| Source | Role | LeanWiki status |
+| --- | --- | --- |
+| Fan–Peng (2004) | $p_n^4/n\to0$; classical diverging oracle | scale marker + $o(n^{1/4})$ implication proved |
+| Zou–Zhang (2009) | $p_n=O(n^\nu)$, $\nu<1$ | regime def |
+| Fan–Lv (2011) | $\log p_n=O(n^\alpha)$; weak/strong oracle; GLM | regime + HD weight defs |
+| Huang–Ma–Zhang (2008) | partial orth.; zero-consistent pilots; adaptive oracle | design markers + adaptive-weight lemmas |
+
+## Primary open problems
+
+1. **Inverse prior design (fixed $p$):** nonempty $(\mathcal P,T)$ with oracle weights; non-Gamma construction or impossibility.
+2. **Learning window (diverging $p$):** is $\sqrt{n\log p_n}\ll p_n\ll n$ admissible for hierarchical rate learning? Prove / refute / counterexample.
+3. **Information decomposition:** what grows with $p_n$ — shared $\theta$, mixing law, assignments — without treating $\widehat\beta_j$ as i.i.d. prior draws.
+4. **Mixture ECM:** verify denominator boundedness; responsibility obstruction; do not assume support recovery.
+5. Full source oracle theorems (HMZ/ZZ/FL/FP) beyond regime markers.
 
 ## Next tasks
 
-1. Prove sparse-rate bridge `WeightOracleSparse ↔ OracleSparse` under `q=w/n`.
-2. Scalar/orthogonal GLM: show learned weights ⇒ selection via corrected C.2.
-3. Construct one non-Gamma Bernstein penalty with estimated hyperparameters, or
-   prove an obstruction for a natural learning rule class.
-4. Specialize C.1 to logistic/Poisson (`ExpFamilyCumulant`).
+1. Prove or refute `MatchingScaleDiverges` under `ExactPowerInLearningWindow`.
+2. Sparse-rate bridge `WeightOracleSparseHD ↔` Johnson HD form under `q=w/n`.
+3. One non-Gamma Bernstein penalty with estimated hyperparameters, or obstruction.
+4. Scalar/orthogonal GLM: learned weights ⇒ selection under corrected C.2, then HD extension.
+5. Optional simulations for $\alpha\in(0,2)$ — discovery only, not proof substitutes.

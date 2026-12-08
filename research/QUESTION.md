@@ -56,6 +56,21 @@ $$
 
 Study sufficient and, where possible, necessary joint conditions on the prior family, the data-driven hyperparameter estimator and the design. For nonstandard designs, explicitly define the information-dependent scaling and the corresponding oracle benchmark. Distinguish these properties from oracle inequalities, exact finite-sample oracle recovery and algorithmic convergence.
 
+## Diverging dimensionality and hyperparameter information
+
+Let $p_n$ be the number of predictors, $n$ the sample size, and $s_n$ the true support size. Initially take fixed $s_n=s$ with $p_n\to\infty$. Study separately: fixed $p$; $p_n=o(\sqrt n)$; $p_n$ comparable to $\sqrt n$; $\sqrt{n\log p_n}\ll p_n\ll n$; $p_n$ comparable to $n$; $p_n\gg n$; non-polynomial growth. Distinguish upper bounds $p_n=o(n^\alpha)$ from exact rates $p_n\asymp n^\alpha$.
+
+**Candidate learning window (hypothesis, not theorem):** $\sqrt{n\log p_n}\ll p_n\ll n$, i.e. $\tfrac12<\alpha<1$ under $p_n\asymp n^\alpha$. Determine whether lower/upper dimensionality bounds arise from the actual hyperparameter learning procedure.
+
+For total log-likelihood normalization, investigate candidate sufficient weight conditions
+$$
+\max_{j\in S_n}\widehat\lambda_{n,j}/\sqrt n\to_p 0,\qquad
+\min_{j\notin S_n}\widehat\lambda_{n,j}/\sqrt{n\log p_n}\to_p\infty,
+$$
+derived from $(\mathcal P,T)$, not imposed externally. Do not assume these rates are universally necessary.
+
+Investigate whether increasing $p_n$ supplies information about shared hyperparameters / the mixing distribution, distinguishing information about individual $\beta_j$, individual $\lambda_j$, shared $\theta$, mixture assignments, and the mixing law. Do not treat estimated coefficients as i.i.d. draws from the prior.
+
 ## Central proof obligations
 
 1. Define a mathematically well-posed hyperparameter learning procedure. Compare joint marginal MAP in $(\beta,\theta)$, empirical Bayes based on the marginal likelihood integrating out $\beta$ (and latent rates), and hierarchical estimation with a proper hyperprior. These are distinct estimators; do not silently identify them.
@@ -122,7 +137,8 @@ The scientific question is whether suitable **estimated** hyperparameters satisf
 - Zou (2006), Zou–Li (2008), Huang–Zhang (2012): adaptive penalization, one-step oracles and convex-loss/design theory.
 - Griffin–Brown, Bayesian Hyper-Lassos; Leng–Tran–Nott, Bayesian Adaptive Lasso; Johnson–Lin–Zeng, penalized estimating functions: assess overlap with automatic hyperparameter learning and oracle theory before claiming novelty.
 - Current project Lean records `GlmOracle.gammaOracleWeight_eq` for $w(t)=(\alpha+1)/(\eta+t)$, its log-penalty correspondence, and related Gamma/NEG oracle lemmas; audit the pinned LeanWiki dependency and declarations before relying on them. See research/FRONTIER.md for the recorded status.
-- Use LeanWiki for verified dependencies; see research/FRONTIER.md and research/REFERENCES.md. Inverse prior design and existence/characterization of admissible prior–learning-rule pairs are primary research directions. Fixed-prior impossibility and named-family examples provide supporting results.
+- Huang–Ma–Zhang (2008), Zou–Zhang (2009), Fan–Lv (2011), Fan–Peng (2004): diverging-$p$ adaptive / nonconcave oracle templates, partial orthogonality, NP-dimensionality — regime markers in LeanWiki; full source theorems pending.
+- Use LeanWiki for verified dependencies; see research/FRONTIER.md and research/REFERENCES.md. Inverse prior design and existence/characterization of admissible prior–learning-rule pairs are primary research directions. Fixed-prior impossibility and named-family examples provide supporting results. Diverging dimensionality is a separate extension track.
 
 ## Deliverables
 

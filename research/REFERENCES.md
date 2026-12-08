@@ -17,6 +17,17 @@
 | Wainwright & Jordan (2008). Graphical models, exponential families, and variational inference. DOI [10.1561/2200000001](https://doi.org/10.1561/2200000001) | Cumulant / exponential tilting identities for GLM | same frontier (`ExpFamilyCumulant`) |
 | Wu (1983). On the convergence properties of the EM algorithm. DOI [10.1214/aos/1176346060](https://doi.org/10.1214/aos/1176346060) | EM monotonicity / stationary points | same frontier (`ExpectationMaximization`); IMS PDF pending |
 
+## Diverging dimensionality (ingested 2026-12-08)
+
+| Cite | Role for this project | LeanWiki entry |
+| --- | --- | --- |
+| Huang, Ma & Zhang (2008). Adaptive Lasso for sparse HD regression. *Statistica Sinica* 18:1603–1618. [PDF](https://www3.stat.sinica.edu.tw/statistica/oldpdf/A18n420.pdf) | Partial orthogonality; zero-consistent pilots; adaptive oracle for $p_n\gg n$ | [src:huangmazhang2008adaptive](../../lean-wiki/wiki/sources/huangmazhang2008adaptive.md) |
+| Zou & Zhang (2009). Adaptive elastic-net with diverging parameters. *Ann. Statist.* 37:1733–1751. arXiv [0908.1836](https://arxiv.org/abs/0908.1836) | $p_n=O(n^\nu)$, $\nu<1$; adaptive elastic-net oracle | [src:zouzhang2009elasticnet](../../lean-wiki/wiki/sources/zouzhang2009elasticnet.md) |
+| Fan & Lv (2011). Nonconcave PMLE with NP-dimensionality. *IEEE TIT* 57:5467–5484. arXiv [0910.1119](https://arxiv.org/abs/0910.1119) | $\log p_n=O(n^\alpha)$; weak/strong oracle; GLM | [src:fanlv2011npdim](../../lean-wiki/wiki/sources/fanlv2011npdim.md) |
+| Fan & Peng (2004). Nonconcave PMLE with diverging parameters. *Ann. Statist.* 32:928–961. arXiv [math/0406466](https://arxiv.org/abs/math/0406466) | $p_n^4/n\to0$; classical diverging SCAD/oracle | [src:fanpeng2004diverging](../../lean-wiki/wiki/sources/fanpeng2004diverging.md) |
+
+Shared frontier: [frontier:diverging-p-2026-12](../../lean-wiki/wiki/frontiers/diverging-p-2026-12.md).
+
 ## Pending acquisition (LeanWiki `sources/pending.jsonl`)
 
 - Knight & Fu (2000). Asymptotics for lasso-type estimators. DOI 10.1214/aos/1015957397

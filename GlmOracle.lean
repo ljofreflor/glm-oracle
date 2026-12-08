@@ -1,3 +1,5 @@
 import GlmOracle.EmOracleWeight
 import GlmOracle.InverseDesign
 import GlmOracle.Originality
+import GlmOracle.Dimensionality
+import GlmOracle.MixtureRates
