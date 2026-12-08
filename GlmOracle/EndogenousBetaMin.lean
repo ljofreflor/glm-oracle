@@ -221,6 +221,14 @@ theorem endogenousSeparation_of_inactive_active_events
         (μ n).real (A n ∩ B n) := fun n => by rw [heq n]
   exact (tendsto_congr heq').mpr hinter
 
+/-- If the endogenous threshold dominates a universal noise cutoff and the
+inactive coordinates are below that cutoff, inactive control holds. -/
+theorem inactive_control_of_threshold_dominates
+    {p : ℕ} (u : Fin p → ℝ) (b thresh : ℝ) (S : Finset (Fin p))
+    (hle : thresh ≤ b) (hT : ∀ j ∉ S, |u j| ≤ thresh) :
+    ∀ j ∉ S, |u j| ≤ b :=
+  fun j hj => le_trans (hT j hj) hle
+
 /-- Under a pathwise beta-min margin `b̂(ω)+ε < βmin` and measurable estimation
 events, uniform active pilot error with probability → 1 implies the active
 margin event has probability → 1. -/
