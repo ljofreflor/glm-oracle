@@ -205,7 +205,10 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   intrinsic hard/soft map (maximizing the E-step auxiliary $Q$) are formalized
   (\texttt{isMinOn\_intrinsicHardSoft},
   \texttt{isMaxOn\_auxiliary\_of\_intrinsicHardSoft}).
-  Observed-likelihood EM monotonicity and hyperparameter learning remain open.
+  Rate-only ($c\equiv 0$) observed-likelihood EM monotonicity after the soft
+  M-step is proved
+  (\texttt{MixedMeasureEM.observedLogLik\_mono\_of\_softCandidate\_mstep});
+  general $(\lambda,c)$ observed mono and hyperparameter learning remain open.
 
   \item \textbf{Finite-mixer Lipschitz / prior restriction.}
   Discrete Laplace-rate mixers satisfy
