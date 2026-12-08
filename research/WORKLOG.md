@@ -63,14 +63,20 @@
   this design — confirms sparsification need not improve oracle recovery.
 
 ### Still open
-- Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; in-prob GEM
-  budget coupling with indexed separation.
+- Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; endogenous
+  (iteration-dependent) GEM budgets beyond exogenous univ lower bounds.
 - Data-dependent EM/EB `EmWeightConcentrationGoalInProb`; active-B learning;
   general-measure `w'=−Var`.
   (Null + βmin + constant misspec `κ̂≠κ` in-prob EmWeight closed; estimated-scale
-  ECME rule closed; det. GEM budget–separation coupling closed.)
+  ECME rule closed; det. + in-prob GEM budget–separation coupling closed.)
 - RQ8 continuous/general-measure observed EM; hyperparameter learning.
   (Finite `(λ,c)` observed mono closed in LeanWiki `MixedMeasureEM`.)
+
+### Newly closed (in-prob GEM budget coupling)
+- `eligibleDeletionCost_le_p_mul_sq` / `_of_separation_budget_univ`.
+- `tendsto_prob_monotoneDeletion_iid_of_betaMin_budget`: under eventual
+  `βmin>2t` and pathwise budget ≥ `(n/2)·p·t²`,
+  `P(monotoneDeletionCertificate)→1` on iid N(0,1/n).
 
 ### Newly closed (nonempty EmWeight + GEM budget + misspec)
 - `EmWeightBetaMinGaussian.emWeightConcentrationGoalInProb_betaMin_iid`:
