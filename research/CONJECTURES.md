@@ -197,7 +197,7 @@ A statistically calibrated deletion threshold (Donoho–Johnstone / restricted-d
 
 In orthogonal Gaussian regression with known variance, let $t_n=\sigma\sqrt{2\log(2p_n/\delta_n)/n}$ and use total likelihood normalization. On the event $\max_j|Z_j-\beta_j^0|\le t_n$, if $\beta_{\min,n}>2t_n+\sigma^2\max_{j\in S_n}w_j^{(k)}/n$, all active M-step coefficients exceed $t_n$ and all inactive coefficients are at most $t_n$. If the full candidate deletion set also satisfies the common-E-step budget, exact support follows at that iteration.
 
-Status: **analytical sufficient implication; formalization pending**. Prove the Gaussian event, beta-min argument and actual deletion cost. The statistical threshold is not the true beta-min. No independence of learned weights and the data is required.
+Status: **deterministic certificate proved** (`exactSupportSeparation_of_uniform_pilot_error` for hard threshold `t` under `βmin>2t`); Gaussian event / deletion-budget packaging and statistical goal still open. The statistical threshold is not the true beta-min. No independence of learned weights and the data is required.
 
 ### C9b. Weak and strong statistical selection
 
@@ -208,9 +208,9 @@ Status: **open**. Control all error events, not only Gaussian noise. In particul
 
 ## C10. Intrinsic hierarchical thresholding (priority)
 
-**Structural result to formalize:** the ordinary latent positive Laplace-rate augmentation with finite conditional means produces only weighted-L1 M-steps; changing its mixing distribution cannot introduce a positive hard-threshold gap into an orthogonal exact M-step.
+**Structural result:** the ordinary latent positive Laplace-rate augmentation (`c≡0` / `g=0`) produces only weighted-L1 M-steps: the intrinsic hard/soft map collapses to soft-thresholding (`intrinsicHardSoft_eq_softCandidate_of_g_zero`). A positive hard gap requires a nontrivial activation weight `g>0`.
 
-**Representation witness:** a proper mixed-measure conditional law proportional to $\exp[-\lambda|b|-c1_{\{b\ne0\}}]$ on $\delta_0+db$, with $\lambda>0,c\ge0$, has normalization $1+2e^{-c}/\lambda$. Mixing over $(\lambda,c)$ and taking the E-step over these common-support latent variables gives an exact auxiliary weighted-L1 plus weighted-L0 structure. In orthogonal Gaussian regression ($a=n/\sigma^2$), its threshold is $w/a+\sqrt{2g/a}$, with $w=E_k\lambda$ and $g=E_kc$. This L0 term is induced by the normalized new hierarchy, not an external post-M-step penalty. Status: analytical witness, Lean proof pending. Reference-measure dependence, integrability, finite maximizers, reactivation, and actual hyperparameter estimation need auditing.
+**Representation witness:** a proper mixed-measure conditional law proportional to $\exp[-\lambda|b|-c1_{\{b\ne0\}}]$ on $\delta_0+db$, with $\lambda>0,c\ge0$, has normalization $1+2e^{-c}/\lambda$ (**proved**: `MixedMeasureHierarchy.mixedNorm_eq`). Mixing over $(\lambda,c)$ and taking the E-step over these common-support latent variables gives an exact auxiliary weighted-L1 plus weighted-L0 structure. In orthogonal Gaussian regression ($a=n/\sigma^2$), its threshold is $w/a+\sqrt{2g/a}$, with $w=E_k\lambda$ and $g=E_kc$ (M-step algebra **proved**). Status: algebraic witness **proved**; genuine EM inequality, reference-measure dependence, integrability, finite maximizers, reactivation, and hyperparameter estimation remain open.
 
 **Alternative continuous representation:** investigate the exact marginal coordinate threshold $\inf_{t>0}\{t/2+(\phi_\pi(t)-\phi_\pi(0))/(at)\}$ and positive-gap behavior, where $\phi_\pi=-\log p_\pi$ and $p_\pi(0)$ is finite and positive. Distinguish marginal coordinate/ECME maximization from the ordinary EM M-step.
 

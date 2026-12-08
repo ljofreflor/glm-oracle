@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: glm-oracle
 -/
 import LeanWikiLib.Optimization.IntrinsicThreshold
+import LeanWikiLib.Analysis.LaplaceTransform.MixedMeasureHierarchy
 import Mathlib.Tactic
 
 /-!
@@ -11,12 +12,14 @@ import Mathlib.Tactic
 
 Re-exports the distribution-agnostic mixed L1+L0 orthogonal M-step from
 LeanWiki. The weights `w` and `g` are arbitrary nonnegative E-step means; no
-prior family is prescribed.
+prior family is prescribed. When `g = 0` the operator collapses to ordinary
+soft-thresholding (C10 structural degeneration).
 -/
 
 namespace GlmOracle.IntrinsicThresholdMStep
 
 open LeanWikiLib.Optimization.IntrinsicThreshold
+open LeanWikiLib.Analysis.LaplaceTransform.MixedMeasureHierarchy
 
 /-- Preferring the soft-threshold over zero is the absolute-pilot threshold
 `|Z| > w/a + √(2g/a)`. -/
@@ -54,5 +57,16 @@ theorem hardSoft_eq_soft_of_abs_gt
       intrinsicHardSoft a w g Z = softCandidate a w Z :=
   intrinsicHardSoft_eq_soft_of_abs_gt a w g Z ha hw hg
     (by simpa [absThreshold] using hgt)
+
+/-- C10 degeneration: vanishing activation weight ⇒ soft-threshold M-step. -/
+theorem hardSoft_eq_soft_of_g_zero
+    (a w Z : ℝ) (ha : 0 < a) (hw : 0 ≤ w) :
+    intrinsicHardSoft a w 0 Z = softCandidate a w Z :=
+  intrinsicHardSoft_eq_softCandidate_of_g_zero a w Z ha hw
+
+/-- Mixed-measure normalizing constant `1 + 2 e^{-c}/lam`. -/
+theorem mixed_norm_eq (lam c : ℝ) (hlam : 0 < lam) :
+    mixedNorm lam c = 1 + 2 * Real.exp (-c) / lam :=
+  mixedNorm_eq lam c hlam
 
 end GlmOracle.IntrinsicThresholdMStep

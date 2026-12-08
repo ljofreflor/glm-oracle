@@ -63,13 +63,23 @@
   this design — confirms sparsification need not improve oracle recovery.
 
 ### Still open
-- `EndogenousSeparationGoal` inhabited (needs uniform active estimation-error
-  event with probability → 1, plus inactive-max ≤ `b̂` in probability).
+- `EndogenousSeparationGoal` inhabited (estimation-error + noise-cutoff /
+  `b̂`-domination events with probability → 1).
 - `ConcreteLearningRule` inhabited; `EmWeightConcentrationGoal` reduced to
   uniform weight-error concentration via
   `emWeightConcentrationGoal_of_uniformError`.
 - Inverse-prior data-driven learning; general-measure `w'=−Var`.
-- RQ8 mixed-measure EM inequality and hyperparameter learning for `(w,g)`.
+- RQ8 genuine EM inequality from the mixed measure; hyperparameter learning.
+
+### Newly closed (C9a / EndogenousSeparation packaging)
+- `tendsto_prob_inactive_control_of_noise_cutoff`.
+- `exactSupportSeparation_of_uniform_pilot_error` (βmin > 2t certificate).
+- `endogenousSeparationGoal_of_inactive_active` (assembles the Goal).
+
+### Newly closed (RQ8 mixed-measure witness, algebraic)
+- `mixedNorm = 1 + 2 e^{-c}/lam` and positivity
+  (`MixedMeasureHierarchy`).
+- C10 degeneration: `g = 0` ⇒ intrinsic hard/soft = soft candidate.
 
 ### Newly closed (EndogenousSeparation packaging)
 - Bonferroni: `tendsto_prob_inter_of_tendsto_one_measurable` and

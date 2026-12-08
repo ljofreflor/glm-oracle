@@ -58,7 +58,7 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Active margin from βmin + uniform pilot error | **proved** (det.) | `active_margin_of_betaMin_estimation` / `exactSupportSeparation_of_betaMin_and_inactiveMax` |
 | Active margin in prob from estimation event | **proved** (conditional) | `tendsto_prob_active_margin_of_estimation` under pathwise βmin margin |
 | Universal inactive threshold under EV | **proved** | LeanWiki `tendsto_prob_T_le_universal_threshold` |
-| Probabilistic `EndogenousSeparationGoal` | open | inhabit `P(uniform active error ≤ε)→1` + inactive max ≤ `b̂` + pathwise/in-prob βmin margin |
+| Probabilistic `EndogenousSeparationGoal` | open (packaged) | `endogenousSeparationGoal_of_inactive_active` + C9a det. certificate + inactive-from-noise-cutoff; inhabit estimation/noise events |
 | Bounded-weight inactive pilot bound | **proved** | `BoundedWeightImpossibility.exact_support_requires_inactive_pilots_le` |
 | Bounded-weight Gaussian tail / law | **proved** | `InactiveGaussianLawGoal_holds` / `BoundedWeightGaussianTailGoal_holds` under `HasLaw`+`iIndepFun`; pathwise subset, product factorization, abs-le↔`inactivePilotFactor` scaling |
 | GaussianMax `→ₚ1` interface | **proved** | `extremeValueInProbability_inactiveMax`, `GaussianMaxExtremeValueGoal_holds` on canonical iid product |
@@ -127,8 +127,8 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 
 | Target | Status |
 | --- | --- |
-| Ordinary conditional Laplace-rate augmentation yields weighted-L1 only | analytical, formalize exact scope |
-| Normalized mixed-measure latent (rate, activation cost) witness and genuine EM inequality | analytical, pending Lean |
+| Ordinary conditional Laplace-rate augmentation yields weighted-L1 only | **proved** (`g=0` ⇒ intrinsic = soft; `intrinsicHardSoft_eq_softCandidate_of_g_zero`) |
+| Normalized mixed-measure latent (rate, activation cost) witness and genuine EM inequality | **norm algebraic proved** (`mixedNorm = 1+2e^{-c}/lam`); EM inequality pending |
 | Exact orthogonal intrinsic hard/soft M-step, ties and reactivation | **algebraic M-step + operator cases proved** (`soft_beats_zero_iff_abs_threshold`, `intrinsicHardSoft_eq_zero_of_abs_le` / `_eq_soft_of_abs_gt`); EM inequality / learning open |
 | Mixed-reference MAP semantics and comparison with integrated model probabilities | open |
 | Continuous marginal scalar threshold, positive gap and ECME monotonicity | analytical threshold formula; characterization open |
@@ -142,7 +142,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 1. Inhabit uniform weight-error event (then `emWeightConcentrationGoal_of_uniformError`) for a concrete EM/EB `IndexedSoftThresholdExperiment`.
 2. Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation` with a measurable data-driven `T` (not the constructive feasibility map).
 3. ~~Inhabit `InactiveGaussianLawGoal`~~ **done** (`InactiveGaussianLawGoal_holds`).
-4. ~~Prove `GaussianMaxExtremeValueGoal` (`nT²/(2 log p)→ₚ1`)~~ **done**; ~~universal thresh / Bonferroni / βmin→active margin~~ **done**; inhabit probabilistic `EndogenousSeparationGoal` via estimation-error event.
+4. ~~Prove `GaussianMaxExtremeValueGoal`~~ **done**; ~~universal/Bonferroni/βmin/C9a packaging~~ **done**; inhabit estimation-error + noise-cutoff events for `EndogenousSeparationGoal`.
 5. Extend oracle transfer to measurable random pilots / varying dimension with true-support witnesses.
 6. Full hierarchical EM contractivity in learned `(β, θ)`; Winkler extremes; general-measure `w'=−Var`; nonlinear GLM score gaps.
 7. Noise-calibrated / Borel–Cantelli selection under an explicit common sampling law (C9).

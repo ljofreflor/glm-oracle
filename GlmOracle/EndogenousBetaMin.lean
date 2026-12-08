@@ -269,4 +269,113 @@ theorem tendsto_prob_active_margin_of_estimation
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le hErr tendsto_const_nhds hle
     hAct_le_one
 
+/-- Inactive-control concentration from a noise cutoff dominated by `b̂`:
+`P(inactive |u| ≤ thresh)→1` and `P(0 ≤ thresh ≤ b̂)→1` imply inactive control
+with probability → 1. -/
+theorem tendsto_prob_inactive_control_of_noise_cutoff
+    {Ω : Type*} [MeasurableSpace Ω] (μ : ℕ → Measure Ω)
+    [∀ n, IsProbabilityMeasure (μ n)]
+    (p : ℕ → ℕ) (u : (n : ℕ) → Ω → Fin (p n) → ℝ)
+    (bHat : (n : ℕ) → Ω → ℝ) (thresh : (n : ℕ) → Ω → ℝ)
+    (S : (n : ℕ) → Finset (Fin (p n)))
+    (hT_meas : ∀ n, MeasurableSet
+      {ω | ∀ j ∉ S n, |u n ω j| ≤ thresh n ω})
+    (hb_meas : ∀ n, MeasurableSet
+      {ω | 0 ≤ bHat n ω ∧ thresh n ω ≤ bHat n ω})
+    (hT : Tendsto (fun n => (μ n).real
+        {ω | ∀ j ∉ S n, |u n ω j| ≤ thresh n ω})
+      atTop (nhds 1))
+    (hb : Tendsto (fun n => (μ n).real
+        {ω | 0 ≤ bHat n ω ∧ thresh n ω ≤ bHat n ω})
+      atTop (nhds 1)) :
+    Tendsto (fun n => (μ n).real
+        {ω | 0 ≤ bHat n ω ∧ ∀ j ∉ S n, |u n ω j| ≤ bHat n ω})
+      atTop (nhds 1) := by
+  set A : ℕ → Set Ω := fun n =>
+    {ω | ∀ j ∉ S n, |u n ω j| ≤ thresh n ω}
+  set B : ℕ → Set Ω := fun n =>
+    {ω | 0 ≤ bHat n ω ∧ thresh n ω ≤ bHat n ω}
+  set C : ℕ → Set Ω := fun n =>
+    {ω | 0 ≤ bHat n ω ∧ ∀ j ∉ S n, |u n ω j| ≤ bHat n ω}
+  have hinter :=
+    tendsto_prob_inter_of_tendsto_one_measurable μ A B hT_meas hb_meas hT hb
+  have hsub : ∀ n, A n ∩ B n ⊆ C n := by
+    intro n ω hω
+    refine ⟨hω.2.1, ?_⟩
+    exact inactive_control_of_threshold_dominates (u n ω) (bHat n ω)
+      (thresh n ω) (S n) hω.2.2 hω.1
+  have hle : ∀ n, (μ n).real (A n ∩ B n) ≤ (μ n).real (C n) :=
+    fun n => measureReal_mono (hsub n)
+  have hC_le_one : ∀ n, (μ n).real (C n) ≤ 1 := by
+    intro n
+    calc
+      (μ n).real (C n) ≤ (μ n).real Set.univ :=
+        measureReal_mono (Set.subset_univ _)
+      _ = 1 := by rw [probReal_univ]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hinter tendsto_const_nhds hle
+    hC_le_one
+
+/-- C9a-style deterministic certificate: on the uniform pilot-error event
+`∀ j, |uⱼ − β⁰ⱼ| ≤ t` with `t ≥ 0`, if `βmin > 2t` then the hard threshold `t`
+separates true support. -/
+theorem exactSupportSeparation_of_uniform_pilot_error
+    {p : ℕ} (u beta0 : Fin p → ℝ) (t : ℝ)
+    (S : Finset (Fin p)) (hS : S.Nonempty)
+    (ht0 : 0 ≤ t)
+    (herr : ∀ j, |u j - beta0 j| ≤ t)
+    (hsupp : ∀ j, j ∈ S ↔ beta0 j ≠ 0)
+    (hmargin : 2 * t < betaMin beta0 S hS) :
+    ExactSupportSeparation u t S := by
+  refine exactSupportSeparation_of_inactive_active u t S ht0 ?_ ?_
+  · -- inactive: β⁰ⱼ = 0 ⇒ |uⱼ| ≤ t
+    intro j hj
+    have hβ0 : beta0 j = 0 := by
+      have : ¬ (beta0 j ≠ 0) := mt (hsupp j).mpr hj
+      simpa using this
+    have : |u j| = |u j - beta0 j| := by simp [hβ0]
+    exact this ▸ herr j
+  · -- active: |uⱼ| ≥ βmin − t > t
+    intro j hj
+    have hβj : betaMin beta0 S hS ≤ |beta0 j| :=
+      Finset.inf'_le (fun i => |beta0 i|) hj
+    have htri : |beta0 j| ≤ |u j| + |u j - beta0 j| := by
+      have : |beta0 j| = |(beta0 j - u j) + u j| := by ring_nf
+      rw [this]
+      calc
+        |(beta0 j - u j) + u j| ≤ |beta0 j - u j| + |u j| := abs_add_le _ _
+        _ = |u j - beta0 j| + |u j| := by rw [abs_sub_comm]
+        _ = |u j| + |u j - beta0 j| := by ring
+    have : 2 * t < |u j| + |u j - beta0 j| :=
+      lt_of_lt_of_le (lt_of_lt_of_le hmargin hβj) htri
+    have herrj : |u j - beta0 j| ≤ t := herr j
+    linarith
+
+/-- Assemble `EndogenousSeparationGoal` from inactive-control and active-margin
+concentration on the true support. -/
+theorem endogenousSeparationGoal_of_inactive_active
+    {Ω : Type*} [MeasurableSpace Ω] (μ : ℕ → Measure Ω)
+    (p : ℕ → ℕ) (u : (n : ℕ) → Ω → Fin (p n) → ℝ)
+    (bHat : (n : ℕ) → Ω → ℝ)
+    (beta0 : (n : ℕ) → Fin (p n) → ℝ)
+    (hprob : ∀ n, IsProbabilityMeasure (μ n))
+    (S : (n : ℕ) → Finset (Fin (p n)))
+    (hS_eq : ∀ n, S n = ({j : Fin (p n) | beta0 n j ≠ 0} : Finset (Fin (p n))))
+    (hA_meas : ∀ n, MeasurableSet
+      {ω | 0 ≤ bHat n ω ∧ ∀ j ∉ S n, |u n ω j| ≤ bHat n ω})
+    (hB_meas : ∀ n, MeasurableSet
+      {ω | ∀ j ∈ S n, bHat n ω < |u n ω j|})
+    (hA : Tendsto (fun n => (μ n).real
+        {ω | 0 ≤ bHat n ω ∧ ∀ j ∉ S n, |u n ω j| ≤ bHat n ω})
+      atTop (nhds 1))
+    (hB : Tendsto (fun n => (μ n).real
+        {ω | ∀ j ∈ S n, bHat n ω < |u n ω j|})
+      atTop (nhds 1)) :
+    EndogenousSeparationGoal μ p u bHat beta0 := by
+  refine ⟨hprob, ?_⟩
+  have h :=
+    endogenousSeparation_of_inactive_active_events (μ := μ) p u bHat S
+      hA_meas hB_meas hA hB
+  refine (tendsto_congr fun n => ?_).mpr h
+  simp [hS_eq n]
+
 end GlmOracle.EndogenousBetaMin

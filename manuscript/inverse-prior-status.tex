@@ -178,8 +178,13 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   \texttt{tendsto\_prob\_inter\_of\_tendsto\_one\_measurable},
   \texttt{active\_margin\_of\_betaMin\_estimation},
   \texttt{tendsto\_prob\_active\_margin\_of\_estimation}.
+  C9a certificate: on $\max_j|u_j-\beta_j^0|\le t$ with $\beta_{\min}>2t$,
+  hard threshold $t$ separates the true support
+  (\texttt{exactSupportSeparation\_of\_uniform\_pilot\_error}).
+  Inactive control concentrates when a noise cutoff is dominated by $\widehat b$
+  (\texttt{tendsto\_prob\_inactive\_control\_of\_noise\_cutoff}).
   Full statistical \texttt{EndogenousSeparationGoal} still requires inhabiting
-  the estimation-error and inactive-max events.
+  the estimation-error and noise-cutoff events.
 
   \item \textbf{Intrinsic hard/soft M-step (RQ8 algebraic core).}
   For $f(b)=(a/2)(Z-b)^2+w|b|+g\,1_{\{b\neq 0\}}$ with $a>0$, $w,g\ge 0$,
@@ -192,6 +197,9 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   Lean: \texttt{IntrinsicThreshold.soft\_beats\_zero\_iff\_abs\_threshold},
   \texttt{intrinsicHardSoft\_eq\_zero\_of\_abs\_le},
   \texttt{intrinsicHardSoft\_eq\_soft\_of\_abs\_gt}.
+  Mixed-measure normalization $Z(\lambda,c)=1+2e^{-c}/\lambda$ and the
+  $g=0$ soft-threshold degeneration are formalized
+  (\texttt{MixedMeasureHierarchy}); the genuine EM inequality remains open.
 
   \item \textbf{Finite-mixer Lipschitz / prior restriction.}
   Discrete Laplace-rate mixers satisfy
