@@ -183,8 +183,11 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   (\texttt{exactSupportSeparation\_of\_uniform\_pilot\_error}).
   Inactive control concentrates when a noise cutoff is dominated by $\widehat b$
   (\texttt{tendsto\_prob\_inactive\_control\_of\_noise\_cutoff}).
-  Full statistical \texttt{EndogenousSeparationGoal} still requires inhabiting
-  the estimation-error and noise-cutoff events.
+  On iid centered $N(0,1/n)$ product spaces the estimation-error event is
+  inhabited by GaussianMax EV, yielding indexed endogenous separation under
+  eventual $\beta_{\min}>2t_n$
+  (\texttt{endogenousSeparationGoalIndexed\_iid\_of\_betaMin\_margin}).
+  GEM budget coupling remains open.
 
   \item \textbf{Intrinsic hard/soft M-step (RQ8 algebraic core).}
   For $f(b)=(a/2)(Z-b)^2+w|b|+g\,1_{\{b\neq 0\}}$ with $a>0$, $w,g\ge 0$,
