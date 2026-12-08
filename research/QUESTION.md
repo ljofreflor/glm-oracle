@@ -4,7 +4,7 @@
 
 Can we derive and learn a proper hierarchical prior over coefficient-specific LASSO rates such that the resulting EM/ECM estimator in a generalized linear model is well posed, converges to an oracle-compatible solution, and satisfies selection consistency and efficient active-coefficient asymptotic normality **without cross-validation or externally prescribed sample-size-dependent regularization hyperparameters**?
 
-A complementary algorithmic question is whether adaptive coefficient deletion, accepted only when it preserves monotonicity of the original EM objective, enlarges the region of successful support recovery or improves convergence to oracle-compatible solutions. This is a distinct estimator/algorithmic track, not a replacement for the inverse prior learning problem.
+A central extension (RQ8) is to characterize proper hierarchical representations and latent augmentations whose EM/ECM M-step itself induces an adaptive selection threshold, without post-M-step deletion patches or externally prescribed threshold sequences. Both the selection operator and its calibration should arise from the probabilistic model and learning rule. Monotone deletion under the original objective (RQ4–RQ7) remains a comparison track, not the preferred final construction.
 
 The prior family is fixed, but its shared hyperparameters are unknown and must be estimated from the data. The effective prior may therefore change with sample size through its estimated hyperparameters. Derive this behavior from the estimation procedure; do not assume the desired oracle rates as a substitute for proving them.
 
@@ -190,6 +190,41 @@ $
 Borel–Cantelli then implies eventual equality almost surely; no independence across sample sizes is required. A possible calibration is $\delta_n=n^{-1-\epsilon}$ with $\epsilon>0$, but summability must also cover signal, weight, budget, and stopping failures. Study sharper pathwise bounds based on the law of the iterated logarithm under nested sampling and appropriate fixed-dimensional design assumptions; do not apply such rates to arbitrary growing-dimensional triangular arrays. Almost-sure selection and efficient active-coefficient asymptotic normality remain separate targets.
 
 Investigate whether accepted deletions become stable and whether the actual EM path reaches the statistically admissible region. Convergence of a monotone GEM to a stationary solution of the original objective still inherits its KKT obstructions; a stopped or post-processed estimator is a distinct estimator. Compare with TISP, iterative hard thresholding, thresholded LASSO and adaptive exact-recovery algorithms before claiming novelty.
+
+## RQ8. Intrinsic adaptive thresholding from hierarchical representation (priority track)
+
+Can the sparsification rule be derived from a proper hierarchical probabilistic model and an appropriate latent-variable augmentation, so that exact zero selection and reactivation occur inside a genuine EM/ECM M-step rather than through a post-M-step patch? Characterize the admissible representations before choosing a named prior. The original monotone-deletion GEM (RQ4–RQ7) remains a separate benchmark for the original objective.
+
+**Structural obstruction in the original augmentation:** for conditionally Laplace coefficients with positive finite latent rate means, the coefficient-block auxiliary objective is exactly weighted L1. Under orthogonal Gaussian design its exact M-step is soft-thresholding, not a positive-gap hard/soft threshold. Changing the rate mixing distribution alone does not change this form. This statement is specific to that augmentation, not to all continuous priors or all possible EM representations.
+
+Work backward from a selection operator with exact zeros, reactivation, weak bias on active coordinates and an endogenous threshold. Investigate which complete-data log-density structures induce it, how proper normalization restricts them, and how the relevant hyperparameters are learned. Do not assume a spike-and-slab or an L0 penalty as the unique solution.
+
+**Constructive benchmark (analytical, not yet formalized).** Fix a common mixed dominating measure $\nu=\delta_0+db$ in standardized coefficient units (or $\delta_0+db/h$ with explicitly fixed scale $h>0$). For latent $\lambda>0,c\ge0$, a normalized conditional density relative to $\nu$ is
+
+$
+p_\nu(b\mid\lambda,c)=\frac{\exp[-\lambda|b|-c\,1_{\{b\ne0\}}]}{1+2e^{-c}/\lambda}.
+$
+
+For the scaled measure the denominator is $1+2e^{-c}/(h\lambda)$. This is a proper point-mass-plus-Laplace law. Put an unknown proper joint mixing law on $(\lambda,c)$ (possibly with shared hyperparameters). Its form is a consequence of testing the proposed auxiliary structure, not a restriction on the eventual inverse solution. With a fixed reference measure, finite conditional moments, and the other parameters held fixed, integrating only the common-support latent $(\lambda_j,c_j)$ in the E-step yields a coefficient M-step
+
+$
+\arg\min_b\left\{f_n(b)+\sum_j w_j^{(k)}|b_j|+\sum_j g_j^{(k)}1_{\{b_j\ne0\}}\right\},\qquad
+w_j^{(k)}=E_k[\lambda_j],\quad g_j^{(k)}=E_k[c_j].
+$
+
+For $X^\top X=nI$, known $\sigma^2$, and $a=n/\sigma^2$, set $u_j=\operatorname{SoftThreshold}(Z_j,w_j^{(k)}/a)$. Exact minimization chooses zero if $a u_j^2/2\le g_j^{(k)}$ (at equality zero is an admissible minimizer) and $u_j$ otherwise. Equivalently, the threshold on $|Z_j|$ is $w_j^{(k)}/a+\sqrt{2g_j^{(k)}/a}$. Verify this from the normalized model and the EM inequality. This is a new objective derived from a hierarchy, not a claim that hard deletion improves the old weighted-L1 objective. All coordinates must remain eligible to reactivate. A deterministic latent inclusion label whose conditional support changes at zero can invalidate naive EM transitions; prove common support/integrability for the chosen augmentation.
+
+Investigate the implications of the mixed reference measure for posterior mode comparison across dimensions; explicitly fix coefficient units and the reference measure, and distinguish density MAP from posterior model probabilities or marginal likelihood integrating coefficients. Do not discard hyperparameter-dependent normalizers. Show existence of finite optima and well-posed learning of the joint latent law; do not simply prescribe $g_n\sim\log p_n$ or an externally chosen threshold. Compare model-size calibration, empirical Bayes and hierarchical learning. Study when the learned intrinsic threshold dominates the Donoho noise scale and remains below the beta-min separation bound, while $w_j^{(k)}/\sqrt n$ is negligible on the active support. Establish in-probability and, under summable failure events, almost-sure selection, plus active oracle normality, for the actual algorithm/output rule.
+
+**Continuous alternative:** retain a proper continuous Laplace-mixture marginal prior $p_\pi(b)$ with finite positive density at zero and define $\phi_\pi(t)=-\log p_\pi(t)$. The global scalar penalized minimizer for orthogonal Gaussian loss has a zero-selection threshold
+
+$
+\tau_\pi=\inf_{t>0}\left\{\frac t2+\frac{\phi_\pi(t)-\phi_\pi(0)}{a t}\right\}.
+$
+
+Derive this by comparing objective values with zero; distinguish strict inequalities and boundary ties, and characterize when the infimum is attained at positive $t$ (a nonzero jump). Investigate exact marginal coordinate maximization (ECME/coordinate ascent with justified monotonicity), versus the standard latent-rate EM M-step which is only soft-thresholding. This route may produce intrinsic hard/soft behavior without a literal point mass. Do not confuse a global marginal mode with the ordinary EM update.
+
+Audit prior art: Ročková–George EMVS (2014), Negotiating Multicollinearity with Spike-and-Slab Priors (2014), The Spike-and-Slab LASSO (2018), and EM-coordinate descent for spike-and-slab LASSO GLMs. Distinguish continuous and point-mass spikes, exact and approximate E-steps, and automatically learned thresholds versus externally chosen tuning. Establish novelty only after auditing these closely related methods.
 
 ## Central proof obligations
 
