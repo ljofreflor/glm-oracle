@@ -7,6 +7,7 @@ import GlmOracle.PriorFeasibility
 import GlmOracle.OracleMomentProblem
 import GlmOracle.OracleLearning
 import GlmOracle.DataDrivenLearning
+import LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
 import Mathlib.Tactic
 
 /-!
@@ -41,10 +42,25 @@ structure OrthogonalPilot where
   beta0 : ℝ
 
 /-- Lindsay support-size package: NPMLE support cardinality ≤ number of
-distinct observations `K`. Cited from Lindsay (1983), Thm on existence /
-support size; not yet proved in Lean. -/
+distinct observations `K`. Cited from Lindsay (1983); the inequality
+`supportCard ≤ K` is the packaging predicate. Full existence/consistency of
+the NPMLE itself remains open. -/
 def LindsaySupportBound (K supportCard : ℕ) : Prop :=
   supportCard ≤ K
+
+/-- Two-point mixers meet the Lindsay packaging bound whenever there are at
+least two distinct observations. -/
+theorem lindsaySupportBound_two (K : ℕ) (hK : 2 ≤ K) :
+    LindsaySupportBound K 2 :=
+  hK
+
+/-- Alignment with the two-moment Carathéodory package (`support ≤ dim+1 = 3`,
+and the tight feasibility marker `support ≤ 2`). -/
+theorem lindsay_two_of_caratheodory (K : ℕ) (hK : 2 ≤ K) :
+    LindsaySupportBound K 2 ∧
+      LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer.CaratheodoryMomentSupportBound 2 2 :=
+  ⟨lindsaySupportBound_two K hK,
+    LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer.caratheodory_two_moments_tight_feasibility⟩
 
 /-- Candidate EB output: a two-point (or finite) mixer proposed as `T`. -/
 structure FiniteMixerCertificate where

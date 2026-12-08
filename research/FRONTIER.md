@@ -17,7 +17,7 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Two-point `w' = −Var` | **proved** | `FiniteMixer.hasDerivAt_twoPointWeight` |
 | EM `[T/2,T]` invariant (conditional) | **proved** | `EmInvariant.invariant_half_interval` |
 | Winkler extreme support bound | open | PDF pending; Carathéodory package ≤3 |
-| Data-driven `T` hitting `𝒜ₙ` w.p.→1 | **EB tag inhabited** (estimated scales); NPMLE open | `ebConsistencyObligation_holds` via `concreteLearningRule_empiricalBayesMarginal`; Lindsay NPMLE consistency still open |
+| Data-driven `T` hitting `𝒜ₙ` w.p.→1 | **EB tag inhabited** (estimated scales); Lindsay packaging for 2-pt closed; NPMLE consistency open | `ebConsistencyObligation_holds`; `lindsaySupportBound_two` / `lindsay_two_of_caratheodory`; full NPMLE consistency still open |
 
 ## Endogenous regularization / stability
 
