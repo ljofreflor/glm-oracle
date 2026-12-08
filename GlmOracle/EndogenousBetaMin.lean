@@ -94,6 +94,43 @@ theorem exactSupportSeparation_of_inactive_active
     ExactSupportSeparation u b S :=
   ⟨hb0, hinact, hact⟩
 
+/-- Active margin from beta-min dominating the threshold plus uniform pilot error.
+If `∀ j ∈ S, |uⱼ − β⁰ⱼ| ≤ ε` and `b + ε < βmin(S)`, then `b < |uⱼ|` on `S`. -/
+theorem active_margin_of_betaMin_estimation
+    {p : ℕ} (u beta0 : Fin p → ℝ) (b ε : ℝ)
+    (S : Finset (Fin p)) (hS : S.Nonempty)
+    (herr : ∀ j ∈ S, |u j - beta0 j| ≤ ε)
+    (hmargin : b + ε < betaMin beta0 S hS) :
+    ∀ j ∈ S, b < |u j| := by
+  intro j hj
+  have hβj : betaMin beta0 S hS ≤ |beta0 j| :=
+    Finset.inf'_le (fun i => |beta0 i|) hj
+  have htri : |beta0 j| ≤ |u j| + |u j - beta0 j| := by
+    have : |beta0 j| = |(beta0 j - u j) + u j| := by ring_nf
+    rw [this]
+    calc
+      |(beta0 j - u j) + u j| ≤ |beta0 j - u j| + |u j| := abs_add_le _ _
+      _ = |u j - beta0 j| + |u j| := by rw [abs_sub_comm]
+      _ = |u j| + |u j - beta0 j| := by ring
+  have herrj : |u j - beta0 j| ≤ ε := herr j hj
+  have : b < |u j| := by
+    have : b + ε < |u j| + |u j - beta0 j| :=
+      lt_of_lt_of_le (lt_of_lt_of_le hmargin hβj) htri
+    linarith
+  exact this
+
+/-- Deterministic separation when inactive max ≤ `b`, beta-min clears `b+ε`,
+and active pilots have uniform estimation error ≤ `ε`. -/
+theorem exactSupportSeparation_of_betaMin_and_inactiveMax
+    {p : ℕ} (u beta0 : Fin p → ℝ) (b ε : ℝ)
+    (S : Finset (Fin p)) (hS : S.Nonempty) (hb0 : 0 ≤ b)
+    (hinact : ∀ j ∉ S, |u j| ≤ b)
+    (herr : ∀ j ∈ S, |u j - beta0 j| ≤ ε)
+    (hmargin : b + ε < betaMin beta0 S hS) :
+    ExactSupportSeparation u b S :=
+  exactSupportSeparation_of_inactive_active u b S hb0 hinact
+    (active_margin_of_betaMin_estimation u beta0 b ε S hS herr hmargin)
+
 /-- Bonferroni intersection under measurable events:
 `P(A)→1` and `P(B)→1` imply `P(A ∩ B)→1`. -/
 theorem tendsto_prob_inter_of_tendsto_one_measurable
@@ -140,8 +177,10 @@ theorem tendsto_prob_inter_of_tendsto_one_measurable
   exact (tendsto_congr hinter).mpr (by simpa using hinter_c.const_sub (1 : ℝ))
 
 /-- Statistical separation from inactive-control and active-margin events with
-probabilities → 1. Packaging step toward `EndogenousSeparationGoal`; constructing
-the active-margin event from beta-min remains open. -/
+probabilities → 1. Packaging step toward `EndogenousSeparationGoal`.
+The deterministic βmin→active-margin link is
+`active_margin_of_betaMin_estimation`; inhabiting the probabilistic
+estimation-error / inactive-max events remains open. -/
 theorem endogenousSeparation_of_inactive_active_events
     {Ω : Type*} [MeasurableSpace Ω] (μ : ℕ → Measure Ω)
     [∀ n, IsProbabilityMeasure (μ n)]

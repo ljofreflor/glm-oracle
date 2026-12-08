@@ -63,10 +63,20 @@
   this design — confirms sparsification need not improve oracle recovery.
 
 ### Still open
-- `EndogenousSeparationGoal` (statistical).
+- `EndogenousSeparationGoal` inhabited (needs uniform active estimation-error
+  event with probability → 1, plus inactive-max ≤ `b̂` in probability).
 - `ConcreteLearningRule` / `EmWeightConcentrationGoal` inhabited.
 - Inverse-prior data-driven learning; general-measure `w'=−Var`.
 - RQ8 mixed-measure EM inequality and hyperparameter learning for `(w,g)`.
+
+### Newly closed (EndogenousSeparation packaging)
+- Bonferroni: `tendsto_prob_inter_of_tendsto_one_measurable` and
+  `endogenousSeparation_of_inactive_active_events`.
+- Deterministic βmin→active margin:
+  `active_margin_of_betaMin_estimation`,
+  `exactSupportSeparation_of_betaMin_and_inactiveMax`
+  (axiom audit: propext/choice/Quot.sound).
+- LeanWiki: `tendsto_prob_T_le_universal_threshold` under EV.
 
 ### Newly closed (RQ8 algebraic core)
 - Orthogonal mixed L1+L0 M-step: `f(0)−f(u)=(a/2)u²−g` and
