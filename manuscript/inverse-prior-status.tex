@@ -32,6 +32,10 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   For every $0<r<d$ and $0<B<A<\infty$, there exists a (two-point) $\pi$ with
   $w(r)\ge A$ and $w(d)\le B$.
   Lean: \texttt{PriorFeasibility.admissible\_nonempty}.
+  The witness is a normalized probability measure on $\{L,H\}$ with masses
+  $q/(1+q)$ and $1/(1+q)$
+  (\texttt{certificate\_induces\_normalized\_prior});
+  finite-sample feasibility does not imply asymptotic oracle learning.
   Axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.
 
   \item \textbf{Monotonicity.}
@@ -108,15 +112,46 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   Lean: \texttt{EmIterateSupport.eventually\_support\_eq\_of\_emCoord\_contraction}.
   Algorithmic only; statistical concentration remains open.
 
-  \item \textbf{Prior gap restriction.}
-  Stability budget $((H-L)^2/4)\varepsilon<\Delta$ forces $|H-L|<2\sqrt{\Delta/\varepsilon}$.
+  \item \textbf{Prior gap restriction (sufficient, not necessary).}
+  Popoviciu stability budget $((H-L)^2/4)\varepsilon<\Delta$ forces
+  $|H-L|<2\sqrt{\Delta/\varepsilon}$. This is a sufficient certificate, not a
+  necessary prior condition.
   Lean: \texttt{PriorSensitivity.rate\_gap\_lt\_of\_stability\_budget}.
 
-  \item \textbf{Probabilistic uniform transfer (no deterministic $\widehat\lambda\to\lambda^*$).}
+  \item \textbf{Probabilistic uniform transfer (orthogonal soft-threshold).}
   $P(\widehat\lambda\in\mathrm{AdmissibleWeightRegion})\to 1$ implies
-  $P(\mathrm{support\,eq})\to 1$; likewise from
-  $P(\|\widehat\lambda-\lambda^*\|_\infty<\Delta_n)\to 1$ under margin lower bounds.
+  soft-threshold support equality with the reference; with pathwise reference
+  recovery of $S_n$, true-support recovery follows in probability.
   Lean: \texttt{OracleTransferMeasure}, \texttt{OracleTransferOp}.
+  Scope: separable orthogonal soft-threshold support, not full GLM oracle normality.
+
+  \item \textbf{Bregman / orthogonal monotone deletion.}
+  Under weighted-LASSO KKT, hard-deleting nonzero coordinates yields
+  $q(v)-q(u)=D_f(v,u)$; orthogonally $D_f=(n/2)\|v-u\|_2^2$.
+  GEM acceptance preserves $F$-monotonicity; $\eta$-improvement telescopes
+  and forces $G_k\to 0$.
+  Lean: \texttt{BregmanDeletion}, \texttt{MonotoneThresholding},
+  \texttt{MonotoneThresholdEM}.
+
+  \item \textbf{Greedy max-cardinality deletion (orthogonal).}
+  Sorting by ascending magnitude and taking the largest feasible prefix
+  maximises cardinality under the sparsity budget.
+  Lean: \texttt{GreedyCardinality.MaxCardinalityGreedyGoal\_holds}.
+
+  \item \textbf{Approximate M-step closedness.}
+  Vanishing optimisation error preserves weighted-abs minimality in the limit.
+  Lean: \texttt{ApproximateArgmin.isWeightedAbsMin\_of\_tendsto\_approx}.
+
+  \item \textbf{Bounded-weight impossibility (deterministic).}
+  Soft-threshold stationarity with weights $\le M$ and exact inactive zeros
+  forces $n|Z_j|\le M$ off the true support; thresholded GEM limits inherit
+  the obstruction.
+  Lean: \texttt{BoundedWeightImpossibility.exact\_support\_requires\_inactive\_pilots\_le}.
+
+  \item \textbf{Endogenous separation (deterministic).}
+  If $b$ separates inactive and active M-step magnitudes, hard-thresholding
+  recovers the support. Statistical separation remains open.
+  Lean: \texttt{EndogenousBetaMin.hardThreshold\_support\_eq\_of\_separation}.
 
   \item \textbf{Finite-mixer Lipschitz / prior restriction.}
   Discrete Laplace-rate mixers satisfy
@@ -139,11 +174,29 @@ Fan--Xue--Zou folded-concave vanishing derivatives do not apply verbatim to
 strictly positive Laplace-mixture weights.
 
 \section{Open}
-Inhabit \texttt{EmWeightConcentrationGoal} for concrete EM/EB
-(high-probability region membership; transfer already proved);
-data-driven scales; full $(\beta,\theta)$ EM contractivity;
-nonlinear GLM score gaps; Winkler extremes; probabilistic Gaussian maxima;
-general-measure differentiability $w'=-\mathrm{Var}$.
+Inhabit \texttt{EmWeightConcentrationGoal} for a concrete indexed EM/EB
+experiment tied to $S_n$; inhabit data-driven \texttt{ConcreteLearningRule}
+(not the constructive feasibility map); inhabit
+\texttt{InactiveGaussianLawGoal} (independent inactive $N(0,1/n)$ laws);
+prove \texttt{GaussianMaxExtremeValueGoal}
+($nT_n^2/(2\log p_n)\to_p 1$); probabilistic endogenous separation;
+full $(\beta,\theta)$ EM contractivity; Winkler extremes;
+general-measure $w'=-\mathrm{Var}$; nonlinear GLM score gaps.
+
+\section{Numerical checks (executed)}
+Orthogonal deletion identity and general-design Bregman identity hold to
+machine precision ($\sim 10^{-13}$ / $\sim 10^{-15}$).
+On orthogonalised Gaussian designs with $n{=}80$, $p{=}30$, $s{=}5$,
+homogeneous weights $w=\sqrt{n\log p}$ (not oracle-informed), 40 replications:
+plain EM soft-thresholding had support recovery $0.15$;
+monotonicity-only GEM over-deleted (support recovery $0$; mean FN $1.58$);
+sufficient-improvement GEM ($\eta{=}0.5$) reached $0.225$;
+post-convergence magnitude thresholding recovered support in all replications;
+adaptive LASSO reached $0.975$; oracle unpenalized benchmark is $1$ by construction.
+Conclusion of this design: endogenous sparsification can destroy active signals
+when the weight/budget regime is harsh; monotonicity alone does not improve
+oracle recovery. Artifact:
+\texttt{experiments/results\_monotone\_threshold\_em.json}.
 
 \section*{Novelty note}
 Finite-sample feasibility of oracle weight scales as a generalized moment problem

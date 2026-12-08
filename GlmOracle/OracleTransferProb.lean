@@ -90,11 +90,15 @@ theorem eventually_support_eq_of_emWeightConcentration
         orthogonalMap n (lamStar j) (Z j) = 0) :=
   eventually_support_eq_of_tendsto n lamStar Z lamHat hn hStar hHat h.1 h.2
 
-/-- Deterministic filter marker retained for algorithmic sequences.
-The probabilistic obligation (high-probability region membership, without
-requiring pathwise `λ̂→λ*`) is
-`OracleTransferMeasure.EmWeightConcentrationGoal`. -/
-abbrev EmWeightConcentrationGoal (p : ℕ) : Prop :=
-  GlmOracle.OracleTransferMeasure.EmWeightConcentrationGoal p
+/-- Deterministic filter marker retained for algorithmic EM sequences
+(iteration index `k`, fixed pilot). The probabilistic sample-size-indexed
+obligation tied to the true support is
+`OracleTransferMeasure.EmWeightConcentrationGoal` on an
+`IndexedSoftThresholdExperiment`. -/
+abbrev EmWeightConcentrationGoal
+    {Ω : Type*} [MeasurableSpace Ω]
+    (exp : GlmOracle.OracleTransferMeasure.IndexedSoftThresholdExperiment Ω) :
+    Prop :=
+  GlmOracle.OracleTransferMeasure.EmWeightConcentrationGoal exp
 
 end GlmOracle.OracleTransferProb

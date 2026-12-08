@@ -8,11 +8,16 @@ import LeanWikiLib.Optimization.KKTMargins
 import Mathlib.Tactic
 
 /-!
-# Uniform oracle transfer over admissible weight regions (Theorem VII core)
+# Uniform soft-threshold support transfer (orthogonal separable core)
 
 Deterministic statement: there is a nonempty open region of weight vectors
 around a reference `lamStar` on which every weighted soft-threshold map
 recovers the same support as `lamStar`.
+
+**Scope.** Orthogonal / separable soft-threshold support equality only. This is
+not multivariate general-design selection consistency, not asymptotic
+normality, and not by itself statistical oracle recovery of
+`Sₙ = {j : β⁰ⱼ ≠ 0}` unless the reference support equals `Sₙ`.
 
 No independence between weights and scores is assumed. Probabilistic
 membership of endogenous EM weights in this region remains open.

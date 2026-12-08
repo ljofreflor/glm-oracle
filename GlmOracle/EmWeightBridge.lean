@@ -18,7 +18,10 @@ support.
 
 This reduces the remaining statistical obligation to proving that EM
 produces such a convergent coefficient sequence (or a probabilistic
-analogue). It does **not** inhabit `EmWeightConcentrationGoal`.
+analogue). It does **not** inhabit the sample-size-indexed
+`EmWeightConcentrationGoal` on an `IndexedSoftThresholdExperiment`, which
+requires concentration of endogenous weights relative to the true support
+`Sₙ` — not merely algorithmic agreement of two soft-threshold supports.
 -/
 
 namespace GlmOracle.EmWeightBridge

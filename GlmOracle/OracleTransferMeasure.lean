@@ -4,41 +4,57 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: glm-oracle
 -/
 import GlmOracle.OracleTransfer
+import GlmOracle.OracleLearning
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 import Mathlib.Tactic
 
 /-!
-# Probabilistic uniform oracle transfer (Theorem VII, measure form)
+# Probabilistic uniform oracle transfer (orthogonal soft-threshold support)
 
-The deterministic admissible region already transfers support without requiring
-`λ̂ → λ*`. This module packages the **statistical** companion:
+**Scope.** These results concern the separable orthogonal soft-threshold map
+`orthogonalMap`. They establish:
 
-if `P(λ̂ ∈ AdmissibleWeightRegion) → 1`, then
-`P(support(λ̂) = support(λ*)) → 1`.
+* deterministic region membership ⇒ soft-threshold support equality with a
+  reference weight;
+* high-probability region membership ⇒ high-probability soft-threshold support
+  equality with that reference.
 
-No independence between weights and scores is used. Constructing EM/EB weights
-with high-probability region membership remains open
-(`EmWeightConcentrationGoal`).
+They do **not** by themselves prove:
+
+* multivariate / nonorthogonal selection consistency;
+* asymptotic normality of active coefficients;
+* that an arbitrary pair of estimators sharing a support is an oracle estimator;
+* that EM iteration index `k` coincides with the statistical sample-size index `n`.
+
+The open concentration obligation is a predicate on a concrete indexed experiment
+tied to the true support `Sₙ = {j : β⁰ₙⱼ ≠ 0}`, not an unconstrained existential
+that admits unrelated trivial constructions.
 -/
 
 namespace GlmOracle.OracleTransferMeasure
 
 open GlmOracle.OracleTransfer
+open GlmOracle.OracleLearning
 open LeanWikiLib.Optimization.WeightedLassoStability
 open MeasureTheory Filter Topology
 
-variable {Ω : Type*} [MeasurableSpace Ω]
+variable {Ω : Type*}
 
-/-- Event: endogenous weights lie in the admissible margin ball. -/
+/-- Event: endogenous weights lie in the admissible margin ball (fixed pilot). -/
 def admissibleEvent {p : ℕ} (n : ℝ) (lamStar Z : Fin p → ℝ)
     (lamHat : Ω → Fin p → ℝ) : Set Ω :=
   {ω | lamHat ω ∈ AdmissibleWeightRegion n lamStar Z}
 
-/-- Event: soft-threshold supports agree with the reference. -/
+/-- Event: soft-threshold supports agree with the reference (fixed pilot). -/
 def supportEqEvent {p : ℕ} (n : ℝ) (lamStar Z : Fin p → ℝ)
     (lamHat : Ω → Fin p → ℝ) : Set Ω :=
   {ω | ∀ j, orthogonalMap n (lamHat ω j) (Z j) = 0 ↔
       orthogonalMap n (lamStar j) (Z j) = 0}
+
+/-- Event: soft-threshold support of `lamHat` equals the true support of `beta0`. -/
+def trueSupportEvent {p : ℕ} (n : ℝ) (beta0 Z : Fin p → ℝ)
+    (lamHat : Ω → Fin p → ℝ) : Set Ω :=
+  {ω | ∀ j, orthogonalMap n (lamHat ω j) (Z j) = 0 ↔ beta0 j = 0}
 
 /-- Pathwise inclusion: region membership ⇒ support equality. -/
 theorem subset_supportEq_of_admissible
@@ -55,7 +71,7 @@ theorem subset_supportEq_of_admissible
 /-- Measure monotonicity: region probability lower-bounds support-equality
 probability. Uniform transfer **without** deterministic `λ̂ → λ*`. -/
 theorem measure_supportEq_ge_admissible
-    {p : ℕ} (μ : Measure Ω) (n : ℝ) (lamStar Z : Fin p → ℝ)
+    {p : ℕ} [MeasurableSpace Ω] (μ : Measure Ω) (n : ℝ) (lamStar Z : Fin p → ℝ)
     (lamHat : Ω → Fin p → ℝ)
     (hn : 0 < n)
     (hStar : ∀ j, 0 ≤ lamStar j)
@@ -65,9 +81,9 @@ theorem measure_supportEq_ge_admissible
   measure_mono (subset_supportEq_of_admissible n lamStar Z lamHat hn hStar hHat)
 
 /-- If admissible-region probability tends to 1, so does support-equality
-probability. -/
+probability (fixed dimension `p`, statistical index `k` in the sequence). -/
 theorem tendsto_prob_supportEq_of_tendsto_prob_admissible
-    {p : ℕ} (μ : ℕ → Measure Ω)
+    {p : ℕ} [MeasurableSpace Ω] (μ : ℕ → Measure Ω)
     [∀ k, IsProbabilityMeasure (μ k)]
     (n : ℕ → ℝ) (lamStar : ℕ → Fin p → ℝ) (Z : ℕ → Fin p → ℝ)
     (lamHat : ℕ → Ω → Fin p → ℝ)
@@ -90,22 +106,104 @@ theorem tendsto_prob_supportEq_of_tendsto_prob_admissible
   · intro k
     exact measureReal_le_one
 
-/-- Open statistical obligation (precise form):
-∃ probability spaces and references with positive margins such that
-`P(λ̂_n ∈ AdmissibleWeightRegion) → 1`.
-The transfer theorem above then yields support oracle transfer in probability.
-This Prop is intentionally not proved here. -/
-def EmWeightConcentrationGoal (p : ℕ) : Prop :=
-  ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : ℕ → Measure Ω)
-    (_ : ∀ k, IsProbabilityMeasure (μ k))
-    (n : ℕ → ℝ) (lamStar : ℕ → Fin p → ℝ) (Z : ℕ → Fin p → ℝ)
-    (lamHat : ℕ → Ω → Fin p → ℝ),
-      (∀ k, 0 < n k) ∧
-      (∀ k j, 0 ≤ lamStar k j) ∧
-      (∀ k ω j, 0 ≤ lamHat k ω j) ∧
-      (∀ k j, 0 < selectionMargin (n k) (lamStar k j) (Z k j)) ∧
-      Tendsto (fun k => (μ k).real
-          (admissibleEvent (n k) (lamStar k) (Z k) (lamHat k)))
-        atTop (𝓝 1)
+/-! ## Indexed statistical formulation
+
+Allow growing dimension `p : ℕ → ℕ`, random pilots `Z n ω`, and connection to
+the true support `Sₙ`. The statistical sample-size index is `n`; do not confuse
+it with EM iteration.
+-/
+
+/-- Random-pilot admissible event at sample size `n`. -/
+def admissibleEventRand {p : ℕ} (n : ℝ) (lamStar : Fin p → ℝ)
+    (Z : Ω → Fin p → ℝ) (lamHat : Ω → Fin p → ℝ) : Set Ω :=
+  {ω | lamHat ω ∈ AdmissibleWeightRegion n lamStar (Z ω)}
+
+/-- Soft-threshold support equals true support (random pilot). -/
+def trueSupportEventRand {p : ℕ} (n : ℝ) (beta0 : Fin p → ℝ)
+    (Z : Ω → Fin p → ℝ) (lamHat : Ω → Fin p → ℝ) : Set Ω :=
+  {ω | ∀ j, orthogonalMap n (lamHat ω j) (Z ω j) = 0 ↔ beta0 j = 0}
+
+/-- Reference soft-threshold support equals true support (random pilot). -/
+def referenceRecoversTrueSupport {p : ℕ} (n : ℝ) (lamStar beta0 : Fin p → ℝ)
+    (Z : Ω → Fin p → ℝ) : Set Ω :=
+  {ω | ∀ j, orthogonalMap n (lamStar j) (Z ω j) = 0 ↔ beta0 j = 0}
+
+/-- Pathwise: admissible + reference recovers true support ⇒ estimator recovers
+true support. -/
+theorem subset_trueSupport_of_admissible_of_reference
+    {p : ℕ} (n : ℝ) (lamStar beta0 : Fin p → ℝ)
+    (Z : Ω → Fin p → ℝ) (lamHat : Ω → Fin p → ℝ)
+    (hn : 0 < n)
+    (hStar : ∀ j, 0 ≤ lamStar j)
+    (hHat : ∀ ω j, 0 ≤ lamHat ω j) :
+    admissibleEventRand n lamStar Z lamHat ∩
+        referenceRecoversTrueSupport n lamStar beta0 Z ⊆
+      trueSupportEventRand n beta0 Z lamHat := by
+  intro ω hω j
+  have hadm : lamHat ω ∈ AdmissibleWeightRegion n lamStar (Z ω) := hω.1
+  have href := hω.2 j
+  have hsup :=
+    support_eq_of_mem_admissible n lamStar (lamHat ω) (Z ω) hn hStar
+      (fun j => hHat ω j) hadm j
+  exact hsup.trans href
+
+/-- Growing-dimension experiment package (statistical index `n`). -/
+structure IndexedSoftThresholdExperiment (Ω : Type*) [MeasurableSpace Ω] where
+  p : ℕ → ℕ
+  μ : ℕ → Measure Ω
+  isProb : ∀ n, IsProbabilityMeasure (μ n)
+  /-- Soft-threshold scaling (typically the sample size as a real). -/
+  sampleSize : ℕ → ℝ
+  beta0 : (n : ℕ) → Fin (p n) → ℝ
+  Z : (n : ℕ) → Ω → Fin (p n) → ℝ
+  lamStar : (n : ℕ) → Fin (p n) → ℝ
+  lamHat : (n : ℕ) → Ω → Fin (p n) → ℝ
+
+/-- Open concentration obligation for a **given** indexed experiment.
+Inhabiting this requires proving high-probability admissible-region membership
+for the experiment's own `lamHat`, with reference support tied to `Sₙ`
+pathwise. It is not an unconstrained `∃ Z, lamHat, …` that can be filled by
+unrelated deterministic constants. -/
+def EmWeightConcentrationGoal
+    {Ω : Type*} [MeasurableSpace Ω]
+    (exp : IndexedSoftThresholdExperiment Ω) : Prop :=
+  (∀ n, 0 < exp.sampleSize n) ∧
+  (∀ n j, 0 ≤ exp.lamStar n j) ∧
+  (∀ n ω j, 0 ≤ exp.lamHat n ω j) ∧
+  (∀ n ω, ω ∈ referenceRecoversTrueSupport (exp.sampleSize n)
+      (exp.lamStar n) (exp.beta0 n) (exp.Z n)) ∧
+  Tendsto (fun n => (exp.μ n).real
+      (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+        (exp.Z n) (exp.lamHat n)))
+    atTop (𝓝 1)
+
+/-- From concentration + pathwise reference recovery: soft-threshold support
+equals the true support with probability → 1. -/
+theorem tendsto_prob_trueSupport_of_emWeightConcentration
+    {Ω : Type*} [MeasurableSpace Ω]
+    (exp : IndexedSoftThresholdExperiment Ω)
+    (h : EmWeightConcentrationGoal exp) :
+    Tendsto (fun n => (exp.μ n).real
+        (trueSupportEventRand (exp.sampleSize n) (exp.beta0 n)
+          (exp.Z n) (exp.lamHat n)))
+      atTop (𝓝 1) := by
+  obtain ⟨hn, hStar, hHat, href, hadm⟩ := h
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hadm tendsto_const_nhds ?_ ?_
+  · intro n
+    haveI : IsProbabilityMeasure (exp.μ n) := exp.isProb n
+    have hsub :
+        admissibleEventRand (exp.sampleSize n) (exp.lamStar n) (exp.Z n)
+            (exp.lamHat n) ⊆
+          trueSupportEventRand (exp.sampleSize n) (exp.beta0 n)
+            (exp.Z n) (exp.lamHat n) := by
+      intro ω hadmω
+      exact (subset_trueSupport_of_admissible_of_reference
+          (exp.sampleSize n) (exp.lamStar n) (exp.beta0 n) (exp.Z n)
+          (exp.lamHat n) (hn n) (hStar n) (hHat n))
+        ⟨hadmω, href n ω⟩
+    exact ENNReal.toReal_mono (measure_ne_top (exp.μ n) _) (measure_mono hsub)
+  · intro n
+    haveI : IsProbabilityMeasure (exp.μ n) := exp.isProb n
+    exact measureReal_le_one
 
 end GlmOracle.OracleTransferMeasure

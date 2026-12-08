@@ -24,3 +24,7 @@ import GlmOracle.ConcreteLearning
 import GlmOracle.EmWeightBridge
 import GlmOracle.EmIterateSupport
 import GlmOracle.EmCouple
+import GlmOracle.MonotoneThresholdEM
+import GlmOracle.BoundedWeightImpossibility
+import GlmOracle.EmLocalStability
+import GlmOracle.EndogenousBetaMin

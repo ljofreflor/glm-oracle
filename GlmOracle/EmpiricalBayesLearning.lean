@@ -74,10 +74,8 @@ theorem exists_mixer_meeting_scales (scales : OracleScales) :
   simp only [MeetsScales, AdmissibleTwoPoint]
   exact ⟨hL, hLB, hBA, hAH, hq, hwA, hwB⟩
 
-/-- Open consistency goal: a concrete NPMLE/EB map whose output meets
-diverging HD scales with probability → 1.
-Inhabiting this structure requires a learning rule, not mere feasibility. -/
-structure EBConsistencyGoal where
+/-- Package for an intended NPMLE/EB consistency theorem (constructible data). -/
+structure EBConsistencySetup where
   n : ℕ → ℕ
   p : ℕ → ℕ
   scales : ℕ → OracleScales
@@ -85,8 +83,15 @@ structure EBConsistencyGoal where
   K : ℕ → ℕ
   /-- Lindsay bound marker for each `n`. -/
   lindsay : ∀ i, LindsaySupportBound (K i) 2
-  /-- Open: probabilistic success of a named learning map. -/
-  consistency : False
+
+/-- Open: a concrete NPMLE/EB map meets diverging HD scales with probability → 1.
+Requires a data-driven learning rule, not mere feasibility. -/
+def EBConsistencyObligation : Prop :=
+  ConcreteLearningRule LearningProcedure.empiricalBayesMarginal ∨
+    ConcreteLearningRule LearningProcedure.nonparametricMLE
+
+/-- Legacy alias: the open EB consistency obligation. -/
+abbrev EBConsistencyGoal := EBConsistencyObligation
 
 /-- HD scale marker reused from `OracleLearning`. -/
 abbrev HDScales := HDOracleScaleMarker

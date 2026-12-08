@@ -251,4 +251,57 @@ theorem admissible_nonempty
   exact ⟨c.L, c.H, c.q, c.hL, c.hLB, c.hBA, c.hAH, c.hq,
     certificate_satisfies_inactive c, certificate_satisfies_active c⟩
 
+/-! ## Normalized probability-measure interpretation
+
+Odds `q > 0` encode a two-point probability measure on `{L,H}` with masses
+`q/(1+q)` at `H` and `1/(1+q)` at `L`. Feasibility witnesses are therefore
+actual proper priors on positive rates, not unnormalized weights.
+-/
+
+/-- High-rate mass of the two-point prior with odds `q`. -/
+noncomputable def twoPointMassHigh (q : ℝ) : ℝ := q / (1 + q)
+
+/-- Low-rate mass of the two-point prior with odds `q`. -/
+noncomputable def twoPointMassLow (q : ℝ) : ℝ := 1 / (1 + q)
+
+theorem twoPointMasses_nonneg (q : ℝ) (hq : 0 < q) :
+    0 ≤ twoPointMassHigh q ∧ 0 ≤ twoPointMassLow q := by
+  have hden : 0 < 1 + q := by linarith
+  exact ⟨div_nonneg hq.le hden.le, div_nonneg zero_le_one hden.le⟩
+
+theorem twoPointMasses_sum_one (q : ℝ) (hq : 0 ≤ q) :
+    twoPointMassHigh q + twoPointMassLow q = 1 := by
+  have hden : 1 + q ≠ 0 := by linarith
+  simp only [twoPointMassHigh, twoPointMassLow]
+  field_simp [hden]
+  ring
+
+/-- Every feasibility certificate induces a normalized two-point prior on
+`{L,H} ⊂ (0,∞)`. -/
+theorem certificate_induces_normalized_prior
+    {r d A B : ℝ} (c : TwoPointCertificate r d A B) :
+    0 < c.L ∧ 0 < c.H ∧
+      0 ≤ twoPointMassHigh c.q ∧ 0 ≤ twoPointMassLow c.q ∧
+      twoPointMassHigh c.q + twoPointMassLow c.q = 1 := by
+  have hH : 0 < c.H :=
+    lt_trans (lt_trans (lt_trans c.hL c.hLB) c.hBA) c.hAH
+  have hnn := twoPointMasses_nonneg c.q c.hq
+  exact ⟨c.hL, hH, hnn.1, hnn.2, twoPointMasses_sum_one c.q c.hq.le⟩
+
+/-- Finite-sample feasibility is witnessed by a proper normalized prior;
+this does **not** by itself establish asymptotic oracle learning. -/
+theorem admissible_nonempty_normalized
+    (r d A B : ℝ)
+    (hr : 0 < r) (hrd : r < d) (hB : 0 < B) (hBA : B < A) :
+    ∃ L H q : ℝ, 0 < L ∧ 0 < H ∧ 0 < q ∧
+      twoPointMassHigh q + twoPointMassLow q = 1 ∧
+      A ≤ twoPointWeight L H q r ∧ twoPointWeight L H q d ≤ B := by
+  let L := B / 2
+  have hL : 0 < L := half_pos hB
+  have hLB : L < B := half_lt_self hB
+  obtain ⟨c, _⟩ := exists_twoPoint_certificate r d A B L hr hrd hB hBA hL hLB
+  have hnorm := certificate_induces_normalized_prior c
+  exact ⟨c.L, c.H, c.q, c.hL, hnorm.2.1, c.hq, hnorm.2.2.2.2,
+    certificate_satisfies_inactive c, certificate_satisfies_active c⟩
+
 end GlmOracle.PriorFeasibility

@@ -42,3 +42,40 @@ vanish outside a neighborhood of zero. Proper Laplace-mixture EM weights stay
 strictly positive at finite arguments, so exact equality with the unpenalized
 oracle estimator cannot be imported. Use asymptotic equivalence / margins
 instead (`WeightedLassoStability`).
+
+## Vacuous `ConcreteLearningRule := True`
+
+Discharging a learning-rule marker by `trivial` establishes no statistical
+map from data to mixers. Replaced by `LearningPipeline` /
+`ConcreteLearningRule` requiring measurable data-driven learning and
+excluding `constructiveFeasibilityMap`.
+
+## Unconstrained `∃` EmWeightConcentrationGoal
+
+Existential packaging over arbitrary `(Z, lamHat, lamStar)` admits unrelated
+deterministic constructions. Replaced by a predicate on a given
+`IndexedSoftThresholdExperiment` with pathwise reference recovery of `Sₙ`.
+
+## Treating Popoviciu gap bound as necessary
+
+`((H−L)²/4)ε < Δ` is a sufficient Lipschitz certificate, not a necessary
+condition on admissible priors. Documentation corrected; local tilted-variance
+contraction remains the intended dynamical route.
+
+## Claiming oracle recovery from soft-threshold support equality alone
+
+Agreement of two soft-threshold supports is not selection consistency for
+`Sₙ = {j : β⁰ⱼ ≠ 0}` unless the reference recovers `Sₙ`.
+
+## Encoding open probabilistic claims as `False` or `True`
+
+`BoundedWeightGaussianTailGoal := … ∧ False` and
+`EndogenousSeparationGoal := False` make openness look like a discharged
+contradiction marker. Replaced by precise uninhabited Props
+(`InactiveGaussianLawGoal`, indexed `EndogenousSeparationGoal`).
+
+## Deterministic `Tendsto` as `→ₚ`
+
+`ExtremeValueMarker` is a real-sequence limit. Probabilistic EV requires
+`ExtremeValueInProbability` (measure of deviation events → 0). Algebraic
+EV identities alone do not prove Gaussian maxima converge in probability.

@@ -12,12 +12,20 @@ import Mathlib.Tactic
 # Inverse-prior restrictions from dynamical stability
 
 If EM weights come from a two-point mixer with rate gap `(H-L)`, coefficient
-perturbations of size `ε` move weights by at most `((H-L)²/4)·ε`.
+perturbations of size `ε` move weights by at most `((H-L)²/4)·ε`, via
+`w' = −Var` and Popoviciu's variance bound `Var ≤ (H−L)²/4`.
 
-To remain inside a selection-margin ball of radius `Δ`, a necessary design
-restriction on the prior is `((H-L)²/4)·ε < Δ`.
+The inequality `((H-L)²/4)·ε < Δ` is a **sufficient** stability certificate
+ensuring that coefficient errors of size `ε` keep weights inside a
+selection-margin ball of radius `Δ`. It is **not** a necessary condition on
+the prior: sharper variance control, smaller local gaps, or alternative
+contraction analyses may certify stability under weaker gap restrictions.
 
-This is a consequence, not a prescription of a named prior family.
+A diverging maximum rate does not by itself imply escape of a nonvanishing
+probability mass to infinity, lack of tightness, or divergence of moments.
+
+This is a consequence of Popoviciu Lipschitz control, not a prescription of a
+named prior family.
 -/
 
 namespace GlmOracle.PriorSensitivity
@@ -34,8 +42,8 @@ theorem emWeight_lipschitz_of_twoPoint
       ((H - L) ^ 2 / 4) * |t1 - t2| :=
   twoPointWeight_lipschitz L H q hL hLH hq t1 t2
 
-/-- Stability restriction: coefficient error `ε` keeps the weight inside a
-selection margin `Δ` whenever `((H-L)²/4)·ε < Δ`. -/
+/-- Sufficient stability certificate: coefficient error `ε` keeps the weight
+inside a selection margin `Δ` whenever `((H-L)²/4)·ε < Δ`. Not necessary. -/
 theorem margin_stable_under_coeff_pert
     (L H q t ε Δ : ℝ) (hL : 0 < L) (hLH : L < H) (hq : 0 < q)
     (hε : 0 ≤ ε) (hrest : ((H - L) ^ 2 / 4) * ε < Δ) :
@@ -71,11 +79,11 @@ theorem support_stable_of_coeff_pert_below_margin
     (LeanWikiLib.Analysis.LaplaceTransform.Weight.twoPointWeight L H q t')
     Z hn hwStar hw' hΔ
 
-/-- Explicit prior-gap restriction implied by the stability budget:
+/-- Gap consequence of the **sufficient** Popoviciu stability budget:
 `((H−L)²/4)·ε < Δ` with `ε > 0` forces `|H−L| < 2 √(Δ/ε)`.
 
-This constrains admissible two-point mixers relative to the oracle margin; it
-does not prescribe Gamma/horseshoe/DP families. -/
+This is an implication of the certificate, not a necessary prior restriction.
+It does not prescribe Gamma/horseshoe/DP families. -/
 theorem rate_gap_lt_of_stability_budget
     (L H ε Δ : ℝ) (hε : 0 < ε) (_hΔ : 0 ≤ Δ)
     (hrest : ((H - L) ^ 2 / 4) * ε < Δ) :

@@ -1,0 +1,80 @@
+{
+  "orthogonal_deletion_identity": {
+    "n_checks": 50,
+    "max_abs_err": 1.1368683772161603e-13,
+    "median_abs_err": 1.4210854715202004e-14
+  },
+  "bregman_general_design": {
+    "n_checks": 40,
+    "max_abs_err": 3.1086244689504383e-15,
+    "median_abs_err": 8.326672684688674e-16
+  },
+  "method_comparison": [
+    {
+      "method": "em_lasso",
+      "support_eq": 0.15,
+      "final_fp": 1.575,
+      "final_fn": 0.0,
+      "mean_obj_improve": 0.0,
+      "mean_dist_oracle": 0.4678143442175073,
+      "mean_endogenous_b": 0.0,
+      "mean_deleted": 0.0
+    },
+    {
+      "method": "monotone_threshold_gem",
+      "support_eq": 0.0,
+      "final_fp": 0.0,
+      "final_fn": 1.575,
+      "mean_obj_improve": 11.602888215922118,
+      "mean_dist_oracle": 1.0501936285914015,
+      "mean_endogenous_b": 0.6199500386632805,
+      "mean_deleted": 2.825
+    },
+    {
+      "method": "sufficient_improvement_gem",
+      "support_eq": 0.225,
+      "final_fp": 0.0,
+      "final_fn": 0.775,
+      "mean_obj_improve": 23.449960488352897,
+      "mean_dist_oracle": 0.7580939406688664,
+      "mean_endogenous_b": 0.4226577748259814,
+      "mean_deleted": 2.35
+    },
+    {
+      "method": "post_convergence_threshold",
+      "support_eq": 1.0,
+      "final_fp": 0.0,
+      "final_fn": 0.0,
+      "mean_obj_improve": 0.0,
+      "mean_dist_oracle": 0.4610583871418935,
+      "mean_endogenous_b": 0.29159892753841504,
+      "mean_deleted": 1.65
+    },
+    {
+      "method": "adaptive_lasso",
+      "support_eq": 0.975,
+      "final_fp": 0.0,
+      "final_fn": 0.025,
+      "mean_obj_improve": 0.0,
+      "mean_dist_oracle": 0.6767287796511132,
+      "mean_endogenous_b": 0.0,
+      "mean_deleted": 0.0
+    },
+    {
+      "method": "oracle_unpenalized",
+      "support_eq": 1.0,
+      "final_fp": 0.0,
+      "final_fn": 0.0,
+      "mean_obj_improve": 0.0,
+      "mean_dist_oracle": 0.0,
+      "mean_endogenous_b": 0.0,
+      "mean_deleted": 0.0
+    }
+  ],
+  "notes": {
+    "design": "orthogonalized Gaussian, n=80, p=30, s=5, reps=40",
+    "weights": "homogeneous w=sqrt(n log p) (not oracle-informed)",
+    "GEM_start": "beta_init=Z (pilots); u=exact soft-threshold M-step",
+    "oracle_unpenalized": "benchmark only: OLS on true support"
+  }
+}

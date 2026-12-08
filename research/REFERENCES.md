@@ -87,9 +87,20 @@ Acquisition and formalization of these specific results are pending unless indep
 | Two-point / finite `w'=-Var`, Popoviciu | `FiniteMixer`, `PriorSensitivity`, `FiniteWeightDeriv` |
 | Admissible region + probabilistic transfer | `OracleTransfer`, `OracleTransferMeasure`, `OracleTransferOp` |
 | Fixed-`Z` / ECM `(β,t)` dynamics | `EmContractivity`, `EmCouple`, `EmIterateSupport` |
+| Bregman / orthogonal deletion + GEM | `BregmanDeletion`, `SparsityBudget`, `MonotoneThresholding`, `MonotoneThresholdEM` |
+| Greedy cardinality (partial) | `GreedyCardinality` |
 
 Distinguish: algorithmic EM convergence ≠ statistical weight concentration
-(`EmWeightConcentrationGoal` open) ≠ independence of weights and scores.
+(`EmWeightConcentrationGoal` open on indexed true-support experiments) ≠
+independence of weights and scores.
+
+Targeted literature for monotone / thresholded selection (audit, not claimed novelty):
+Dempster–Laird–Rubin 1977 (DOI:10.1111/j.2517-6161.1977.tb01600.x);
+Wu 1983 (DOI:10.1214/aos/1176346060); Zhou 2010 (arXiv:1002.1583);
+Van de Geer–Bühlmann–Zhou 2011 (arXiv:1001.5176); Huang–Zhang 2012;
+Fan–Xue–Zou 2014; Bickel–Ritov–Tsybakov 2009.
+No claim that monotone sparsified GEM is original pending this audit;
+GEM monotonicity itself is classical (DLR/Wu).
 
 ## Provenance note
 

@@ -1,6 +1,6 @@
 # glm-oracle research frontier
 
-Updated research questions and next proof obligations (2026-12-08). Existing formalization statuses are retained from the endogenous regularization / EM freezing iteration; this documentation update does not add Lean proofs.
+Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C10 documentation merge (2026-12-08).
 
 ## Inverse prior design (primary track)
 
@@ -10,15 +10,16 @@ Updated research questions and next proof obligations (2026-12-08). Existing for
 | Two-point odds thresholds | **proved** | `twoPoint_odds_lower/upper` |
 | Two-point weight antitone | **proved** | `twoPointWeight_anti` |
 | Admissible class nonempty | **proved** | `PriorFeasibility.admissible_nonempty` |
+| Feasibility ⇒ normalized 2-pt prior | **proved** | `certificate_induces_normalized_prior` / `admissible_nonempty_normalized` (not asymptotic oracle learning) |
 | Moment-set convexity | **proved** | `GeneralizedMomentSets.twoScaleMomentFeasible_convex` |
 | `Aₙ→∞ ⇒ Hₙ→∞` (two-point) | **proved** | `PriorAsymptotics.tendsto_highRate_of_tendsto_inactiveTarget` |
 | Finite mixer `w ≤ max rate` | **proved** | `FiniteMixer.finiteWeight_le_max` |
 | Two-point `w' = −Var` | **proved** | `FiniteMixer.hasDerivAt_twoPointWeight` |
 | EM `[T/2,T]` invariant (conditional) | **proved** | `EmInvariant.invariant_half_interval` |
 | Winkler extreme support bound | open | PDF pending; Carathéodory package ≤3 |
-| Data-driven `T` hitting `𝒜ₙ` w.p.→1 | open | Replace placeholder `EBConsistencyGoal` with an explicit statistical learning proposition |
+| Data-driven `T` hitting `𝒜ₙ` w.p.→1 | open | `EBConsistencyGoal` / `ConcreteLearningRule` until a rule is proved |
 
-## Endogenous regularization / stability (new track)
+## Endogenous regularization / stability
 
 | Result | Status | Location |
 | --- | --- | --- |
@@ -39,14 +40,31 @@ Updated research questions and next proof obligations (2026-12-08). Existing for
 | EM coord. map Lipschitz / contraction | **proved** (fixed Z) | `EmContractivity.emCoordTwoPoint_lipschitz` / `tendsto_emCoord_iterate` (Banach) |
 | ECM-style coupled `(β,t)` contraction | **proved** | `EmCouple.emCoupleTwoPoint_lipschitz` (const `(H−L)²/(2n)`); learned `(L,H,q)` coupling still open |
 | Fixed-Z EM iterates → support ID | **proved** | `EmIterateSupport.eventually_support_eq_of_emCoord_contraction` |
-| Sufficient prior-gap stability certificate `|H−L|<2√(Δ/ε)` | **proved** | `PriorSensitivity.rate_gap_lt_of_stability_budget` |
+| Prior gap restriction `|H−L|<2√(Δ/ε)` | **proved** (sufficient certificate; **not** necessary) | `PriorSensitivity.rate_gap_lt_of_stability_budget` |
 | Finite-mixer Popoviciu / Var identity | **proved** | `popoviciu_var_le_quarter_gap`; `finiteSizeBiasedVar_eq_prob_form` / `_nonneg` / `_le_quarter_gap'` |
-| Concrete scales → two-point certificate | **proved** | `ConcreteLearning.mkCertificate` / `learnedWeight_meets_*` |
-| EM weight concentration in region | open | Replace `EmWeightConcentrationGoal` with a model-linked statement; abstract transfer proved |
+| Concrete scales → two-point certificate | **proved** | `ConcreteLearning.mkCertificate` / `learnedWeight_meets_*` (feasibility map, **not** EB) |
+| EM weight concentration in region | open | `EmWeightConcentrationGoal` on `IndexedSoftThresholdExperiment` tied to true support `Sₙ` |
 | Bridge: β-convergence ⇒ weight hypothesis | **proved** | `EmWeightBridge.emWeightConcentrationHypothesis_of_coef_tendsto` |
-| Data-driven scales / consistency | open | Replace vacuous `ConcreteLearningRule` and `rule_supplied : False` with actual rule and measurable success event |
+| Data-driven learning interface | **defined**; consistency open | `OracleLearning.LearningPipeline` / `ConcreteLearningRule` (uninhabited; excludes constructive map) |
+| Bregman deletion identity | **proved** | LeanWiki `BregmanDeletion.weightedAbs_deletion_eq_bregman` |
+| Orthogonal deletion cost `nΣ uⱼ²/2` | **proved** | `orthogonal_deletion_cost` / `MonotoneThresholdEM.orthogonal_em_deletion_cost` |
+| GEM acceptance ⇒ F nondecreasing | **proved** | `MonotoneThresholding.gem_nondecreasing_of_accepted` |
+| Sufficient-improvement telescoping | **proved** | `MonotoneThresholding.eta_sum_G_le_telescope` |
+| Greedy max-cardinality exchange | **proved** | `GreedyCardinality.MaxCardinalityGreedyGoal_holds` |
+| Sufficient-improvement `G_k→0` | **proved** | `MonotoneThresholding.summableImprovement_of_telescope` |
+| Approximate M-step closedness | **proved** | `ApproximateArgmin.isWeightedAbsMin_of_tendsto_approx` |
+| Endogenous separation ⇒ support | **proved** (det.) | `EndogenousBetaMin.hardThreshold_support_eq_of_separation` |
+| Bounded-weight inactive pilot bound | **proved** | `BoundedWeightImpossibility.exact_support_requires_inactive_pilots_le` |
+| Bounded-weight Gaussian tail / law | open | `InactiveGaussianLawGoal` / `BoundedWeightGaussianTailGoal` (product packaging proved; Gaussian `HasLaw` open) |
+| GaussianMax `→ₚ1` interface | **defined**; EV open | `ExtremeValueInProbability`, `GaussianMaxExtremeValueGoal`; ratio sandwich `extremeValueRatio_mem_Icc_of_bounds` |
+| Gaussian Chernoff tails | **proved** | `gaussianReal_ge_le_exp`, `gaussianReal_abs_ge_le_two_exp` |
+| Inactive max union bound | **proved** | `inactive_max_tail_le_chernoff_union` (coordinate tails → max) |
+| Local active-branch `F_Z'=Var/n` | **proved** | `EmLocalStability.hasDerivAt_activeMagnitudeUpdate_twoPoint` |
+| Local contraction `Var<n` | **proved** (cert.) | `LocalContractionCertificate`; Popoviciu gap sufficient via `localContraction_of_popoviciu_gap` |
 
-**Distinction enforced:** algorithmic EM convergence ≠ statistical weight concentration ≠ independence of weights and scores. Equality with an arbitrary reference support is not true-support recovery. The finite rate-gap Lipschitz bound is a sufficient global certificate, not a necessary restriction on priors. A diverging upper support endpoint does not prove escape of a positive amount of probability mass.
+**Distinction enforced:** algorithmic EM convergence ≠ statistical weight concentration ≠ independence of weights and scores.
+Soft-threshold support equality with a reference ≠ oracle recovery of `Sₙ` unless the reference recovers `Sₙ`.
+The finite rate-gap Lipschitz bound is a sufficient global certificate, not a necessary restriction on priors.
 
 Axiom audits (key theorems): `propext`, `Classical.choice`, `Quot.sound` only.
 
@@ -64,23 +82,23 @@ Axiom audits (key theorems): `propext`, `Classical.choice`, `Quot.sound` only.
 | Wu 1983 EM | ExpectationMaximization core present |
 | Huang–Zhang 2012 | WeightedLasso KKT core present |
 
-## Monotone endogenous sparsification (new research track)
-
-All entries below are analytical targets or open proof obligations, not newly compiled theorems.
+## Monotone endogenous sparsification
 
 | Target | Status |
 | --- | --- |
-| Common-E-step GEM acceptance of hard deletion without changing the objective | pending |
-| Exact orthogonal deletion cost and budget | pending |
-| Multivariate Bregman deletion-cost identity from weighted KKT | pending |
-| Maximum-cardinality cheapest-first deletion for equal-norm orthogonal designs | pending |
-| Monotonicity-only versus sufficient improvement; nonstationary stagnation | pending |
-| Summability and asymptotically exact approximate M-steps | pending |
-| Original-objective stationary-point obstruction for bounded weights | pending |
-| Local tilted-variance contraction and learned-hyperparameter coupling | pending |
-| Statistical beta-min separation, reactivation, and finite-sample comparison | pending |
+| Common-E-step GEM acceptance of hard deletion | **proved** (`gem_nondecreasing_of_accepted`) |
+| Exact orthogonal deletion cost and budget | **proved** (`orthogonal_deletion_cost`) |
+| Multivariate Bregman deletion-cost identity from weighted KKT | **proved** (`weightedAbs_deletion_eq_bregman`) |
+| Maximum-cardinality cheapest-first deletion (orthogonal) | **proved** (`MaxCardinalityGreedyGoal_holds`) |
+| Sufficient improvement, summability, asymptotic exactness | **proved** (`eta_sum_G_le_telescope`, `summableImprovement_of_telescope`) |
+| Approximate M-step fixed-point transfer | **proved** (`isWeightedAbsMin_of_tendsto_approx`) |
+| Bounded-weight stationary obstruction (deterministic) | **proved**; Gaussian law packaging open |
+| Local tilted-variance contraction | **proved** (certificate); learned-hyperparameter coupling open |
+| Statistical beta-min separation / reactivation | deterministic certificate **proved**; statistical goal open |
+| Monotonicity-only stagnation / η=0 analysis | open |
+| Intrinsic hierarchical threshold (RQ8) vs post-M-step GEM | open priority; GEM remains a benchmark |
 
-The accepted deletion cutoff is algorithmic and must not use the true support or beta-min. All coordinates remain eligible for subsequent M-steps. A monotone thresholded trajectory does not by itself establish stationary convergence or oracle properties.
+The accepted deletion cutoff is algorithmic and must not use the true support or beta-min. A monotone thresholded trajectory does not by itself establish stationary convergence or oracle properties.
 
 ## Noise-calibrated iterative selection (RQ7 / C9)
 
@@ -88,15 +106,13 @@ New literature acquisition queue in `REFERENCES.md`: Donoho–Johnstone and Dono
 
 | Target | Status |
 | --- | --- |
-| Gaussian union bound and sharper universal-threshold tail bound | pending |
-| Simultaneous noise / endogenous active bias / beta-min separation | pending |
-| Statistically eligible deletion sets + actual GEM budget | pending |
+| Gaussian union bound and sharper universal-threshold tail bound | Chernoff + Finset union **proved**; full EV `→ₚ1` open |
+| Simultaneous noise / endogenous active bias / beta-min separation | open |
+| Statistically eligible deletion sets + actual GEM budget | open |
 | Measurable stopping/output rule and probability of reaching correct support | open |
-| Summable total failure events + first Borel–Cantelli | pending |
+| Summable total failure events + first Borel–Cantelli | open |
 | Almost-sure selection under explicit common sampling law | open |
 | Restricted-design and GLM noise/error bounds, local stability | open |
-
-No new statistical theorem is claimed by this update. Verify the source hypotheses, noise scaling, risk versus exact selection, and dependence on true sparsity.
 
 ## Intrinsic hierarchical thresholding (RQ8 / C10; priority)
 
@@ -115,15 +131,14 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 
 ## Next proof obligations
 
-0. Prioritize RQ8: derive and characterize intrinsic threshold-producing hierarchical representations; verify the mixed-measure witness and continuous alternative, then study actual hyperparameter learning. Do not treat the earlier post-M-step sparsification as the final algorithm.
-1. Correct statistical learning interfaces, random-pilot/growing-dimension semantics, and scope of theorem claims; eliminate vacuous markers.
-2. Prove the orthogonal deletion-cost identity, then the multivariate Bregman identity and GEM monotonicity under a common E-step.
-3. Prove the maximum-cardinality deletion rule in orthogonal design, sufficient improvement, summability and approximate fixed-point transfer. Analyze monotonicity-only stagnation and inherited impossibility.
-4. Establish local contraction using tilted variance and strict inactive KKT margins; study the full hierarchical map with learned hyperparameters separately.
-5. Complete Gaussian tail and maximum results, Donoho-calibrated beta-min separation and the one-step mixture impossibility proof. Combine the statistical eligibility condition with the GEM deletion budget; pursue summable failure bounds and Borel–Cantelli on a common probability space.
-6. Extend oracle transfer to measurable random pilots, random weights and varying dimension, using true-support witnesses and restricted asymptotic normality.
-7. Resolve general-measure Laplace derivatives, tilted variance and proper probability representation; acquire Winkler if needed for extreme-point bounds.
-8. Construct and analyze an actual data-driven prior learning rule that attains the admissible region, rather than merely supplying a certificate for given scales.
-9. Compare ordinary and thresholded EM empirically on matched datasets with objective/KKT diagnostics. Report only executed experiments.
+0. Prioritize RQ8: derive and characterize intrinsic threshold-producing hierarchical representations; verify the mixed-measure witness and continuous alternative, then study actual hyperparameter learning. Do not treat post-M-step sparsification as the final algorithm.
+1. Inhabit `EmWeightConcentrationGoal` for a concrete EM/EB `IndexedSoftThresholdExperiment`.
+2. Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation` with a measurable data-driven `T` (not the constructive feasibility map).
+3. Inhabit `InactiveGaussianLawGoal` from independent inactive `N(0,1/n)` laws.
+4. Prove `GaussianMaxExtremeValueGoal` (`nT²/(2 log p)→ₚ1`); probabilistic `EndogenousSeparationGoal`.
+5. Extend oracle transfer to measurable random pilots / varying dimension with true-support witnesses.
+6. Full hierarchical EM contractivity in learned `(β, θ)`; Winkler extremes; general-measure `w'=−Var`; nonlinear GLM score gaps.
+7. Noise-calibrated / Borel–Cantelli selection under an explicit common sampling law (C9).
+8. Compare ordinary and thresholded EM empirically on matched datasets; report only executed experiments.
 
-See `QUESTION.md` (RQ1–RQ8) and `CONJECTURES.md` (C1–C10) for the scientific specification. The primary unresolved problem remains a proper prior–learning pair yielding full oracle properties.
+See `QUESTION.md` (RQ1–RQ8) and `CONJECTURES.md` (C1–C10). The primary unresolved problem remains a proper prior–learning pair yielding full oracle properties.

@@ -8,16 +8,17 @@ import GlmOracle.OracleLearning
 import Mathlib.Tactic
 
 /-!
-# Concrete learning map into the admissible prior class
+# Constructive feasibility map into the admissible prior class
 
 Extracts the constructive two-point feasibility witness as an explicit
 function of the target oracle scales. This is a deterministic map
 `scales ↦ (L,H,q)` that is guaranteed to land in `𝒜(r,d,A,B)`.
 
-It is **not** yet a data-driven estimator: the scales `(r,d,A,B)` may
-themselves depend on unknown design quantities. The remaining obligation
-is to estimate those scales (or an equivalent reference weight) from data
-so that the output enters the *stability* region of Theorems IV–VII.
+It is **not** a data-driven estimator and is **not** empirical Bayes: the
+scales `(r,d,A,B)` may themselves depend on unknown design quantities. The
+remaining obligation is to estimate those scales (or an equivalent reference
+weight) from data so that the output enters the stability region of the
+orthogonal soft-threshold transfer theorems.
 -/
 
 namespace GlmOracle.ConcreteLearning
@@ -82,15 +83,10 @@ theorem mkCertificate_meets_scales (scales : OracleScales) :
   ⟨certificate_satisfies_inactive (mkCertificate scales),
     certificate_satisfies_active (mkCertificate scales)⟩
 
-/-- Learning procedure tag for this constructive map. -/
-def procedure : LearningProcedure := LearningProcedure.empiricalBayesMarginal
+/-- Procedure tag: constructive feasibility embedding, **not** empirical Bayes. -/
+def procedure : LearningProcedure := LearningProcedure.constructiveFeasibilityMap
 
-/-- Replaces the vacuous `ConcreteLearningRule` marker for this procedure:
-there is now an actual function of scales. Data-dependence of scales remains. -/
-theorem concreteLearningRule_twoPoint_of_scales :
-    ConcreteLearningRule procedure := trivial
-
-/-- Induced coordinate weight at argument `t` from the learned mixer. -/
+/-- Induced coordinate weight at argument `t` from the feasibility mixer. -/
 noncomputable def learnedWeight (scales : OracleScales) (t : ℝ) : ℝ :=
   let c := mkCertificate scales
   twoPointWeight c.L c.H c.q t
@@ -102,5 +98,12 @@ theorem learnedWeight_meets_inactive (scales : OracleScales) :
 theorem learnedWeight_meets_active (scales : OracleScales) :
     learnedWeight scales scales.d ≤ scales.B :=
   (mkCertificate_meets_scales scales).2
+
+/-- The constructive map does **not** inhabit `ConcreteLearningRule`, which
+requires a data-driven procedure distinct from `constructiveFeasibilityMap`. -/
+theorem not_concreteLearningRule_of_feasibilityMap :
+    ¬ ConcreteLearningRule procedure := by
+  intro h
+  exact h.1 rfl
 
 end GlmOracle.ConcreteLearning

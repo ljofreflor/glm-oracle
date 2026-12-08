@@ -1,4 +1,4 @@
-# Conjectures
+﻿# Conjectures
 
 ## C1. Existence of a proper hierarchical prior–learning pair (distribution-agnostic)
 
@@ -93,7 +93,13 @@ Deterministic core: `AdmissibleWeightRegion` preserves support without
 **Probabilistic packaging proved:**
 `P(region)→1 ⇒ P(support eq)→1`
 (`OracleTransferMeasure.tendsto_prob_supportEq_of_tendsto_prob_admissible`).
-The current probability theorem has fixed dimension and deterministic reference pilot; it transfers equality with a reference support, not necessarily the true support. Extend to random pilots, measurable data-dependent weights, varying dimension and a reference whose support is proved correct. Replace the existential `EmWeightConcentrationGoal` with a model- and algorithm-linked proposition. High-probability membership for an actual EM/EB rule remains **open**. Fixed-`Z` algorithmic path closed by `EmIterateSupport.eventually_support_eq_of_emCoord_contraction`.
+Indexed packaging and true-support transfer are available via
+`IndexedSoftThresholdExperiment` /
+`tendsto_prob_trueSupport_of_emWeightConcentration`, but inhabiting
+`EmWeightConcentrationGoal` for an actual EM/EB rule remains **open**.
+Soft-threshold support equality with an arbitrary reference is **not**
+oracle recovery of `Sₙ`. Fixed-`Z` algorithmic path closed by
+`EmIterateSupport.eventually_support_eq_of_emCoord_contraction`.
 
 ### C6e. Hierarchical EM local contractivity (partial)
 
@@ -114,33 +120,43 @@ Status: **proved** (two-point Lipschitz; finite-mixer
 The rate-gap budget is a sufficient certificate, not a necessary prior restriction. General (non-finite) measure `w'=−Var` still open.
 
 
-## C7. Monotone endogenous sparsification (new, open formalization track)
+## C7. Monotone endogenous sparsification (partial)
 
 ### C7a. Exact deletion cost and generalized EM acceptance
 
 Let $q_k=f_n+\sum_jw_j^{(k)}|\beta_j|$ be the negative auxiliary objective for the coefficient block, $u_k$ an exact minimizer, and $G_k=q_k(\beta^{(k)})-q_k(u_k)$. Let $P_J$ set coordinates in $J$ to zero.
 
-Candidate identity for differentiable convex $f_n$:
+Identity for differentiable convex $f_n$ under weighted-LASSO KKT:
 
 $$
 q_k(P_Ju_k)-q_k(u_k)=D_{f_n}(P_Ju_k,u_k).
 $$
 
-This gives the acceptance budget $D_{f_n}(P_Ju_k,u_k)\le G_k$, sufficient for GEM monotonicity of the original marginal objective with a common E-step reference. In orthogonal Gaussian regression the cost is $n\sum_{j\in J}|u_{k,j}|^2/2$. In general Gaussian regression it is $\|X_Ju_{k,J}\|^2/2$.
+Acceptance budget $D_{f_n}(P_Ju_k,u_k)\le G_k$ yields GEM monotonicity with a common E-step. Orthogonal Gaussian cost: $n\sum_{j\in J}|u_{k,j}|^2/2$.
 
-Status: **analytical candidate results; Lean verification pending**. No extra L0 penalty or permanent coordinate exclusion.
+Status: **proved** (`BregmanDeletion.weightedAbs_deletion_eq_bregman`,
+`orthogonal_deletion_cost`,
+`MonotoneThresholding.gem_nondecreasing_of_accepted`). No extra L0 penalty
+or permanent coordinate exclusion.
 
 ### C7b. Maximum-cardinality deletion and endogenous cutoff
 
 For orthogonal equal-norm columns, deleting the cheapest nonzero coordinates (in increasing absolute magnitude) yields a maximum-cardinality feasible deletion set under the budget. Resolve ties and distinguish a subset rule from a pure scalar threshold. In nonorthogonal designs, cross terms can invalidate the greedy solution.
 
-Status: **open formalization**. The cutoff is determined by the auxiliary objective, not by the unknown true beta-min.
+Status: **proved** for orthogonal equal-norm greedy exchange
+(`GreedyCardinality.MaxCardinalityGreedyGoal_holds`). Nonorthogonal
+optimality of magnitude ordering remains open. The cutoff is determined by
+the auxiliary objective, not by the unknown true beta-min.
 
 ### C7c. Sufficient improvement and asymptotic exactness
 
 If $F_n$ is bounded above and every accepted update preserves a fraction $\eta>0$ of the full M-step gain, investigate $\sum_kG_k<\infty$, vanishing deletion cost, vanishing optimization error and stationary accumulation points. Under curvature, study the distance from the exact M-step. With convergence and suitable continuity, establish frozen-weight fixed-point equivalence for approximate M-steps.
 
-Status: **open**. Analyze $\eta=0$ separately; monotonicity alone does not guarantee stationarity. Full-iterate convergence and global optimality require additional arguments.
+Status: **partial**. Telescoping / `G_k→0` and approximate M-step closedness
+**proved** (`eta_sum_G_le_telescope`, `summableImprovement_of_telescope`,
+`isWeightedAbsMin_of_tendsto_approx`). Analyze $\eta=0$ separately;
+monotonicity alone does not guarantee stationarity. Full-iterate
+convergence and global optimality require additional arguments.
 
 ### C7d. Statistical effect and inherited impossibility
 
@@ -150,7 +166,14 @@ $$
 P(\widehat S_n=S_n)\le[2\Phi(M_n/\sqrt n)-1]^{p_n-s_n}.
 $$
 
-Status: **open formalization and experiments**. Separate intermediate recovery, stopped estimators, post-processed estimators and converged stationary solutions.
+Status: **partial**. Deterministic inactive pilot bound and thresholded-limit
+inheritance **proved**
+(`BoundedWeightImpossibility.exact_support_requires_inactive_pilots_le`).
+Gaussian product-law packaging (`InactiveGaussianLawGoal`) **open**.
+Executed homogeneous-weight sims show monotone GEM can over-delete;
+post-convergence thresholding / adaptive LASSO can fare better on that
+design. Separate intermediate recovery, stopped estimators, post-processed
+estimators and converged stationary solutions.
 
 ## C8. Beta-min, local stability and finite-sample recovery region
 
@@ -158,7 +181,11 @@ Investigate the detection boundary when rates are endogenous, including uniform 
 
 Characterize recovery probability across $(n,p_n,s_n,\beta_{\min,n})$, design, noise, prior, learning algorithm and stopping criterion. Test whether monotone sparsification enlarges the region of reliable support recovery or only changes the trajectory. Compare with fixed-weight impossibility and the one-step mixture responsibility obstruction.
 
-Status: **open**. Support recovery and efficient active-coefficient normality must be established separately. Empirical evidence is not an asymptotic theorem.
+Status: **partial**. Deterministic endogenous separation ⇒ hard-threshold
+support **proved** (`EndogenousBetaMin.hardThreshold_support_eq_of_separation`);
+statistical `EndogenousSeparationGoal` and local tilted-variance certificates
+are available but full probabilistic recovery regions remain **open**.
+Empirical evidence is not an asymptotic theorem.
 
 
 ## C9. Noise-calibrated monotone GEM and strong selection
