@@ -45,7 +45,7 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Concrete scales → two-point certificate | **proved** | `ConcreteLearning.mkCertificate` / `learnedWeight_meets_*` (feasibility map, **not** EB) |
 | Stricter estimated scales ⇒ true targets | **proved** | `learnedWeight_meets_true_of_stricter_scales` (reduces learning to scale estimation) |
 | Data-driven scale interface (EM/ECME) | **inactive + active-pilot halves**; learned B̂ open | `P(pilotMax≤t)→1`, `P(n·pilotMax≤Â)→1`, `P(t<activePilotMin)→1` under βmin; `ConcreteLearningRule` ECME inhabited; signal-dependent B̂ learning open |
-| EM weight concentration in region | **in-prob null/βmin/misspec/pilot-inflated/two-point inhabited**; learned `(L,H,q)` open | `…_null_iid` / `_betaMin_iid` / `_misspec_iid` / `_dataDep_iid` / `_twoPoint_iid` (shape-normalized `φ=twoPointWeight`); pathwise goal over-strong for Gaussians (P0 fix) |
+| EM weight concentration in region | **in-prob null/βmin/misspec/pilot-inflated/two-point/scale-learned inhabited**; large-H `(L,H,q)` open | `…_null_iid` / `_betaMin_iid` / `_misspec_iid` / `_dataDep_iid` / `_twoPoint_iid` / `_scaleLearned_iid` (fixed shape + `inactivePilotFloor`); large-H certificate path obstructed |
 | GEM deletion budget under separation | **proved** (det. + in-prob + spike-budget witness + first soft-threshold pilot→0 surplus) | `…_budget(_univ)`; `…_spikeBudget'`; `improvementBudget_pilot_to_zero_*`; multi-iterate EM budgets still open |
 | Bridge: β-convergence ⇒ weight hypothesis | **proved** | `EmWeightBridge.emWeightConcentrationHypothesis_of_coef_tendsto` |
 | Lipschitz pilot→weight error transfer | **proved** | `uniformWeightError_le/lt_of_uniformPilotError*` (Popoviciu Lip) |
@@ -144,7 +144,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 ## Next proof obligations
 
 0. Prioritize RQ8: continuous/general-measure exact observed EM mono (Finset-support ELBO + truncated MixedMeasureEM variational mono closed; lift to general measures / infinite mixers); hyperparameter learning of intrinsic `(λ,c)` mixers. Do not treat post-M-step sparsification as the final algorithm.
-1. Extend `EmWeightConcentrationGoalInProb` from fixed-shape two-point weights to data-learned `(L,H,q)` (pilot-max collapse closed; **large-H Popoviciu obstruction proved**; tilted zero-envelope **also blocked** for `H=2A` branch because `qLo` explodes — need controlled-odds feasibility map or scale-only/fixed-shape learned weights).
+1. Extend `EmWeightConcentrationGoalInProb` to data-learned mixers: **scale-learned fixed-shape inhabited** (`emWeightConcentrationGoalInProb_scaleLearned_iid`); large-H `(L,H,q)` still open (Popoviciu + tilted-zero obstructed for `H=2A`).
 1b. Couple GEM certificates to multi-step EM-iterate improvement budgets (first soft-threshold pilot→0 surplus closed via `improvementBudget_pilot_to_zero_*`; exogenous spike/univ via `…_spikeBudget'`).
 2. ~~Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation`~~ **done** for ECME estimated scales (`DataDrivenLearning`); prove true-scale consistency via stricter estimation (`learnedWeight_meets_true_of_stricter_scales` + active-scale concentration).
 3. ~~Inhabit `InactiveGaussianLawGoal`~~ **done** (`InactiveGaussianLawGoal_holds`).

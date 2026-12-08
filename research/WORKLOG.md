@@ -71,6 +71,12 @@
   (EBConsistencyGoal inhabited via empiricalBayesMarginal tag; learnHyper
   collapses to univ mixer on pilotMax; EmWeight two-point + ECME + GEM closed.)
 
+### Newly closed (scale-learned fixed-shape EmWeight)
+- `EmWeightScaleLearnedGaussian.emWeightConcentrationGoalInProb_scaleLearned_iid`:
+  `λ̂ = κ n · inactivePilotFloor · φ/φ(0)` with fixed `(L,H,q)`; collapses to
+  two-point EmWeight on `pilotMax ≤ t`.
+- Bypasses large-H certificate odds explosion while remaining data-dependent.
+
 ### Newly closed (tilted local variance / Lip infrastructure)
 - LeanWiki `twoPointSizeBiasedVar_le_tiltB_mul_gap_sq` /
   `tiltB_div_sum_le_exp_gap` / `twoPointSizeBiasedVar_le_exp_gap` /
