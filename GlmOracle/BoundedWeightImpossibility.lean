@@ -33,7 +33,7 @@ namespace GlmOracle.BoundedWeightImpossibility
 open LeanWikiLib.Optimization
 open LeanWikiLib.Optimization.WeightedLassoStability
 open LeanWikiLib.Probability.GaussianMax
-open Real MeasureTheory
+open Real MeasureTheory Filter Topology
 
 /-- Soft-threshold support equals active set `S`: zeros exactly off `S`. -/
 def SoftThresholdSupportEq {p : ℕ} (n : ℝ) (lam Z : Fin p → ℝ)
@@ -294,5 +294,67 @@ theorem BoundedWeightGaussianTailGoal_holds (n p s : ℕ) (M : ℝ)
     (hn : 0 < n) (hs : s ≤ p) (hM : 0 ≤ M) :
     BoundedWeightGaussianTailGoal n p s M :=
   InactiveGaussianLawGoal_holds.{0} n p s M hn hs hM
+
+/-- Exact null-support recovery under weight bound `M` forces `n T ≤ M`
+with `T = inactiveMax`. -/
+theorem softThresholdSupportEq_empty_subset_n_mul_inactiveMax_le
+    {Ω : Type*} {p : ℕ} [NeZero p]
+    (n M : ℝ) (lam : Fin p → ℝ) (Z : Fin p → Ω → ℝ)
+    (hn : 0 < n) (hM : 0 ≤ M)
+    (hw : ∀ j, 0 ≤ lam j) (hbound : ∀ j, lam j ≤ M) :
+    {ω | SoftThresholdSupportEq n lam (fun j => Z j ω) (∅ : Finset (Fin p))} ⊆
+      {ω | n * inactiveMax Z ω ≤ M} := by
+  intro ω hω
+  have hpilots :=
+    exact_support_requires_inactive_pilots_le n M lam (fun j => Z j ω)
+      hn hM hw hbound ∅ hω
+  have hall : ∀ j, |Z j ω| ≤ M / n := by
+    intro j
+    have : n * |Z j ω| ≤ M := hpilots j (by simp)
+    rw [le_div_iff₀ hn, mul_comm]
+    exact this
+  have hT : inactiveMax Z ω ≤ M / n := by
+    simpa [inactiveMax, Finset.sup'_le_iff] using hall
+  calc
+    n * inactiveMax Z ω ≤ n * (M / n) :=
+      mul_le_mul_of_nonneg_left hT hn.le
+    _ = M := by field_simp [hn.ne']
+
+/-- Under EV in probability for `inactiveMax` and `p→∞`, the probability of
+exact soft-threshold null recovery with uniformly bounded weights tends to 0. -/
+theorem tendsto_null_softThreshold_of_extremeValue
+    {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
+    (μ : (k : ℕ) → Measure (Ω k))
+    [∀ k, IsProbabilityMeasure (μ k)]
+    (n p : ℕ → ℕ) (M : ℝ)
+    (Z : (k : ℕ) → Fin (p k) → Ω k → ℝ)
+    (lam : (k : ℕ) → Fin (p k) → ℝ)
+    [∀ k, NeZero (p k)]
+    (hM : 0 ≤ M)
+    (hn : ∀ k, 0 < n k)
+    (hp2 : ∀ k, 2 ≤ p k)
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hw : ∀ k j, 0 ≤ lam k j)
+    (hbound : ∀ k j, lam k j ≤ M)
+    (hEV : ExtremeValueInProbability μ n p (fun k => inactiveMax (Z k))) :
+    Tendsto (fun k =>
+      (μ k).real
+        {ω |
+          SoftThresholdSupportEq (n k : ℝ) (lam k) (fun j => Z k j ω)
+            (∅ : Finset (Fin (p k)))}) atTop (nhds 0) := by
+  have hT0 : ∀ k ω, 0 ≤ inactiveMax (Z k) ω := by
+    intro k ω
+    simpa [inactiveMax, Finset.le_sup'_iff] using
+      ⟨(0 : Fin (p k)), Finset.mem_univ _, abs_nonneg (Z k 0 ω)⟩
+  have hEV_bound :=
+    tendsto_n_mul_T_le_of_extremeValue μ n p
+      (fun k => inactiveMax (Z k)) M hM hp2 hp_top hT0 hEV
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le
+    tendsto_const_nhds hEV_bound (fun _ => measureReal_nonneg) ?_
+  intro k
+  refine measureReal_mono
+    (softThresholdSupportEq_empty_subset_n_mul_inactiveMax_le
+      (n k : ℝ) M (lam k) (Z k) (Nat.cast_pos.mpr (hn k)) hM
+      (hw k) (hbound k))
 
 end GlmOracle.BoundedWeightImpossibility
