@@ -49,6 +49,9 @@
   `tendsto_p_mul_abs_tail_of_lower_scale`,
   `tendsto_exp_neg_p_mul_abs_tail_of_lower_scale`,
   `tendsto_inactive_max_lower_envelope` (under uniform `(1-α)^p` bound).
+  Independent inactive-max product: `inactive_max_lt_eq_one_sub_pow`,
+  `tendsto_inactive_max_lt_of_lower_scale`,
+  `tendsto_inactiveMax_lt_of_lower_scale` (via `inactiveMax`).
 - `PriorFeasibility.certificate_induces_normalized_prior` /
   `admissible_nonempty_normalized`.
 - Numerical: orthogonal / Bregman identities to ~1e-13; expanded method
@@ -58,9 +61,10 @@
   this design — confirms sparsification need not improve oracle recovery.
 
 ### Still open
-- `GaussianMaxExtremeValueGoal` (`→ₚ 1`): upper + lower analytic envelopes
-  closed; remaining blocker is an independent inactive-max product
-  construction inhabiting `ExtremeValueInProbability`.
+- `GaussianMaxExtremeValueGoal` (`→ₚ 1`): iid lower-max CDF →0 closed;
+  remaining blocker is the full ratio sandwich
+  `ExtremeValueInProbability` (upper Chernoff + lower max) and
+  `exists_iid` inhabitation.
 - `EndogenousSeparationGoal` (statistical).
 - `ConcreteLearningRule` / `EmWeightConcentrationGoal` inhabited.
 - Inverse-prior data-driven learning; general-measure `w'=−Var`.
