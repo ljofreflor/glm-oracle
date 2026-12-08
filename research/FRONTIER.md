@@ -43,6 +43,7 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Prior gap restriction `|H−L|<2√(Δ/ε)` | **proved** (sufficient certificate; **not** necessary) | `PriorSensitivity.rate_gap_lt_of_stability_budget` |
 | Finite-mixer Popoviciu / Var identity | **proved** | `popoviciu_var_le_quarter_gap`; `finiteSizeBiasedVar_eq_prob_form` / `_nonneg` / `_le_quarter_gap'` |
 | Concrete scales → two-point certificate | **proved** | `ConcreteLearning.mkCertificate` / `learnedWeight_meets_*` (feasibility map, **not** EB) |
+| Stricter estimated scales ⇒ true targets | **proved** | `learnedWeight_meets_true_of_stricter_scales` (reduces learning to scale estimation) |
 | EM weight concentration in region | open (reduced) | `emWeightConcentrationGoal_of_uniformError` reduces to `P(‖λ̂−λ*‖_∞<Δ)→1`; inhabiting that event open |
 | Bridge: β-convergence ⇒ weight hypothesis | **proved** | `EmWeightBridge.emWeightConcentrationHypothesis_of_coef_tendsto` |
 | Data-driven learning interface | **defined**; consistency open | `OracleLearning.LearningPipeline` / `ConcreteLearningRule` (uninhabited; excludes constructive map) |
@@ -140,7 +141,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 
 0. Prioritize RQ8: derive and characterize intrinsic threshold-producing hierarchical representations; verify the mixed-measure witness and continuous alternative, then study actual hyperparameter learning. Do not treat post-M-step sparsification as the final algorithm.
 1. Inhabit uniform weight-error event (then `emWeightConcentrationGoal_of_uniformError`) for a concrete EM/EB `IndexedSoftThresholdExperiment`.
-2. Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation` with a measurable data-driven `T` (not the constructive feasibility map).
+2. Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation` with a measurable data-driven scale estimator (transfer via `learnedWeight_meets_true_of_stricter_scales`).
 3. ~~Inhabit `InactiveGaussianLawGoal`~~ **done** (`InactiveGaussianLawGoal_holds`).
 4. ~~Prove `GaussianMaxExtremeValueGoal`~~ **done**; ~~universal/Bonferroni/βmin/C9a packaging~~ **done**; inhabit estimation-error + noise-cutoff events for `EndogenousSeparationGoal`.
 5. Extend oracle transfer to measurable random pilots / varying dimension with true-support witnesses.

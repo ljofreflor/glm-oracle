@@ -99,6 +99,27 @@ theorem learnedWeight_meets_active (scales : OracleScales) :
     learnedWeight scales scales.d ≤ scales.B :=
   (mkCertificate_meets_scales scales).2
 
+/-- Scale-transfer: a constructive mixer built from stricter estimated scales
+`(Â ≥ A, B̂ ≤ B)` with the same pilot magnitudes still meets the true targets.
+This reduces data-driven oracle learning to consistent scale estimation; it does
+**not** inhabit `ConcreteLearningRule`. -/
+theorem learnedWeight_meets_true_of_stricter_scales
+    (trueScales estScales : OracleScales)
+    (hr : trueScales.r = estScales.r) (hd : trueScales.d = estScales.d)
+    (hA : trueScales.A ≤ estScales.A) (hB : estScales.B ≤ trueScales.B) :
+    trueScales.A ≤ learnedWeight estScales trueScales.r ∧
+      learnedWeight estScales trueScales.d ≤ trueScales.B := by
+  have hmeet := mkCertificate_meets_scales estScales
+  refine ⟨?_, ?_⟩
+  · -- A ≤ Â ≤ w(r̂) = w(r)
+    have : estScales.A ≤ learnedWeight estScales estScales.r := hmeet.1
+    rw [← hr] at this
+    exact le_trans hA this
+  · -- w(d̂) = w(d) ≤ B̂ ≤ B
+    have : learnedWeight estScales estScales.d ≤ estScales.B := hmeet.2
+    rw [← hd] at this
+    exact le_trans this hB
+
 /-- The constructive map does **not** inhabit `ConcreteLearningRule`, which
 requires a data-driven procedure distinct from `constructiveFeasibilityMap`. -/
 theorem not_concreteLearningRule_of_feasibilityMap :

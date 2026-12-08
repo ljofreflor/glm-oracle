@@ -65,10 +65,11 @@
 ### Still open
 - `EndogenousSeparationGoal` inhabited (estimation-error + noise-cutoff /
   `b̂`-domination events with probability → 1).
-- `ConcreteLearningRule` inhabited; `EmWeightConcentrationGoal` reduced to
-  uniform weight-error concentration via
-  `emWeightConcentrationGoal_of_uniformError`.
-- Inverse-prior data-driven learning; general-measure `w'=−Var`.
+- `ConcreteLearningRule` inhabited; scale-transfer lemma
+  `learnedWeight_meets_true_of_stricter_scales` reduces it to consistent
+  stricter scale estimation; `EmWeightConcentrationGoal` reduced to uniform
+  weight-error concentration.
+- Inverse-prior data-driven scale estimator; general-measure `w'=−Var`.
 - RQ8 genuine EM inequality from the mixed measure; hyperparameter learning.
 
 ### Newly closed (C9a / EndogenousSeparation packaging)
