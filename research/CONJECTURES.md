@@ -159,3 +159,20 @@ Investigate the detection boundary when rates are endogenous, including uniform 
 Characterize recovery probability across $(n,p_n,s_n,\beta_{\min,n})$, design, noise, prior, learning algorithm and stopping criterion. Test whether monotone sparsification enlarges the region of reliable support recovery or only changes the trajectory. Compare with fixed-weight impossibility and the one-step mixture responsibility obstruction.
 
 Status: **open**. Support recovery and efficient active-coefficient normality must be established separately. Empirical evidence is not an asymptotic theorem.
+
+
+## C9. Noise-calibrated monotone GEM and strong selection
+
+A statistically calibrated deletion threshold (Donoho–Johnstone / restricted-design error bounds) combined with the objective-based deletion budget may enable exact support identification along the EM trajectory without adding an L0 penalty.
+
+### C9a. Conditional noise and beta-min certificate
+
+In orthogonal Gaussian regression with known variance, let $t_n=\sigma\sqrt{2\log(2p_n/\delta_n)/n}$ and use total likelihood normalization. On the event $\max_j|Z_j-\beta_j^0|\le t_n$, if $\beta_{\min,n}>2t_n+\sigma^2\max_{j\in S_n}w_j^{(k)}/n$, all active M-step coefficients exceed $t_n$ and all inactive coefficients are at most $t_n$. If the full candidate deletion set also satisfies the common-E-step budget, exact support follows at that iteration.
+
+Status: **analytical sufficient implication; formalization pending**. Prove the Gaussian event, beta-min argument and actual deletion cost. The statistical threshold is not the true beta-min. No independence of learned weights and the data is required.
+
+### C9b. Weak and strong statistical selection
+
+Construct an actual data-driven thresholded EM/ECM and output rule (stopping index or converged estimator) satisfying $P(\widehat S_n=S_n)\to1$. Investigate summable failure bounds on a common probability space, which would imply eventual exact support almost surely by the first Borel–Cantelli lemma.
+
+Status: **open**. Control all error events, not only Gaussian noise. In particular, prove availability of the deletion budget and stability or justified stopping. A monotone stationary limit cannot evade the original-objective KKT obstruction. Contrast almost-sure statistical selection with finite support identification during iterations for fixed data. Compare against TISP, IHT, thresholded LASSO and exact Gaussian sequence recovery boundaries.
