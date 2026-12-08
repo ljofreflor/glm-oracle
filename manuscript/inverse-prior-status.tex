@@ -148,6 +148,25 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   the obstruction.
   Lean: \texttt{BoundedWeightImpossibility.exact\_support\_requires\_inactive\_pilots\_le}.
 
+  \item \textbf{Inactive Gaussian law / product selection bound.}
+  Under independent inactive $N(0,1/n)$ laws, the soft-threshold selection
+  probability factors through \texttt{inactivePilotFactor}; the bounded-weight
+  Gaussian-tail law goal is inhabited.
+  Lean: \texttt{InactiveGaussianLawGoal\_holds},
+  \texttt{BoundedWeightGaussianTailGoal\_holds}.
+
+  \item \textbf{Gaussian inactive-max extreme value ($\to_p 1$).}
+  For iid inactive pilots $Z_j\sim N(0,1/n)$, with $T=\max_j|Z_j|$ and
+  $p\to\infty$,
+  \[
+    \frac{n T^2}{2\log p}\ \to_p\ 1.
+  \]
+  Lean: \texttt{extremeValueInProbability\_inactiveMax},
+  \texttt{GaussianMaxExtremeValueGoal\_holds}
+  (axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+  Corollary: for fixed $M$, $P(nT\le M)\to 0$
+  (\texttt{tendsto\_n\_mul\_T\_le\_of\_extremeValue}).
+
   \item \textbf{Endogenous separation (deterministic).}
   If $b$ separates inactive and active M-step magnitudes, hard-thresholding
   recovers the support. Statistical separation remains open.
@@ -176,10 +195,7 @@ strictly positive Laplace-mixture weights.
 \section{Open}
 Inhabit \texttt{EmWeightConcentrationGoal} for a concrete indexed EM/EB
 experiment tied to $S_n$; inhabit data-driven \texttt{ConcreteLearningRule}
-(not the constructive feasibility map); inhabit
-\texttt{InactiveGaussianLawGoal} (independent inactive $N(0,1/n)$ laws);
-prove \texttt{GaussianMaxExtremeValueGoal}
-($nT_n^2/(2\log p_n)\to_p 1$); probabilistic endogenous separation;
+(not the constructive feasibility map); probabilistic endogenous separation;
 full $(\beta,\theta)$ EM contractivity; Winkler extremes;
 general-measure $w'=-\mathrm{Var}$; nonlinear GLM score gaps.
 

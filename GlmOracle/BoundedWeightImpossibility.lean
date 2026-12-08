@@ -22,8 +22,10 @@ weighted-LASSO objective therefore inherits this obstruction.
 
 Probabilistic packaging: under a product hypothesis for inactive coordinates
 with common factor `α = 2Φ(M/√n)−1`, recovery probability is ≤ `α^{p−s}`.
-Connecting that factor to independent `N(0,1/n)` laws via Mathlib `HasLaw`
-remains the open research obligation (`InactiveGaussianLawGoal`).
+Under independent `N(0,1/n)` laws the product bound is inhabited
+(`InactiveGaussianLawGoal_holds`). Combined with
+`ExtremeValueInProbability`, fixed `M` cannot capture inactive maxima:
+`P(n T ≤ M) → 0` (`tendsto_n_mul_T_le_of_extremeValue`).
 -/
 
 namespace GlmOracle.BoundedWeightImpossibility

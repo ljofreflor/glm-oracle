@@ -72,3 +72,5 @@
 - `extremeValueInProbability_inactiveMax` + `GaussianMaxExtremeValueGoal_holds`
   (`n T²/(2 log p) →ₚ 1` on canonical iid inactive Gaussians; axiom audit
   `propext`/`Classical.choice`/`Quot.sound` only).
+- `tendsto_n_mul_T_le_of_extremeValue`: under EV + `p→∞`, fixed `M` satisfies
+  `P(n T ≤ M) → 0` (probabilistic bounded-weight obstruction).
