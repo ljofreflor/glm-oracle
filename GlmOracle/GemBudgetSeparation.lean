@@ -297,4 +297,58 @@ theorem monotoneDeletionCertificate_of_pilot_to_zero
     simpa [q, u] using hbud
   linarith [hcost]
 
+/-- If the soft-threshold M-step already zeros every inactive coordinate, the
+eligible deletion set about `u` is empty (no inactive nonzero), so the
+pilot→soft surplus yields a GEM certificate under separation. -/
+theorem monotoneDeletionCertificate_of_softThreshold_inactive_zero
+    {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p))
+    (hn : 0 < n) (hw : ∀ j, 0 ≤ w j)
+    (hsep : ExactSupportSeparation Z b S)
+    (hzero : ∀ j, j ∉ S → softThreshold (w j / n) (Z j) = 0) :
+    let q := auxObj (orthogonalQuadratic n Z) w
+    let u := softThresholdMStep n Z w hn.ne'
+    monotoneDeletionCertificate n u Z (eligibleInactive u b S) q := by
+  intro q u
+  have hbud := improvementBudget_pilot_to_soft_nonneg n Z w hn hw
+  have helig : ∀ j, ¬ eligibleInactive u b S j := by
+    intro j hj
+    have hS : j ∉ S := hj.1
+    have hu0 : u j = 0 := by
+      dsimp [u, softThresholdMStep]
+      exact hzero j hS
+    exact hj.2.1 hu0
+  have hcost : orthogonalDeletionCost n u (eligibleInactive u b S) = 0 := by
+    dsimp [orthogonalDeletionCost]
+    simp [helig]
+  dsimp [monotoneDeletionCertificate]
+  have : 0 ≤ improvementBudget q Z u := by simpa [q, u] using hbud
+  linarith [hcost]
+
+/-- Under separation `|Zⱼ| ≤ b` off `S` and `b ≤ wⱼ/n` off `S`, the
+soft-threshold M-step zeros all inactive coordinates. -/
+theorem softThreshold_eq_zero_of_separation_le
+    {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p))
+    (hn : 0 < n) (hw : ∀ j, 0 ≤ w j)
+    (hsep : ExactSupportSeparation Z b S)
+    (hwb : ∀ j, j ∉ S → b ≤ w j / n) :
+    ∀ j, j ∉ S → softThreshold (w j / n) (Z j) = 0 := by
+  intro j hj
+  have habs : |Z j| ≤ b := hsep.2.1 j hj
+  have hle : |Z j| ≤ w j / n := le_trans habs (hwb j hj)
+  exact (softThreshold_eq_zero_iff (w j / n) (Z j)
+    (div_nonneg (hw j) hn.le)).mpr hle
+
+/-- Separation + inactive weight floor ⇒ first soft-threshold EM iterate is a
+GEM certificate. -/
+theorem monotoneDeletionCertificate_of_separation_softThreshold
+    {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p))
+    (hn : 0 < n) (hw : ∀ j, 0 ≤ w j)
+    (hsep : ExactSupportSeparation Z b S)
+    (hwb : ∀ j, j ∉ S → b ≤ w j / n) :
+    let q := auxObj (orthogonalQuadratic n Z) w
+    let u := softThresholdMStep n Z w hn.ne'
+    monotoneDeletionCertificate n u Z (eligibleInactive u b S) q :=
+  monotoneDeletionCertificate_of_softThreshold_inactive_zero n Z w b S hn hw
+    hsep (softThreshold_eq_zero_of_separation_le n Z w b S hn hw hsep hwb)
+
 end GlmOracle.GemBudgetSeparation
