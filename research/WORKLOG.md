@@ -91,7 +91,9 @@
 ### Newly closed (ConcreteLearningRule / ECME estimated scales)
 - `DataDrivenLearning.scalesFromPilots` (universal + pilot-max floor).
 - `concreteLearningRule_emECME`, `learningConsistencyObligation_holds`
-  (meets estimated scales pathwise; not true-oracle transfer).
+  (meets estimated scales pathwise).
+- `learnedWeight_meets_trueUniversal` (pathwise transfer to universal-calibrated
+  true scales when `1 < κ₀ ≤ κ`).
 - `EmWeightBridge.uniformWeightError_le/lt_of_uniformPilotError*`.
 
 ### Newly closed (DataDrivenScales inactive concentration)

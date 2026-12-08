@@ -104,6 +104,69 @@ noncomputable def scalesFromPilots {p : ℕ} [NeZero p]
       simpa [mul_assoc] using h2
     exact lt_of_le_of_lt h1 h2'
 
+/-- Deterministic universal-calibrated true scales with inactive inflation `κ₀`.
+Requires `1 < κ₀` so that `B = n·t < A = κ₀·n·t`. -/
+noncomputable def trueScalesUniversal (n p : ℕ) (δ κ₀ : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ₀ : 1 < κ₀) :
+    OracleScales where
+  r := universalNoiseScale n p δ
+  d := 2 * universalNoiseScale n p δ
+  A := κ₀ * (n : ℝ) * universalNoiseScale n p δ
+  B := (n : ℝ) * universalNoiseScale n p δ
+  hr := universalNoiseScale_pos n p δ hn hδ
+  hrd := by
+    have hr := universalNoiseScale_pos n p δ hn hδ
+    linarith
+  hB := mul_pos (Nat.cast_pos.mpr hn) (universalNoiseScale_pos n p δ hn hδ)
+  hBA := by
+    set t := universalNoiseScale n p δ
+    have ht : 0 < t := universalNoiseScale_pos n p δ hn hδ
+    have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+    have : (n : ℝ) * t < κ₀ * ((n : ℝ) * t) :=
+      (lt_mul_iff_one_lt_left (mul_pos hn0 ht)).mpr hκ₀
+    simpa [mul_assoc] using this
+
+/-- Pathwise: data-driven estimated scales are stricter than universal true scales
+whenever `1 < κ₀ ≤ κ` (inactive floor dominates the universal threshold). -/
+theorem scalesFromPilots_stricter_than_trueUniversal {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ κ₀ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) (hκ₀ : 1 < κ₀)
+    (hκ₀κ : κ₀ ≤ κ) :
+    let trueS := trueScalesUniversal n p δ κ₀ hn hδ hκ₀
+    let estS := scalesFromPilots n δ κ pilot hn hδ hκ
+    trueS.r = estS.r ∧ trueS.d = estS.d ∧
+      trueS.A ≤ estS.A ∧ estS.B ≤ trueS.B := by
+  intro trueS estS
+  refine ⟨rfl, rfl, ?_, le_rfl⟩
+  -- trueS.A = κ₀ n t ≤ κ n t ≤ κ n floor = estS.A
+  set t := universalNoiseScale n p δ
+  set floor := inactivePilotFloor n δ pilot
+  have ht0 : 0 ≤ t := (universalNoiseScale_pos n p δ hn hδ).le
+  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg _
+  have hfloor : t ≤ floor := le_max_left _ _
+  have h1 : κ₀ * (n : ℝ) * t ≤ κ * (n : ℝ) * t := by
+    have := mul_le_mul_of_nonneg_right hκ₀κ (mul_nonneg hn0 ht0)
+    simpa [mul_assoc] using this
+  have h2 : κ * (n : ℝ) * t ≤ κ * (n : ℝ) * floor := by
+    have hκ0 : 0 ≤ κ := le_trans (by norm_num : (0 : ℝ) ≤ 1) hκ.le
+    exact mul_le_mul_of_nonneg_left hfloor (mul_nonneg hκ0 hn0)
+  exact le_trans h1 h2
+
+/-- Consequently the feasibility mixer from estimated scales meets the
+universal-calibrated true targets (pathwise). -/
+theorem learnedWeight_meets_trueUniversal {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ κ₀ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) (hκ₀ : 1 < κ₀)
+    (hκ₀κ : κ₀ ≤ κ) :
+    let trueS := trueScalesUniversal n p δ κ₀ hn hδ hκ₀
+    let estS := scalesFromPilots n δ κ pilot hn hδ hκ
+    trueS.A ≤ learnedWeight estS trueS.r ∧
+      learnedWeight estS trueS.d ≤ trueS.B := by
+  intro trueS estS
+  obtain ⟨hr, hd, hA, hB⟩ :=
+    scalesFromPilots_stricter_than_trueUniversal n δ κ κ₀ pilot hn hδ hκ hκ₀ hκ₀κ
+  exact learnedWeight_meets_true_of_stricter_scales trueS estS hr hd hA hB
+
 /-- Hyperparameters from the feasibility embedding of data-driven scales. -/
 noncomputable def learnHyper {p : ℕ} [NeZero p]
     (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
