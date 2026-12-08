@@ -18,6 +18,9 @@ oracle-scale certificates. This module uses the near-gap increment
 `|φ(t₁)−φ(t₂)| ≤ H−L` (active), under the structural hypotheses
 `A ≤ φ(t)`, `A ≤ φ(0)`, and `H ≤ A + 1/t`, together with
 `(κ−1) n t² > 1` for the inactive slack comparison.
+
+`mkNearGapCertificate` supplies constructive `(L,H,q)` meeting those
+hypotheses when `A/B ≥ 2` and `B r ≥ 2 log 2`.
 -/
 
 namespace GlmOracle.EmWeightNearGapGaussian
@@ -29,11 +32,14 @@ open GlmOracle.EndogenousBetaMin
 open GlmOracle.DataDrivenScales
 open GlmOracle.DataDrivenLearning
 open GlmOracle.OracleTransfer
+open GlmOracle.OracleTransferMeasure
 open GlmOracle.EmWeightBetaMinGaussian
+open GlmOracle.EmWeightNullGaussian
 open LeanWikiLib.Analysis.LaplaceTransform.Weight
 open LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
 open LeanWikiLib.Optimization.WeightedLassoStability
-open Real Finset
+open LeanWikiLib.Probability.GaussianMax
+open MeasureTheory Filter Topology Real Finset
 
 private theorem abs_add_error_ge
     (β ε Z : ℝ) (herr : |Z - β| ≤ ε) : |β| - ε ≤ |Z| := by
@@ -269,5 +275,347 @@ theorem admissible_of_pilotError_nearGap
       _ ≤ H - L := hscale
       _ < (n : ℝ) * |beta0 j + ω j| - lamStar j := hmar
       _ = |(n : ℝ) * |beta0 j + ω j| - lamStar j| := habsMar.symm
+
+/-- Reference recovery under the near-gap beta-min margin. -/
+theorem referenceRecovers_of_pilotError_nearGap
+    (n p : ℕ) (δ κ L H q : ℝ) [NeZero p]
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ)
+    (hL : 0 < L) (hLH : L < H) (hq : 0 < q)
+    (beta0 : Fin p → ℝ) (ω : Fin p → ℝ)
+    (herr : ∀ j, |ω j| ≤ universalNoiseScale n p δ)
+    (hS : (supportOf beta0).Nonempty)
+    (hmargin :
+      nearGapBetaMinThreshold κ (n : ℝ) (universalNoiseScale n p δ) H L <
+        betaMin beta0 (supportOf beta0) hS) :
+    ω ∈ referenceRecoversTrueSupport (n : ℝ)
+      (lamTwoPoint n κ (universalNoiseScale n p δ) L H q
+        (fun j => |beta0 j|))
+      beta0
+      (fun ω' j => beta0 j + ω' j) := by
+  intro j
+  set t := universalNoiseScale n p δ
+  set φ0 := twoPointWeight L H q 0
+  set lam := lamTwoPoint n κ t L H q (fun i => |beta0 i|)
+  have ht : 0 < t := universalNoiseScale_pos n p δ hn hδ
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hκpos : (0 : ℝ) < κ := lt_trans (by norm_num) hκ
+  have hφ0 := twoPointWeight_pos_at_zero L H q hL hLH hq
+  have hanti := twoPointWeight_anti L H q hL hLH hq
+  have hlam0 : 0 ≤ lam j :=
+    lamTwoPoint_nonneg n κ t L H q (fun i => |beta0 i|)
+      hκpos.le ht.le hL hLH hq j
+  by_cases hj : beta0 j = 0
+  · have hZ : |beta0 j + ω j| = |ω j| := by simp [hj]
+    have hlam : lam j = κ * (n : ℝ) * t := by
+      dsimp [lam, lamTwoPoint, φ0]
+      have habs0 : |beta0 j| = 0 := by simp [hj]
+      rw [habs0]
+      field_simp [hφ0.ne']
+    have hthr : (n : ℝ) * |beta0 j + ω j| ≤ lam j := by
+      rw [hZ, hlam]
+      have hnt : (n : ℝ) * |ω j| ≤ (n : ℝ) * t :=
+        mul_le_mul_of_nonneg_left (herr j) hn0.le
+      have hκt : (n : ℝ) * t ≤ κ * (n : ℝ) * t := by
+        have : (1 : ℝ) * ((n : ℝ) * t) ≤ κ * ((n : ℝ) * t) :=
+          mul_le_mul_of_nonneg_right hκ.le (mul_nonneg hn0.le ht.le)
+        simpa [one_mul, mul_assoc] using this
+      exact le_trans hnt hκt
+    constructor
+    · intro _; exact hj
+    · intro _
+      exact (orthogonalMap_eq_zero_iff (n : ℝ) (lam j)
+        (beta0 j + ω j) hn0 hlam0).mpr hthr
+  · have hjS : j ∈ supportOf beta0 := (mem_supportOf_iff beta0 j).mpr hj
+    have hβmin : betaMin beta0 (supportOf beta0) hS ≤ |beta0 j| :=
+      inf'_le _ hjS
+    have hZabs : |beta0 j + ω j - beta0 j| ≤ t := by simpa using herr j
+    have hlow : |beta0 j| - t ≤ |beta0 j + ω j| :=
+      abs_add_error_ge (beta0 j) t (beta0 j + ω j) hZabs
+    have hgapβ :
+        nearGapBetaMinThreshold κ (n : ℝ) t H L < |beta0 j| :=
+      lt_of_lt_of_le hmargin hβmin
+    have hφβ_le : twoPointWeight L H q (|beta0 j|) ≤ φ0 :=
+      hanti (abs_nonneg (beta0 j))
+    have hStar_le : lam j ≤ κ * (n : ℝ) * t := by
+      dsimp [lam, lamTwoPoint, φ0]
+      have : twoPointWeight L H q (|beta0 j|) / φ0 ≤ 1 :=
+        (div_le_one hφ0).mpr hφβ_le
+      have hnn : 0 ≤ κ * (n : ℝ) * t := by positivity
+      calc
+        κ * (n : ℝ) * t * twoPointWeight L H q (|beta0 j|) / φ0 =
+            κ * (n : ℝ) * t * (twoPointWeight L H q (|beta0 j|) / φ0) := by
+          ring
+        _ ≤ κ * (n : ℝ) * t * 1 := mul_le_mul_of_nonneg_left this hnn
+        _ = κ * (n : ℝ) * t := by ring
+    have hthr_active :
+        (κ + 1) * t + (H - L) / n ≤
+          nearGapBetaMinThreshold κ (n : ℝ) t H L := by
+      dsimp [nearGapBetaMinThreshold]
+      have := le_max_right (1 / ((n : ℝ) * t)) ((H - L) / n)
+      linarith
+    have hZlow : κ * t < |beta0 j + ω j| := by
+      have : (κ + 1) * t + (H - L) / n < |beta0 j| :=
+        lt_of_le_of_lt hthr_active hgapβ
+      have : κ * t < |beta0 j| - t := by
+        have hHL : 0 ≤ (H - L) / n := by positivity
+        linarith
+      exact lt_of_lt_of_le this hlow
+    have hthr : lam j < (n : ℝ) * |beta0 j + ω j| := by
+      have hlt : κ * (n : ℝ) * t < (n : ℝ) * |beta0 j + ω j| := by
+        have := mul_lt_mul_of_pos_left hZlow hn0
+        simpa [mul_comm, mul_left_comm, mul_assoc] using this
+      exact lt_of_le_of_lt hStar_le hlt
+    constructor
+    · intro h0
+      have : (n : ℝ) * |beta0 j + ω j| ≤ lam j :=
+        (orthogonalMap_eq_zero_iff (n : ℝ) (lam j) (beta0 j + ω j)
+          hn0 hlam0).mp h0
+      exact (not_le_of_gt hthr this).elim
+    · intro hbeta0
+      exact (hj hbeta0).elim
+
+/-- Near-gap EmWeight experiment (fixed shape from a near-gap certificate). -/
+noncomputable def nearGapExperiment (n p : ℕ → ℕ) (δ κ L H q : ℝ)
+    (beta0 : (k : ℕ) → Fin (p k) → ℝ)
+    (hn : ∀ k, 0 < n k) (hδ : -1 < δ) (hκ : 0 ≤ κ)
+    (hL : 0 < L) (hLH : L < H) (hq : 0 < q)
+    [∀ k, NeZero (p k)] :
+    IndexedSoftThresholdExperimentGrows (fun k => Fin (p k) → ℝ) where
+  p := p
+  μ := fun k => iidInactiveGaussianMeasure (n k) (p k) (hn k)
+  isProb := fun k =>
+    iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+  sampleSize := fun k => (n k : ℝ)
+  beta0 := beta0
+  Z := fun k ω j => beta0 k j + ω j
+  lamStar := fun k =>
+    lamTwoPoint (n k) κ (universalNoiseScale (n k) (p k) δ) L H q
+      (fun j => |beta0 k j|)
+  lamHat := fun k ω =>
+    lamTwoPoint (n k) κ (universalNoiseScale (n k) (p k) δ) L H q
+      (fun j => |beta0 k j + ω j|)
+
+/-- Inhabitation under near-gap high-rate control. -/
+theorem emWeightConcentrationGoalInProb_nearGap_iid
+    (n p : ℕ → ℕ) (δ κ L H q : ℝ) (hδ : 0 < δ) (hκ : 1 < κ)
+    (hL : 0 < L) (hLH : L < H) (hq : 0 < q)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (beta0 : (k : ℕ) → Fin (p k) → ℝ)
+    (hS : ∀ k, (supportOf (beta0 k)).Nonempty)
+    (hAφ : ∀ᶠ k in atTop,
+      let t := universalNoiseScale (n k) (p k) δ
+      let A := κ * (n k : ℝ) * t
+      A ≤ twoPointWeight L H q t ∧
+        A ≤ twoPointWeight L H q 0 ∧
+          H ≤ A + 1 / t ∧
+            1 < (κ - 1) * (n k : ℝ) * t ^ 2)
+    (hmargin : ∀ᶠ k in atTop,
+      nearGapBetaMinThreshold κ (n k : ℝ)
+          (universalNoiseScale (n k) (p k) δ) H L <
+        betaMin (beta0 k) (supportOf (beta0 k)) (hS k)) :
+    EmWeightConcentrationGoalInProb
+      (nearGapExperiment n p δ κ L H q beta0 hn (by linarith) (by linarith)
+        hL hLH hq) := by
+  have hδ' : (-1 : ℝ) < δ := by linarith
+  have hκ0 : (0 : ℝ) ≤ κ := by linarith
+  set exp := nearGapExperiment n p δ κ L H q beta0 hn hδ' hκ0 hL hLH hq
+  refine ⟨fun k => Nat.cast_pos.mpr (hn k), ?_, ?_, ?_⟩
+  · intro k j
+    exact lamTwoPoint_nonneg (n k) κ (universalNoiseScale (n k) (p k) δ) L H q
+      (fun i => |beta0 k i|) hκ0 (universalNoiseScale_nonneg _ _ _) hL hLH hq j
+  · intro k ω j
+    exact lamTwoPoint_nonneg (n k) κ (universalNoiseScale (n k) (p k) δ) L H q
+      (fun i => |beta0 k i + ω i|) hκ0 (universalNoiseScale_nonneg _ _ _)
+      hL hLH hq j
+  · have hErr :=
+      tendsto_prob_forall_abs_le_universal_iid n p δ hδ hn hp2 hp_top
+    have hsub :
+        ∀ᶠ k in atTop,
+          {ω : Fin (p k) → ℝ |
+              ∀ j, |ω j| ≤ universalNoiseScale (n k) (p k) δ} ⊆
+            admissibleEventRand (exp.sampleSize k) (exp.lamStar k)
+                (exp.Z k) (exp.lamHat k) ∩
+              referenceRecoversTrueSupport (exp.sampleSize k)
+                (exp.lamStar k) (exp.beta0 k) (exp.Z k) := by
+      filter_upwards [hAφ, hmargin] with k hφ hm ω herr
+      refine ⟨?_, ?_⟩
+      · exact admissible_of_pilotError_nearGap (n k) (p k) δ κ L H q
+          (κ * (n k : ℝ) * universalNoiseScale (n k) (p k) δ)
+          (hn k) hδ' hκ hL hLH hq (beta0 k) ω herr (hS k) rfl
+          hφ.1 hφ.2.1 hφ.2.2.1 hφ.2.2.2 hm
+      · exact referenceRecovers_of_pilotError_nearGap (n k) (p k) δ κ L H q
+          (hn k) hδ' hκ hL hLH hq (beta0 k) ω herr (hS k) hm
+    have hle :
+        ∀ᶠ k in atTop,
+          (exp.μ k).real
+              {ω | ∀ j, |ω j| ≤ universalNoiseScale (n k) (p k) δ} ≤
+            (exp.μ k).real
+              (admissibleEventRand (exp.sampleSize k) (exp.lamStar k)
+                  (exp.Z k) (exp.lamHat k) ∩
+                referenceRecoversTrueSupport (exp.sampleSize k)
+                  (exp.lamStar k) (exp.beta0 k) (exp.Z k)) := by
+      filter_upwards [hsub] with k hs
+      haveI : IsProbabilityMeasure (exp.μ k) := exp.isProb k
+      exact measureReal_mono hs
+    have hle1 : ∀ k,
+        (exp.μ k).real
+            (admissibleEventRand (exp.sampleSize k) (exp.lamStar k)
+                (exp.Z k) (exp.lamHat k) ∩
+              referenceRecoversTrueSupport (exp.sampleSize k)
+                (exp.lamStar k) (exp.beta0 k) (exp.Z k)) ≤ 1 := by
+      intro k
+      haveI : IsProbabilityMeasure (exp.μ k) := exp.isProb k
+      calc
+        _ ≤ (exp.μ k).real Set.univ := measureReal_mono (Set.subset_univ _)
+        _ = 1 := by rw [probReal_univ]
+    have hTend :=
+      tendsto_of_tendsto_of_tendsto_of_le_of_le' hErr tendsto_const_nhds hle
+        (Eventually.of_forall hle1)
+    simpa [exp, nearGapExperiment] using hTend
+
+/-- Scale-dependent near-gap certificate at the universal inactive noise level. -/
+noncomputable def nearGapCertUniversal
+    (n p : ℕ) (δ κ B : ℝ) [NeZero p]
+    (hn : 0 < n) (hδ : -1 < δ) (hB : 0 < B) (hκ : 1 < κ)
+    (hAB : 2 * B ≤ κ * (n : ℝ) * universalNoiseScale n p δ)
+    (hu : 2 * Real.log 2 ≤ B * universalNoiseScale n p δ) :
+    TwoPointCertificate (universalNoiseScale n p δ)
+      (2 * universalNoiseScale n p δ)
+      (κ * (n : ℝ) * universalNoiseScale n p δ) B :=
+  mkNearGapCertificate (universalNoiseScale n p δ)
+    (κ * (n : ℝ) * universalNoiseScale n p δ) B
+    (universalNoiseScale_pos n p δ hn hδ) hB hAB hu
+
+/-- EmWeight experiment with per-index near-gap certificates. -/
+noncomputable def nearGapCertExperiment
+    (n p : ℕ → ℕ) (δ κ B : ℝ)
+    (beta0 : (k : ℕ) → Fin (p k) → ℝ)
+    (hn : ∀ k, 0 < n k) (hδ : -1 < δ) (hκ : 1 < κ) (hB : 0 < B)
+    (hAB : ∀ k, 2 * B ≤ κ * (n k : ℝ) * universalNoiseScale (n k) (p k) δ)
+    (hu : ∀ k, 2 * Real.log 2 ≤ B * universalNoiseScale (n k) (p k) δ)
+    [∀ k, NeZero (p k)] :
+    IndexedSoftThresholdExperimentGrows (fun k => Fin (p k) → ℝ) where
+  p := p
+  μ := fun k => iidInactiveGaussianMeasure (n k) (p k) (hn k)
+  isProb := fun k =>
+    iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+  sampleSize := fun k => (n k : ℝ)
+  beta0 := beta0
+  Z := fun k ω j => beta0 k j + ω j
+  lamStar := fun k =>
+    let c := nearGapCertUniversal (n k) (p k) δ κ B (hn k) hδ hB hκ
+      (hAB k) (hu k)
+    lamTwoPoint (n k) κ (universalNoiseScale (n k) (p k) δ) c.L c.H c.q
+      (fun j => |beta0 k j|)
+  lamHat := fun k ω =>
+    let c := nearGapCertUniversal (n k) (p k) δ κ B (hn k) hδ hB hκ
+      (hAB k) (hu k)
+    lamTwoPoint (n k) κ (universalNoiseScale (n k) (p k) δ) c.L c.H c.q
+      (fun j => |beta0 k j + ω j|)
+
+/-- Inhabitation via constructive near-gap certificates at each index. -/
+theorem emWeightConcentrationGoalInProb_mkNearGap_iid
+    (n p : ℕ → ℕ) (δ κ B : ℝ) (hδ : 0 < δ) (hκ : 1 < κ) (hB : 0 < B)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (beta0 : (k : ℕ) → Fin (p k) → ℝ)
+    (hS : ∀ k, (supportOf (beta0 k)).Nonempty)
+    (hAB : ∀ k, 2 * B ≤ κ * (n k : ℝ) * universalNoiseScale (n k) (p k) δ)
+    (hu : ∀ k, 2 * Real.log 2 ≤ B * universalNoiseScale (n k) (p k) δ)
+    (hprod : ∀ k, 1 < (κ - 1) * (n k : ℝ) *
+      universalNoiseScale (n k) (p k) δ ^ 2)
+    (hmargin : ∀ᶠ k in atTop,
+      let c := nearGapCertUniversal (n k) (p k) δ κ B (hn k)
+        (by linarith) hB hκ (hAB k) (hu k)
+      nearGapBetaMinThreshold κ (n k : ℝ)
+          (universalNoiseScale (n k) (p k) δ) c.H c.L <
+        betaMin (beta0 k) (supportOf (beta0 k)) (hS k)) :
+    EmWeightConcentrationGoalInProb
+      (nearGapCertExperiment n p δ κ B beta0 hn (by linarith) hκ hB hAB hu) := by
+  have hδ' : (-1 : ℝ) < δ := by linarith
+  have hκ0 : (0 : ℝ) ≤ κ := by linarith
+  set exp := nearGapCertExperiment n p δ κ B beta0 hn hδ' hκ hB hAB hu
+  refine ⟨fun k => Nat.cast_pos.mpr (hn k), ?_, ?_, ?_⟩
+  · intro k j
+    set c := nearGapCertUniversal (n k) (p k) δ κ B (hn k) hδ' hB hκ
+      (hAB k) (hu k)
+    exact lamTwoPoint_nonneg (n k) κ (universalNoiseScale (n k) (p k) δ)
+      c.L c.H c.q (fun i => |beta0 k i|) hκ0
+      (universalNoiseScale_nonneg _ _ _) c.hL
+      (lt_trans c.hLB (lt_trans c.hBA c.hAH)) c.hq j
+  · intro k ω j
+    set c := nearGapCertUniversal (n k) (p k) δ κ B (hn k) hδ' hB hκ
+      (hAB k) (hu k)
+    exact lamTwoPoint_nonneg (n k) κ (universalNoiseScale (n k) (p k) δ)
+      c.L c.H c.q (fun i => |beta0 k i + ω i|) hκ0
+      (universalNoiseScale_nonneg _ _ _) c.hL
+      (lt_trans c.hLB (lt_trans c.hBA c.hAH)) c.hq j
+  · have hErr :=
+      tendsto_prob_forall_abs_le_universal_iid n p δ hδ hn hp2 hp_top
+    have hsub :
+        ∀ᶠ k in atTop,
+          {ω : Fin (p k) → ℝ |
+              ∀ j, |ω j| ≤ universalNoiseScale (n k) (p k) δ} ⊆
+            admissibleEventRand (exp.sampleSize k) (exp.lamStar k)
+                (exp.Z k) (exp.lamHat k) ∩
+              referenceRecoversTrueSupport (exp.sampleSize k)
+                (exp.lamStar k) (exp.beta0 k) (exp.Z k) := by
+      filter_upwards [hmargin] with k hm ω herr
+      set t := universalNoiseScale (n k) (p k) δ
+      set A := κ * (n k : ℝ) * t
+      set c := nearGapCertUniversal (n k) (p k) δ κ B (hn k) hδ' hB hκ
+        (hAB k) (hu k)
+      have hLH : c.L < c.H := lt_trans c.hLB (lt_trans c.hBA c.hAH)
+      have hhyps := mkNearGapCertificate_emWeightHyps t A B
+        (universalNoiseScale_pos (n k) (p k) δ (hn k) hδ') hB (hAB k) (hu k)
+      refine ⟨?_, ?_⟩
+      · change
+          exp.lamHat k ω ∈
+            AdmissibleWeightRegion (exp.sampleSize k) (exp.lamStar k)
+              (exp.Z k ω)
+        dsimp [exp, nearGapCertExperiment]
+        exact
+          admissible_of_pilotError_nearGap (n k) (p k) δ κ c.L c.H c.q A
+            (hn k) hδ' hκ c.hL hLH c.hq (beta0 k) ω herr (hS k) rfl
+            hhyps.1 hhyps.2.1 hhyps.2.2 (hprod k) hm
+      · change
+          ω ∈
+            referenceRecoversTrueSupport (exp.sampleSize k) (exp.lamStar k)
+              (exp.beta0 k) (exp.Z k)
+        dsimp [exp, nearGapCertExperiment]
+        exact
+          referenceRecovers_of_pilotError_nearGap (n k) (p k) δ κ
+            c.L c.H c.q (hn k) hδ' hκ c.hL hLH c.hq (beta0 k) ω herr
+            (hS k) hm
+    have hle :
+        ∀ᶠ k in atTop,
+          (exp.μ k).real
+              {ω | ∀ j, |ω j| ≤ universalNoiseScale (n k) (p k) δ} ≤
+            (exp.μ k).real
+              (admissibleEventRand (exp.sampleSize k) (exp.lamStar k)
+                  (exp.Z k) (exp.lamHat k) ∩
+                referenceRecoversTrueSupport (exp.sampleSize k)
+                  (exp.lamStar k) (exp.beta0 k) (exp.Z k)) := by
+      filter_upwards [hsub] with k hs
+      haveI : IsProbabilityMeasure (exp.μ k) := exp.isProb k
+      exact measureReal_mono hs
+    have hle1 : ∀ k,
+        (exp.μ k).real
+            (admissibleEventRand (exp.sampleSize k) (exp.lamStar k)
+                (exp.Z k) (exp.lamHat k) ∩
+              referenceRecoversTrueSupport (exp.sampleSize k)
+                (exp.lamStar k) (exp.beta0 k) (exp.Z k)) ≤ 1 := by
+      intro k
+      haveI : IsProbabilityMeasure (exp.μ k) := exp.isProb k
+      calc
+        _ ≤ (exp.μ k).real Set.univ := measureReal_mono (Set.subset_univ _)
+        _ = 1 := by rw [probReal_univ]
+    have hTend :=
+      tendsto_of_tendsto_of_tendsto_of_le_of_le' hErr tendsto_const_nhds hle
+        (Eventually.of_forall hle1)
+    simpa [exp, nearGapCertExperiment] using hTend
 
 end GlmOracle.EmWeightNearGapGaussian

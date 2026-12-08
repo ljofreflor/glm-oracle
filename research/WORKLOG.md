@@ -1,5 +1,23 @@
 # glm-oracle worklog
 
+## 2026-12-08 — signal-dependent B̂ scales
+
+### Verified
+- `DataDrivenScales.estimatedActiveTarget` / `_pos` / `_le_universal` /
+  `_lt_universal_of_separation` /
+  `tendsto_prob_estimatedActiveTarget_lt_universal_iid`
+  (axioms: propext / Classical.choice / Quot.sound).
+- `DataDrivenLearning.scalesFromPilotsActive` /
+  `scalesFromPilotsActive_stricter_than_scalesFromPilots` /
+  `learnedWeight_meets_true_of_scalesFromPilotsActive`
+  (same axiom audit).
+- Dependent modules `EmWeightNearGapGaussian`, `EmWeightGemCouple`,
+  `EmWeightScaleLearnedGaussian` rebuild clean.
+
+### Still open
+- Continuous EM integrability / general-measure mono; NPMLE Lindsay;
+  Winkler extreme support; learned `(L,H,q)` couple into EmWeight/GEM.
+
 ## 2026-12-08 — monotone thresholding EM iteration (continued)
 
 ### Corrections
@@ -66,7 +84,7 @@
 - Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; endogenous
   (iteration-dependent) GEM budgets beyond exogenous univ lower bounds.
 - Local/tilted-variance EmWeight for data-learned mixers (global Popoviciu
-  route for large-H certificates formally obstructed); signal-dependent B̂;
+  route for large-H certificates formally obstructed);
   NPMLE Lindsay consistency; general-measure `w'=−Var`.
   (EBConsistencyGoal inhabited via empiricalBayesMarginal tag; learnHyper
   collapses to univ mixer on pilotMax; EmWeight two-point + ECME + GEM closed.)
@@ -111,7 +129,16 @@
   `admissible_of_pilotError_nearGap`: shape-normalized EmWeight under
   `H ≤ A+1/t`, with inactive error `≤1/t` and active diameter `H−L`
   (beta-min threshold `(κ+1)t + max(1/(nt),(H−L)/n)`).
-  In-prob packaging and constructive near-gap feasibility still open.
+
+### Newly closed (near-gap certificate + in-prob EmWeight)
+- `qLo_le_qHi_nearGap` / `mkNearGapCertificate`: constructive feasibility for
+  `H=A+1/r` under `A/B≥2` and `B r ≥ 2 log 2` (odds-ratio ≤ κ=2 corner `<1`).
+- `mkNearGapCertificate_emWeightHyps`: certificate implies EmWeight hyps
+  `A≤φ(r)`, `A≤φ(0)`, `H≤A+1/r`.
+- `referenceRecovers_of_pilotError_nearGap` /
+  `emWeightConcentrationGoalInProb_nearGap_iid` /
+  `emWeightConcentrationGoalInProb_mkNearGap_iid`: in-prob sandwich
+  (fixed shape and per-index certificates). Axioms: propext/choice/Quot.sound.
 
 ### Newly closed (tilted-odds emptiness + near-gap inactive margin)
 - `tiltedOdds_gt_sep_envelope`: every two-point certificate satisfies
@@ -128,7 +155,17 @@
   orthogonal weighted-abs from an arbitrary previous iterate (frozen w).
 - `monotoneDeletionCertificate_of_separation_softThreshold_from`: under
   separation + inactive floor, any previous vector yields a GEM certificate
-  for the soft-threshold M-step. Endogenous weight refresh still open.
+  for the soft-threshold M-step.
+- `inactive_weight_floor_of_le` /
+  `monotoneDeletionCertificate_of_separation_softThreshold_weightRefresh`:
+  inactive-monotone weight refresh preserves GEM certificates.
+- `EmWeightGemCouple.monotoneDeletionCertificate_emWeight_softThreshold_couple`:
+  endogenous shape-normalized EmWeight refresh after soft-threshold zeros
+  inactives; next soft-threshold is a GEM certificate. Learned `(L,H,q)`
+  coupling still open.
+- Re-executed `experiments/sim_monotone_threshold_em.py` →
+  `results_monotone_threshold_em.json` (orthogonal deletion / Bregman identities
+  max abs err ~1e-13; method comparison n=80,p=30,s=5,reps=40).
 
 ### Newly closed (controlled-odds tilted EmWeight)
 - LeanWiki `twoPointWeight_diff_le_tilted`: global nonnegative tilted Lip

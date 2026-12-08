@@ -52,19 +52,6 @@ structure TwoPointHyper where
 noncomputable instance twoPointHyperMeasurableSpace :
     MeasurableSpace TwoPointHyper := ⊤
 
-/-- Universal noise scale is strictly positive for `n > 0`, `δ > -1`. -/
-theorem universalNoiseScale_pos (n p : ℕ) (δ : ℝ)
-    (hn : 0 < n) (hδ : -1 < δ) :
-    0 < universalNoiseScale n p δ := by
-  dsimp [universalNoiseScale]
-  refine Real.sqrt_pos.mpr ?_
-  have hlog : 0 < Real.log ((max p 2 : ℕ) : ℝ) :=
-    Real.log_pos (Nat.one_lt_cast.mpr
-      (lt_of_lt_of_le (by norm_num : (1 : ℕ) < 2) (Nat.le_max_right _ _)))
-  have h1δ : 0 < 1 + δ := by linarith
-  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-  positivity
-
 /-- Data-dependent inactive magnitude: max of universal noise scale and pilot max. -/
 noncomputable def inactivePilotFloor {p : ℕ} [NeZero p]
     (n : ℕ) (δ : ℝ) (pilot : Fin p → ℝ) : ℝ :=
@@ -76,7 +63,7 @@ theorem inactivePilotFloor_pos {p : ℕ} [NeZero p]
     0 < inactivePilotFloor n δ pilot :=
   lt_of_lt_of_le (universalNoiseScale_pos n p δ hn hδ) (le_max_left _ _)
 
-/-- Oracle scales from `(n,p,δ,κ)` and observed pilots. -/
+/-- Oracle scales from `(n,p,δ,κ)` and observed pilots (universal active `B`). -/
 noncomputable def scalesFromPilots {p : ℕ} [NeZero p]
     (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
     (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
@@ -103,6 +90,38 @@ noncomputable def scalesFromPilots {p : ℕ} [NeZero p]
     have h2' : (n : ℝ) * floor < κ * (n : ℝ) * floor := by
       simpa [mul_assoc] using h2
     exact lt_of_le_of_lt h1 h2'
+
+/-- Signal-dependent active target: `B̂ = estimatedActiveTarget` from putative
+active pilots, with the same inactive floor as `scalesFromPilots`. -/
+noncomputable def scalesFromPilotsActive {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    OracleScales where
+  r := universalNoiseScale n p δ
+  d := 2 * universalNoiseScale n p δ
+  A := κ * (n : ℝ) * inactivePilotFloor n δ pilot
+  B := estimatedActiveTarget n p δ pilot
+  hr := universalNoiseScale_pos n p δ hn hδ
+  hrd := by
+    have hr := universalNoiseScale_pos n p δ hn hδ
+    linarith
+  hB := estimatedActiveTarget_pos n p δ pilot hn hδ
+  hBA := by
+    set r := universalNoiseScale n p δ
+    set floor := inactivePilotFloor n δ pilot
+    set Bhat := estimatedActiveTarget n p δ pilot
+    have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+    have hfloor : r ≤ floor := le_max_left _ _
+    have hposFloor : 0 < floor := inactivePilotFloor_pos n δ pilot hn hδ
+    have hBun : Bhat ≤ (n : ℝ) * r := by
+      simpa [activeTargetFromUniversal] using
+        estimatedActiveTarget_le_universal n p δ pilot hn
+    have h1 : (n : ℝ) * r ≤ (n : ℝ) * floor :=
+      mul_le_mul_of_nonneg_left hfloor hn0.le
+    have h2 : (n : ℝ) * floor < κ * (n : ℝ) * floor := by
+      have := (lt_mul_iff_one_lt_left (mul_pos hn0 hposFloor)).mpr hκ
+      simpa [mul_assoc] using this
+    exact lt_of_le_of_lt (le_trans hBun h1) h2
 
 /-- Deterministic universal-calibrated true scales with inactive inflation `κ₀`.
 Requires `1 < κ₀` so that `B = n·t < A = κ₀·n·t`. -/
@@ -166,6 +185,40 @@ theorem learnedWeight_meets_trueUniversal {p : ℕ} [NeZero p]
   obtain ⟨hr, hd, hA, hB⟩ :=
     scalesFromPilots_stricter_than_trueUniversal n δ κ κ₀ pilot hn hδ hκ hκ₀ hκ₀κ
   exact learnedWeight_meets_true_of_stricter_scales trueS estS hr hd hA hB
+
+/-- Pathwise: signal-dependent scales are stricter than the universal-`B`
+pilot scales (same `r,d,A`, smaller `B`). -/
+theorem scalesFromPilotsActive_stricter_than_scalesFromPilots {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    let univS := scalesFromPilots n δ κ pilot hn hδ hκ
+    let actS := scalesFromPilotsActive n δ κ pilot hn hδ hκ
+    univS.r = actS.r ∧ univS.d = actS.d ∧
+      univS.A = actS.A ∧ actS.B ≤ univS.B := by
+  intro univS actS
+  refine ⟨rfl, rfl, rfl, ?_⟩
+  simpa [univS, actS, scalesFromPilots, scalesFromPilotsActive,
+    activeTargetFromUniversal] using
+    estimatedActiveTarget_le_universal n p δ pilot hn
+
+/-- Consequently the active-`B̂` mixer meets universal-calibrated true targets. -/
+theorem learnedWeight_meets_true_of_scalesFromPilotsActive {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ κ₀ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) (hκ₀ : 1 < κ₀)
+    (hκ₀κ : κ₀ ≤ κ) :
+    let trueS := trueScalesUniversal n p δ κ₀ hn hδ hκ₀
+    let estS := scalesFromPilotsActive n δ κ pilot hn hδ hκ
+    trueS.A ≤ learnedWeight estS trueS.r ∧
+      learnedWeight estS trueS.d ≤ trueS.B := by
+  intro trueS estS
+  have huniv :=
+    scalesFromPilots_stricter_than_trueUniversal n δ κ κ₀ pilot hn hδ hκ hκ₀
+      hκ₀κ
+  have hact :=
+    scalesFromPilotsActive_stricter_than_scalesFromPilots n δ κ pilot hn hδ hκ
+  refine learnedWeight_meets_true_of_stricter_scales trueS estS rfl rfl ?_ ?_
+  · exact huniv.2.2.1
+  · exact le_trans hact.2.2.2 huniv.2.2.2
 
 /-- Hyperparameters from the feasibility embedding of data-driven scales. -/
 noncomputable def learnHyper {p : ℕ} [NeZero p]

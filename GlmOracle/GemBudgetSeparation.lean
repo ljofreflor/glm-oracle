@@ -391,4 +391,46 @@ theorem monotoneDeletionCertificate_of_separation_softThreshold_from
     n Z w βold b S hn hw hsep
     (softThreshold_eq_zero_of_separation_le n Z w b S hn hw hsep hwb)
 
+/-- Inactive weight floors are monotone in the weight: if `w ≤ w'` on
+`Sᶜ` and `w` meets the separation floor, so does `w'`. -/
+theorem inactive_weight_floor_of_le
+    {p : ℕ} (n : ℝ) (w w' : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p))
+    (hn : 0 < n)
+    (hwb : ∀ j, j ∉ S → b ≤ w j / n)
+    (hwle : ∀ j, j ∉ S → w j ≤ w' j) :
+    ∀ j, j ∉ S → b ≤ w' j / n := by
+  intro j hj
+  have : w j / n ≤ w' j / n :=
+    div_le_div_of_nonneg_right (hwle j hj) hn.le
+  exact le_trans (hwb j hj) this
+
+/-- Soft-threshold with a larger inactive weight still zeros the inactive set. -/
+theorem softThreshold_eq_zero_of_separation_le_of_weight_ge
+    {p : ℕ} (n : ℝ) (Z w w' : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p))
+    (hn : 0 < n) (hw' : ∀ j, 0 ≤ w' j)
+    (hsep : ExactSupportSeparation Z b S)
+    (hwb : ∀ j, j ∉ S → b ≤ w j / n)
+    (hwle : ∀ j, j ∉ S → w j ≤ w' j) :
+    ∀ j, j ∉ S → softThresholdMStep n Z w' hn.ne' j = 0 :=
+  softThreshold_eq_zero_of_separation_le n Z w' b S hn hw' hsep
+    (inactive_weight_floor_of_le n w w' b S hn hwb hwle)
+
+/-- One endogenous weight-refresh step: if the refreshed weight dominates the
+previous inactive floor, the soft-threshold M-step under the new weight is a
+GEM certificate from any previous iterate (common E-step at the new weight).
+Full EM trajectories with coupled `(β,w(β))` remain open. -/
+theorem monotoneDeletionCertificate_of_separation_softThreshold_weightRefresh
+    {p : ℕ} (n : ℝ) (Z w w' βold : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p))
+    (hn : 0 < n) (hw' : ∀ j, 0 ≤ w' j)
+    (hsep : ExactSupportSeparation Z b S)
+    (hwb : ∀ j, j ∉ S → b ≤ w j / n)
+    (hwle : ∀ j, j ∉ S → w j ≤ w' j) :
+    let q := auxObj (orthogonalQuadratic n Z) w'
+    let u := softThresholdMStep n Z w' hn.ne'
+    monotoneDeletionCertificate n u βold (eligibleInactive u b S) q :=
+  monotoneDeletionCertificate_of_softThreshold_inactive_zero_from
+    n Z w' βold b S hn hw' hsep
+    (softThreshold_eq_zero_of_separation_le_of_weight_ge n Z w w' b S hn hw'
+      hsep hwb hwle)
+
 end GlmOracle.GemBudgetSeparation

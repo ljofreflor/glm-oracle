@@ -122,12 +122,13 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   When $qH/L\le 1/4$, the tilted Lip $(qH/L)(H-L)^2$ beats Popoviciu and
   inhabits EmWeight concentration. But every two-point certificate satisfies
   $qH/L>(A-B)re\exp((A-B)r)$, so the hypothesis is empty on universal oracle
-  scales.   Near-gap pathwise EmWeight is closed under $H\le A+1/t$: inactive error
-  $\le 1/t$, active diameter $H-L$, with beta-min threshold
-  $(\kappa+1)t+\max(1/(nt),(H-L)/n)$. In-probability packaging and
-  constructive near-gap feasibility ($q_{\mathrm{Lo}}\le q_{\mathrm{Hi}}$)
-  remain open.
-  Lean: \texttt{admissible\_of\_pilotError\_nearGap},
+  scales. Near-gap EmWeight is closed under $H=A+1/r$ when $A/B\ge 2$ and
+  $Br\ge 2\log 2$: constructive $q_{\mathrm{Lo}}\le q_{\mathrm{Hi}}$,
+  pathwise admissibility/reference recovery, and in-probability sandwich
+  (fixed shape and per-index certificates).
+  Lean: \texttt{mkNearGapCertificate},
+  \texttt{emWeightConcentrationGoalInProb\_nearGap\_iid},
+  \texttt{emWeightConcentrationGoalInProb\_mkNearGap\_iid},
   \texttt{tiltedOdds\_gt\_sep\_envelope}.
 
   \item \textbf{Probabilistic uniform transfer (orthogonal soft-threshold).}
@@ -261,10 +262,13 @@ Signal-dependent $\widehat B$
 (active-pilot envelope closed:
 \texttt{tendsto\_prob\_activePilotMin\_gt\_universal\_iid}).
 First soft-threshold pilot$\to$0 / softThreshold-under-separation GEM surplus
-closed (including frozen-weight multi-iterate and in-prob softThreshold);
-controlled-odds tilted EmWeight inhabited under $qH/L\le 1/4$.
+closed (including frozen-weight multi-iterate, inactive-monotone weight refresh,
+and endogenous EmWeight $w(|\beta|)$ one-step couple);
+controlled-odds tilted EmWeight inhabited under $qH/L\le 1/4$;
+near-gap EmWeight closed in probability
+(\texttt{mkNearGapCertificate}, \texttt{\ldots\_nearGap\_iid}).
 Still open: large-$H$ \texttt{mkCertificate} EmWeight; signal-dependent
-$\widehat B$; endogenous weight-refresh GEM; continuous/general-measure exact
+$\widehat B$; learned $(L,H,q)$ coupling; continuous/general-measure exact
 observed EM mono; NPMLE consistency; full $(\beta,\theta)$ contractivity;
 Winkler extremes; general-measure $w'=-\mathrm{Var}$; nonlinear GLM score gaps.
 

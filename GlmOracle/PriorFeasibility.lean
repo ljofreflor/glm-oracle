@@ -5,6 +5,7 @@ Authors: glm-oracle
 -/
 import LeanWikiLib.Analysis.LaplaceTransform.Weight
 import LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
 
@@ -501,40 +502,37 @@ theorem nearGap_qLo_div_qHi
   have hAH : A < H := nearGapH_gt_A A r hr
   have hBH : B < H := lt_trans hBA hAH
   have hH : 0 < H := lt_trans (lt_trans hL hAL) hAH
-  have hratio := oddsRatio_eq L H A B r d hH hAH hBH hL hAL hLB
-  have hHA : H - A = 1 / r := nearGapH_sub_A A r hr.ne'
-  have hHB : H - B = A - B + 1 / r := by simp [H, nearGapH]; ring
-  have hHL : H - L = A - B / 2 + 1 / r := by simp [H, L, nearGapH]; ring
-  have hAL' : A - L = A - B / 2 := by simp [L]
-  have hBL : B - L = B / 2 := by simp [L]; ring
-  have hrd : r - d = -r := by simp [d]; ring
-  rw [hratio, hAL', hBL, hHB, hHA, hrd]
   have hBne : (B : ℝ) ≠ 0 := hB.ne'
   have hrne : r ≠ 0 := hr.ne'
   have h1 : (A - B / 2) / (B / 2) = 2 * (A / B) - 1 := by
-    field_simp [hBne]; ring
+    field_simp [hBne]
   have h2 : (A - B + 1 / r) / (1 / r) = (A / B - 1) * (B * r) + 1 := by
-    field_simp [hBne, hrne]; ring
+    field_simp [hBne, hrne]
   have h3 :
       exp ((A - B / 2 + 1 / r) * (-r)) =
         Real.exp (-(1 + (A / B - 1 / 2) * (B * r))) := by
     have : (A - B / 2 + 1 / r) * r = 1 + (A / B - 1 / 2) * (B * r) := by
       field_simp [hBne, hrne]; ring
-    rw [← neg_mul, this, exp_neg]
-  -- After rw hrd/hHL the exp argument is (H-L)*(-r) = (A-B/2+1/r)*(-r)
-  convert (congrArg₂ (fun x y => x * y * Real.exp _) h1 h2).trans ?_ using 1
-  · simp [hHL]
-  · rw [h3]
-
-/-- `(2 : ℝ) < e`. -/
-theorem two_lt_exp_one : (2 : ℝ) < Real.exp 1 :=
-  lt_trans (by norm_num : (2 : ℝ) < 2.71828182846) Real.exp_one_gt_d9
+    rw [show (A - B / 2 + 1 / r) * (-r) = -((A - B / 2 + 1 / r) * r) by ring,
+      this, exp_neg]
+  calc
+    qLo L H A r / qHi L H B d
+        = ((A - L) / (B - L)) * ((H - B) / (H - A)) *
+            exp ((H - L) * (r - d)) :=
+          oddsRatio_eq L H A B r d hH hAH hBH hL hAL hLB
+    _ = ((A - B / 2) / (B / 2)) * ((A - B + 1 / r) / (1 / r)) *
+            exp ((A - B / 2 + 1 / r) * (-r)) := by
+          simp [L, H, d, nearGapH]
+          ring_nf
+    _ = (2 * (A / B) - 1) * ((A / B - 1) * (B * r) + 1) *
+            Real.exp (-(1 + (A / B - 1 / 2) * (B * r))) := by
+          rw [h1, h2, h3]
 
 /-- Corner value of the near-gap odds ratio is `< 1`. -/
 theorem nearGap_corner_ratio_lt_one :
     (3 : ℝ) * (2 * Real.log 2 + 1) *
       Real.exp (-(1 + (3 / 2) * (2 * Real.log 2))) < 1 := by
-  have he := two_lt_exp_one
+  have he : (2 : ℝ) < Real.exp 1 := Real.exp_one_gt_two
   have hlog : Real.log 2 < 1 :=
     (Real.log_lt_iff_lt_exp (by norm_num : (0 : ℝ) < 2)).mpr he
   have hsimp :
@@ -544,14 +542,14 @@ theorem nearGap_corner_ratio_lt_one :
     have htriple : (3 / 2 : ℝ) * (2 * Real.log 2) = 3 * Real.log 2 := by ring
     rw [htriple]
     have h8 : Real.exp (-(3 * Real.log 2)) = (1 : ℝ) / 8 := by
-      calc
-        Real.exp (-(3 * Real.log 2))
-            = Real.exp (Real.log 2 * (-3)) := by ring
-        _ = (2 : ℝ) ^ (-(3 : ℝ)) := by
-            rw [Real.exp_mul, Real.exp_log (by norm_num)]
-        _ = ((2 : ℝ) ^ (3 : ℕ))⁻¹ := by
-            rw [Real.rpow_neg (by norm_num), Real.rpow_natCast]
-        _ = 1 / 8 := by norm_num
+      have hpos8 : Real.exp (3 * Real.log 2) = (8 : ℝ) := by
+        calc
+          Real.exp (3 * Real.log 2)
+              = Real.exp (Real.log ((2 : ℝ) ^ (3 : ℕ))) := by
+                rw [Real.log_pow]; norm_num
+          _ = (2 : ℝ) ^ (3 : ℕ) := Real.exp_log (by norm_num)
+          _ = 8 := by norm_num
+      rw [Real.exp_neg, hpos8]; norm_num
     have : Real.exp (-(1 + 3 * Real.log 2)) =
         (Real.exp 1)⁻¹ * (1 / 8) := by
       rw [show -(1 + 3 * Real.log 2) = -1 + -(3 * Real.log 2) by ring,
@@ -570,25 +568,25 @@ theorem nearGap_u_sq_div_ge
     (u : ℝ) (hu : 2 * Real.log 2 ≤ u) :
     (2 : ℝ) / 3 ≤ u ^ 2 / (u + 1) := by
   have hu0 : 0 < u :=
-    lt_of_lt_of_le (by
-      have : 0 < 2 * Real.log 2 :=
-        mul_pos (by norm_num) (Real.log_pos (by norm_num : (1 : ℝ) < 2))
-      exact this) hu
+    lt_of_lt_of_le
+      (mul_pos (by norm_num) (Real.log_pos (by norm_num : (1 : ℝ) < 2))) hu
   have hden : 0 < u + 1 := by linarith
   rw [le_div_iff₀ hden]
-  -- u² ≥ (2/3)(u+1); enough at the corner and increasing thereafter
-  have hcorner : (2 * Real.log 2) ^ 2 ≥ (2 / 3) * (2 * Real.log 2 + 1) := by
-    -- use log 2 > 1/2: (2*(1/2))²=1 ≥ (2/3)(1+1)=4/3? No 1 < 4/3.
-    -- Use numeric: log2 > 0.693 → (1.386)²≈1.922, (2/3)*2.386≈1.591
-    have hlo : (69 / 100 : ℝ) < Real.log 2 := Real.log_two_gt_d9.trans_lt' (by norm_num)
+  have hlo : (69 / 100 : ℝ) < Real.log 2 :=
+    lt_trans (by norm_num) Real.log_two_gt_d9
+  have hcorner :
+      (2 / 3 : ℝ) * (2 * Real.log 2 + 1) ≤ (2 * Real.log 2) ^ 2 := by
     nlinarith [hlo]
-  have hmono : (2 * Real.log 2) ^ 2 ≤ u ^ 2 := by
-    have : 0 ≤ 2 * Real.log 2 := le_of_lt (by
-      exact mul_pos (by norm_num) (Real.log_pos (by norm_num)))
-    exact sq_le_sq' (by nlinarith) hu
-  have hright : (2 / 3) * (2 * Real.log 2 + 1) ≤ (2 / 3) * (u + 1) := by
-    nlinarith [hu]
-  nlinarith [hcorner, hmono, hright]
+  have hΔ : 0 ≤ u - 2 * Real.log 2 := sub_nonneg.mpr hu
+  have hfac : (2 / 3 : ℝ) ≤ u + 2 * Real.log 2 := by
+    nlinarith [hu0, Real.log_pos (by norm_num : (1 : ℝ) < 2)]
+  -- `(u-u₀)(u+u₀) ≥ (u-u₀)(2/3)` and corner nonneg ⇒ claim
+  have :
+      (2 / 3) * (u + 1) - (2 / 3) * (2 * Real.log 2 + 1) ≤
+        u ^ 2 - (2 * Real.log 2) ^ 2 := by
+    have := mul_le_mul_of_nonneg_left hfac hΔ
+    nlinarith [this, sq_nonneg (u - 2 * Real.log 2)]
+  nlinarith [hcorner, this]
 
 /-- Log-κ derivative of the near-gap odds ratio is ≤ 0 for `κ≥2`, `u≥2 log 2`. -/
 theorem nearGap_odds_ratio_dlog_nonpos
@@ -604,13 +602,8 @@ theorem nearGap_odds_ratio_dlog_nonpos
     nlinarith [hκ]
   have hmid : (2 : ℝ) / 3 ≤ u ^ 2 / (u + 1) := nearGap_u_sq_div_ge u hu
   have hright : u ^ 2 / (u + 1) ≤ (κ - 1) * u ^ 2 / ((κ - 1) * u + 1) := by
-    -- since κ-1 ≥ 1, (κ-1)u+1 ≤ (κ-1)(u+1) and compare
-    have h1 : 0 ≤ u ^ 2 := sq_nonneg _
-    have : u + 1 ≤ (κ - 1) * (u + 1) := by nlinarith [hκ1, hu0]
-    -- u^2/((κ-1)u+1) * (κ-1) vs u^2/(u+1)
     have hden' : 0 < u + 1 := by linarith [hu0]
     rw [div_le_div_iff₀ hden' hden2]
-    -- u² * ((κ-1)u+1) ≤ (κ-1) u² * (u+1)
     nlinarith [hκ1, hu0, sq_nonneg u]
   linarith
 
@@ -626,55 +619,61 @@ theorem nearGap_odds_ratio_le_kappa_two
   have hden : 0 < u + 1 := by linarith
   set v := u / (u + 1)
   have hv : 0 ≤ v := div_nonneg hu0 hden.le
+  have hκa : κ = a + 2 := by dsimp [a]; ring
+  have hexp :
+      Real.exp (-(1 + (κ - 1 / 2) * u)) =
+        Real.exp (-(1 + (3 / 2) * u)) * Real.exp (-a * u) := by
+    rw [← exp_add]
+    congr 1
+    rw [hκa]; ring
+  have h1 : (2 * κ - 1) / 3 = 1 + (2 * a) / 3 := by rw [hκa]; ring
+  have h2 : ((κ - 1) * u + 1) / (u + 1) = 1 + a * v := by
+    rw [hκa]
+    dsimp [v]
+    field_simp [hden.ne']; ring
   have hrew :
       (2 * κ - 1) * ((κ - 1) * u + 1) * Real.exp (-(1 + (κ - 1 / 2) * u)) /
           ((3 : ℝ) * (u + 1) * Real.exp (-(1 + (3 / 2) * u))) =
         (1 + (2 * a) / 3) * (1 + a * v) * Real.exp (-a * u) := by
-    have hκa : κ = a + 2 := by ring
-    have hexp :
-        Real.exp (-(1 + (κ - 1 / 2) * u)) / Real.exp (-(1 + (3 / 2) * u)) =
-          Real.exp (-a * u) := by
-      rw [div_eq_iff (exp_pos _).ne', ← exp_add]
-      congr 1
-      rw [hκa]; ring
-    have h1 : (2 * κ - 1) / 3 = 1 + (2 * a) / 3 := by rw [hκa]; ring
-    have h2 : ((κ - 1) * u + 1) / (u + 1) = 1 + a * v := by
-      rw [hκa]
-      dsimp [v]
-      field_simp [hden.ne']
-      ring
+    rw [hexp]
+    have h3ne : (3 : ℝ) ≠ 0 := by norm_num
+    have hexpne : Real.exp (-(1 + (3 / 2) * u)) ≠ 0 := (exp_pos _).ne'
     calc
-      _ = ((2 * κ - 1) / 3) * (((κ - 1) * u + 1) / (u + 1)) *
-            Real.exp (-a * u) := by
-          field_simp [hden.ne', (by norm_num : (3 : ℝ) ≠ 0), hexp]; ring
+      (2 * κ - 1) * ((κ - 1) * u + 1) *
+            (Real.exp (-(1 + (3 / 2) * u)) * Real.exp (-a * u)) /
+          ((3 : ℝ) * (u + 1) * Real.exp (-(1 + (3 / 2) * u)))
+          = ((2 * κ - 1) / 3) * (((κ - 1) * u + 1) / (u + 1)) *
+              Real.exp (-a * u) := by
+            field_simp [hden.ne', h3ne, hexpne]
       _ = (1 + (2 * a) / 3) * (1 + a * v) * Real.exp (-a * u) := by
-          rw [h1, h2]
+            rw [h1, h2]
   have hbound :
       (1 + (2 * a) / 3) * (1 + a * v) * Real.exp (-a * u) ≤ 1 := by
-    have h1 : 1 + (2 * a) / 3 ≤ Real.exp ((2 * a) / 3) :=
-      Real.add_one_le_exp _
-    have h2 : 1 + a * v ≤ Real.exp (a * v) := Real.add_one_le_exp _
+    have h1e : 1 + (2 * a) / 3 ≤ Real.exp ((2 * a) / 3) := by
+      simpa [add_comm] using Real.add_one_le_exp ((2 * a) / 3)
+    have h2e : 1 + a * v ≤ Real.exp (a * v) := by
+      simpa [add_comm] using Real.add_one_le_exp (a * v)
     have hmul :
         (1 + (2 * a) / 3) * (1 + a * v) ≤
           Real.exp ((2 * a) / 3) * Real.exp (a * v) :=
-      mul_le_mul h1 h2 (by nlinarith [ha, hv]) (exp_pos _).le
-    have : (1 + (2 * a) / 3) * (1 + a * v) * Real.exp (-a * u) ≤
-        Real.exp ((2 * a) / 3 + a * v - a * u) := by
+      mul_le_mul h1e h2e (by nlinarith [ha, hv]) (exp_pos _).le
+    have hle :
+        (1 + (2 * a) / 3) * (1 + a * v) * Real.exp (-a * u) ≤
+          Real.exp ((2 * a) / 3 + a * v - a * u) := by
       calc
         _ ≤ Real.exp ((2 * a) / 3) * Real.exp (a * v) * Real.exp (-a * u) :=
           mul_le_mul_of_nonneg_right hmul (exp_pos _).le
         _ = Real.exp ((2 * a) / 3 + a * v + (-a * u)) := by
             rw [← exp_add, ← exp_add]
         _ = Real.exp ((2 * a) / 3 + a * v - a * u) := by ring_nf
-    refine le_trans this ?_
-    have harg : (2 * a) / 3 + a * v - a * u ≤ 0 := by
-      have huv : (2 : ℝ) / 3 ≤ u - v := by
-        have : v = u / (u + 1) := rfl
-        have h := nearGap_u_sq_div_ge u hu
-        have : u - u / (u + 1) = u ^ 2 / (u + 1) := by
-          field_simp [hden.ne']
-        nlinarith [h, this]
-      nlinarith [ha, huv]
+    refine le_trans hle ?_
+    have huv : (2 : ℝ) / 3 ≤ u - v := by
+      have h := nearGap_u_sq_div_ge u hu
+      have hid : u - u / (u + 1) = u ^ 2 / (u + 1) := by
+        field_simp [hden.ne']; ring
+      dsimp [v]
+      nlinarith [h, hid]
+    have harg : (2 * a) / 3 + a * v - a * u ≤ 0 := by nlinarith [ha, huv]
     exact exp_le_one_iff.mpr harg
   have hpos : 0 < (3 : ℝ) * (u + 1) * Real.exp (-(1 + (3 / 2) * u)) := by
     positivity
@@ -695,15 +694,15 @@ theorem nearGap_odds_ratio_kappa_two_antitone
         (u₁ + 1) * Real.exp (-(3 / 2) * u₁) := by
     have hratio : (u₂ + 1) / (u₁ + 1) ≤ Real.exp ((3 / 2) * (u₂ - u₁)) := by
       have hsplit : (u₂ + 1) / (u₁ + 1) = 1 + (u₂ - u₁) / (u₁ + 1) := by
-        field_simp [hden.ne']
+        field_simp [hden.ne']; ring
       rw [hsplit]
       have hstep1 : 1 + (u₂ - u₁) / (u₁ + 1) ≤ 1 + (u₂ - u₁) := by
         have : (u₂ - u₁) / (u₁ + 1) ≤ u₂ - u₁ := by
           rw [div_le_iff₀ hden]
           nlinarith [hu, hu1]
         linarith
-      have hstep2 : 1 + (u₂ - u₁) ≤ Real.exp (u₂ - u₁) :=
-        Real.add_one_le_exp _
+      have hstep2 : 1 + (u₂ - u₁) ≤ Real.exp (u₂ - u₁) := by
+        simpa [add_comm] using Real.add_one_le_exp (u₂ - u₁)
       have hstep3 : Real.exp (u₂ - u₁) ≤ Real.exp ((3 / 2) * (u₂ - u₁)) :=
         exp_le_exp.mpr (by nlinarith [hu])
       exact le_trans (le_trans hstep1 hstep2) hstep3
@@ -712,8 +711,9 @@ theorem nearGap_odds_ratio_kappa_two_antitone
           = ((u₂ + 1) / (u₁ + 1)) * (u₁ + 1) * Real.exp (-(3 / 2) * u₂) := by
             field_simp [hden.ne']
       _ ≤ Real.exp ((3 / 2) * (u₂ - u₁)) * (u₁ + 1) *
-            Real.exp (-(3 / 2) * u₂) :=
-          mul_le_mul_of_nonneg_right hratio (by positivity)
+            Real.exp (-(3 / 2) * u₂) := by
+          refine mul_le_mul_of_nonneg_right ?_ (exp_pos _).le
+          exact mul_le_mul_of_nonneg_right hratio hden.le
       _ = (u₁ + 1) * Real.exp ((3 / 2) * (u₂ - u₁) - (3 / 2) * u₂) := by
           rw [mul_comm (Real.exp _), mul_assoc, ← exp_add]; ring_nf
       _ = (u₁ + 1) * Real.exp (-(3 / 2) * u₁) := by
@@ -773,7 +773,7 @@ theorem qLo_le_qHi_nearGap
       qHi (B / 2) (nearGapH A r) B (2 * r) < 1 := by
     rw [hratio]
     dsimp [κ, u] at hle1 ⊢
-    convert hle1 using 2 <;> ring
+    simpa [κ, u] using hle1
   exact (div_lt_one hHiPos).mp this |>.le
 
 /-- Constructive near-gap two-point certificate. -/
@@ -807,5 +807,25 @@ noncomputable def mkNearGapCertificate
     { L := L, H := H, q := q
       hL := hL, hLB := hLB, hBA := hBA, hAH := hAH
       hq := hq, hLo := hLo, hHi := hHi }
+
+/-- Near-gap certificates meet the EmWeight structural hypotheses. -/
+theorem mkNearGapCertificate_emWeightHyps
+    (r A B : ℝ) (hr : 0 < r) (hB : 0 < B) (hκ : 2 * B ≤ A)
+    (hu : 2 * Real.log 2 ≤ B * r) :
+    let c := mkNearGapCertificate r A B hr hB hκ hu
+    A ≤ twoPointWeight c.L c.H c.q r ∧
+      A ≤ twoPointWeight c.L c.H c.q 0 ∧
+        c.H ≤ A + 1 / r := by
+  intro c
+  change
+      A ≤ twoPointWeight c.L c.H c.q r ∧
+        A ≤ twoPointWeight c.L c.H c.q 0 ∧ c.H ≤ A + 1 / r
+  have hinact := certificate_satisfies_inactive c
+  have hanti :=
+    twoPointWeight_anti c.L c.H c.q c.hL (lt_trans c.hLB (lt_trans c.hBA c.hAH)) c.hq
+  refine ⟨hinact, le_trans hinact (hanti hr.le), ?_⟩
+  -- `c.H = nearGapH A r = A + 1/r`
+  show c.H ≤ A + 1 / r
+  simp [c, mkNearGapCertificate, nearGapH]
 
 end GlmOracle.PriorFeasibility
