@@ -41,7 +41,14 @@
   `invN_density_prefactor`, `gaussianReal_invN_ge_ge_density`,
   `GaussianMaxLowerDensityRewriteGoal_holds`.
   Lower asymptotics: `tendsto_half_delta_mul_sub_sqrt`,
-  `tendsto_rpow_div_exp_sqrt_log`.
+  `tendsto_rpow_div_exp_sqrt_log`,
+  `tendsto_rpow_div_exp_const_sqrt_log`.
+  Lower envelope assembly: `p_mul_tail_ge_of_lower_scale`,
+  `tendsto_lower_scale_density_envelope`,
+  `tendsto_p_mul_tail_of_lower_scale`,
+  `tendsto_p_mul_abs_tail_of_lower_scale`,
+  `tendsto_exp_neg_p_mul_abs_tail_of_lower_scale`,
+  `tendsto_inactive_max_lower_envelope` (under uniform `(1-α)^p` bound).
 - `PriorFeasibility.certificate_induces_normalized_prior` /
   `admissible_nonempty_normalized`.
 - Numerical: orthogonal / Bregman identities to ~1e-13; expanded method
@@ -51,8 +58,9 @@
   this design — confirms sparsification need not improve oracle recovery.
 
 ### Still open
-- `GaussianMaxExtremeValueGoal` (`→ₚ 1`): upper half closed; need product /
-  `1−x≤e^{−x}` packaging of density lower bound under independence.
+- `GaussianMaxExtremeValueGoal` (`→ₚ 1`): upper + lower analytic envelopes
+  closed; remaining blocker is an independent inactive-max product
+  construction inhabiting `ExtremeValueInProbability`.
 - `EndogenousSeparationGoal` (statistical).
 - `ConcreteLearningRule` / `EmWeightConcentrationGoal` inhabited.
 - Inverse-prior data-driven learning; general-measure `w'=−Var`.
