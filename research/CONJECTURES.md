@@ -197,7 +197,7 @@ A statistically calibrated deletion threshold (Donoho–Johnstone / restricted-d
 
 In orthogonal Gaussian regression with known variance, let $t_n=\sigma\sqrt{2\log(2p_n/\delta_n)/n}$ and use total likelihood normalization. On the event $\max_j|Z_j-\beta_j^0|\le t_n$, if $\beta_{\min,n}>2t_n+\sigma^2\max_{j\in S_n}w_j^{(k)}/n$, all active M-step coefficients exceed $t_n$ and all inactive coefficients are at most $t_n$. If the full candidate deletion set also satisfies the common-E-step budget, exact support follows at that iteration.
 
-Status: **deterministic certificate proved** (`exactSupportSeparation_of_uniform_pilot_error` for hard threshold `t` under `βmin>2t`); Gaussian event / deletion-budget packaging and statistical goal still open. The statistical threshold is not the true beta-min. No independence of learned weights and the data is required.
+Status: **deterministic certificate + iid Gaussian statistical inhabitation proved** (`exactSupportSeparation_of_uniform_pilot_error`; `endogenousSeparationGoalIndexed_iid_of_betaMin_margin` under eventual `βmin>2tₙ`). Deletion-budget / GEM coupling and fixed-`Ω` packaging for non-product models remain open. The statistical threshold is not the true beta-min. No independence of learned weights and the data is required.
 
 ### C9b. Weak and strong statistical selection
 

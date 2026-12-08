@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: glm-oracle
 -/
 import GlmOracle.EndogenousBetaMin
+import GlmOracle.EndogenousSeparationGaussian
 import GlmOracle.BoundedWeightImpossibility
 import GlmOracle.MonotoneThresholdEM
 
@@ -22,6 +23,8 @@ Axiom audit for thresholding / impossibility cores from this iteration.
 #print axioms GlmOracle.EndogenousBetaMin.endogenousSeparationGoal_of_inactive_active
 #print axioms GlmOracle.EndogenousBetaMin.tendsto_prob_exactSeparation_of_pilot_error
 #print axioms GlmOracle.EndogenousBetaMin.endogenousSeparationGoal_of_pilot_error_threshold
+#print axioms GlmOracle.EndogenousSeparationGaussian.tendsto_prob_centered_pilot_error_iid
+#print axioms GlmOracle.EndogenousSeparationGaussian.endogenousSeparationGoalIndexed_iid_of_betaMin_margin
 #print axioms GlmOracle.BoundedWeightImpossibility.exact_support_requires_inactive_pilots_le
 #print axioms GlmOracle.BoundedWeightImpossibility.selection_prob_le_of_productBound
 #print axioms GlmOracle.BoundedWeightImpossibility.thresholded_limit_inherits_inactive_bound

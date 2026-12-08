@@ -59,7 +59,7 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Active margin from βmin + uniform pilot error | **proved** (det.) | `active_margin_of_betaMin_estimation` / `exactSupportSeparation_of_betaMin_and_inactiveMax` |
 | Active margin in prob from estimation event | **proved** (conditional) | `tendsto_prob_active_margin_of_estimation` under pathwise βmin margin |
 | Universal inactive threshold under EV | **proved** | LeanWiki `tendsto_prob_T_le_universal_threshold` |
-| Probabilistic `EndogenousSeparationGoal` | open (reduced) | `endogenousSeparationGoal_of_pilot_error_threshold` under `P(‖u−β⁰‖_∞≤tₙ)→1` + eventual `βmin>2tₙ`; inhabit EV centered-pilot event |
+| Probabilistic endogenous separation (indexed) | **proved under βmin margin** | iid centered Gaussians: `tendsto_prob_centered_pilot_error_iid` + `endogenousSeparationGoalIndexed_iid_of_betaMin_margin` |
 | Bounded-weight inactive pilot bound | **proved** | `BoundedWeightImpossibility.exact_support_requires_inactive_pilots_le` |
 | Bounded-weight Gaussian tail / law | **proved** | `InactiveGaussianLawGoal_holds` / `BoundedWeightGaussianTailGoal_holds` under `HasLaw`+`iIndepFun`; pathwise subset, product factorization, abs-le↔`inactivePilotFactor` scaling |
 | GaussianMax `→ₚ1` interface | **proved** | `extremeValueInProbability_inactiveMax`, `GaussianMaxExtremeValueGoal_holds` on canonical iid product |
@@ -102,7 +102,7 @@ Axiom audits (key theorems): `propext`, `Classical.choice`, `Quot.sound` only.
 | Approximate M-step fixed-point transfer | **proved** (`isWeightedAbsMin_of_tendsto_approx`) |
 | Bounded-weight stationary obstruction (deterministic) | **proved**; Gaussian law + EV null-recovery **proved** |
 | Local tilted-variance contraction | **proved** (certificate); learned-hyperparameter coupling open |
-| Statistical beta-min separation / reactivation | det. + Bonferroni packaging + βmin→margin **proved**; statistical goal open (estimation-error event) |
+| Statistical beta-min separation / reactivation | det. packaging + iid indexed inhabitation under `βmin>2tₙ` **proved**; GEM budget coupling open |
 | Monotonicity-only stagnation / η=0 analysis | open |
 | Intrinsic hierarchical threshold (RQ8) vs post-M-step GEM | open priority; GEM remains a benchmark |
 
@@ -143,7 +143,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 1. Inhabit uniform weight-error event (then `emWeightConcentrationGoal_of_uniformError`) for a concrete EM/EB `IndexedSoftThresholdExperiment`.
 2. Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation` with a measurable data-driven scale estimator (transfer via `learnedWeight_meets_true_of_stricter_scales`).
 3. ~~Inhabit `InactiveGaussianLawGoal`~~ **done** (`InactiveGaussianLawGoal_holds`).
-4. ~~Prove `GaussianMaxExtremeValueGoal`~~ **done**; ~~universal/Bonferroni/βmin/C9a packaging~~ **done**; inhabit estimation-error + noise-cutoff events for `EndogenousSeparationGoal`.
+4. ~~Prove `GaussianMaxExtremeValueGoal`~~ **done**; ~~universal/Bonferroni/βmin/C9a + iid centered EV inhabitation~~ **done** (`EndogenousSeparationGoalIndexed` under eventual `βmin>2tₙ`).
 5. Extend oracle transfer to measurable random pilots / varying dimension with true-support witnesses.
 6. Full hierarchical EM contractivity in learned `(β, θ)`; Winkler extremes; general-measure `w'=−Var`; nonlinear GLM score gaps.
 7. Noise-calibrated / Borel–Cantelli selection under an explicit common sampling law (C9).

@@ -63,8 +63,8 @@
   this design — confirms sparsification need not improve oracle recovery.
 
 ### Still open
-- `EndogenousSeparationGoal` inhabited (estimation-error + noise-cutoff /
-  `b̂`-domination events with probability → 1).
+- Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; GEM budget
+  coupling with indexed separation.
 - `ConcreteLearningRule` inhabited; scale-transfer lemma
   `learnedWeight_meets_true_of_stricter_scales` reduces it to consistent
   stricter scale estimation; `EmWeightConcentrationGoal` reduced to uniform
@@ -79,6 +79,10 @@
 - `tendsto_prob_exactSeparation_of_pilot_error` /
   `endogenousSeparationGoal_of_pilot_error_threshold`
   (statistical C9a under pilot-error concentration + eventual βmin margin).
+- LeanWiki: `tendsto_prob_forall_abs_le_universal_threshold` / `_iid`.
+- glm-oracle: `tendsto_prob_centered_pilot_error_iid` and
+  `endogenousSeparationGoalIndexed_iid_of_betaMin_margin`
+  (indexed C9a inhabitation on iid N(0,1/n) product).
 
 ### Newly closed (C9b Borel–Cantelli packaging)
 - LeanWiki `BorelCantelliSelection`: summable failures ⇒ a.e. eventual success
