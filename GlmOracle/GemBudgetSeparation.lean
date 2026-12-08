@@ -5,6 +5,7 @@ Authors: glm-oracle
 -/
 import GlmOracle.EndogenousBetaMin
 import GlmOracle.MonotoneThresholdEM
+import LeanWikiLib.Optimization.SoftThreshold
 import Mathlib.Tactic
 
 /-!
@@ -25,6 +26,7 @@ namespace GlmOracle.GemBudgetSeparation
 
 open GlmOracle.EndogenousBetaMin
 open GlmOracle.MonotoneThresholdEM
+open LeanWikiLib.Optimization
 open LeanWikiLib.Optimization.SparsityBudget
 open LeanWikiLib.Optimization.BregmanDeletion
 open Finset Real
@@ -126,5 +128,85 @@ theorem eligibleDeletionCost_eq_zero_of_no_inactive_nonzero
     eligibleDeletionCost n u b S = 0 := by
   dsimp [eligibleDeletionCost, orthogonalDeletionCost]
   simp [h]
+
+/-! ## First soft-threshold EM step: pilot → zero inactive surplus -/
+
+/-- Explicit pilot-to-zero orthogonal improvement budget. -/
+theorem improvementBudget_pilot_to_zero_eq
+    {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ) :
+    let q := auxObj (orthogonalQuadratic n Z) w
+    improvementBudget q Z (fun _ => 0) =
+      ∑ j, w j * |Z j| - (n / 2) * ∑ j, (Z j) ^ 2 := by
+  intro q
+  dsimp [improvementBudget, q, auxObj, weightedAbsObj, orthogonalQuadratic]
+  simp
+
+/-- Coordinatewise: `|Z| ≤ w/n` ⇒ `(n/2) Z² ≤ w |Z|`. -/
+theorem half_n_sq_le_w_abs
+    (n Z w : ℝ) (hn : 0 < n) (hw : 0 ≤ w) (hle : |Z| ≤ w / n) :
+    (n / 2) * Z ^ 2 ≤ w * |Z| := by
+  have hsq : Z ^ 2 ≤ (w / n) * |Z| := by
+    have : |Z| ^ 2 ≤ (w / n) * |Z| := by nlinarith [abs_nonneg Z]
+    simpa [sq_abs] using this
+  have hmid : (n / 2) * ((w / n) * |Z|) = (1 / 2) * w * |Z| := by
+    field_simp [hn.ne']
+  calc
+    (n / 2) * Z ^ 2 ≤ (n / 2) * ((w / n) * |Z|) :=
+      mul_le_mul_of_nonneg_left hsq (div_nonneg hn.le (by norm_num))
+    _ = (1 / 2) * w * |Z| := hmid
+    _ ≤ w * |Z| := by nlinarith [mul_nonneg hw (abs_nonneg Z)]
+
+/-- Coordinatewise: `|Z| ≤ w/n` ⇒ `(n/2) Z² ≤ (1/2) w |Z|`. -/
+theorem half_n_sq_le_half_w_abs
+    (n Z w : ℝ) (hn : 0 < n) (_hw : 0 ≤ w) (hle : |Z| ≤ w / n) :
+    (n / 2) * Z ^ 2 ≤ (1 / 2) * w * |Z| := by
+  have hsq : Z ^ 2 ≤ (w / n) * |Z| := by
+    have : |Z| ^ 2 ≤ (w / n) * |Z| := by nlinarith [abs_nonneg Z]
+    simpa [sq_abs] using this
+  have hmid : (n / 2) * ((w / n) * |Z|) = (1 / 2) * w * |Z| := by
+    field_simp [hn.ne']
+  calc
+    (n / 2) * Z ^ 2 ≤ (n / 2) * ((w / n) * |Z|) :=
+      mul_le_mul_of_nonneg_left hsq (div_nonneg hn.le (by norm_num))
+    _ = (1 / 2) * w * |Z| := hmid
+
+/-- Pilot-to-zero budget is nonnegative when every coordinate satisfies
+`|Zⱼ| ≤ wⱼ/n` (soft-threshold M-step zeros all coordinates). -/
+theorem improvementBudget_pilot_to_zero_nonneg
+    {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ) (hn : 0 < n)
+    (hw : ∀ j, 0 ≤ w j)
+    (hle : ∀ j, |Z j| ≤ w j / n) :
+    let q := auxObj (orthogonalQuadratic n Z) w
+    0 ≤ improvementBudget q Z (fun _ => 0) := by
+  intro q
+  have hrew := improvementBudget_pilot_to_zero_eq n Z w
+  have hsum :
+      (n / 2) * ∑ j, (Z j) ^ 2 ≤ ∑ j, w j * |Z j| := by
+    have : ∑ j, (n / 2) * (Z j) ^ 2 ≤ ∑ j, w j * |Z j| :=
+      sum_le_sum fun j _ => half_n_sq_le_w_abs n (Z j) (w j) hn (hw j) (hle j)
+    simpa [← mul_sum] using this
+  linarith [hrew]
+
+/-- Inactive pilot surplus is at least `(1/2) Σ wⱼ |Zⱼ|`. -/
+theorem improvementBudget_pilot_to_zero_ge_half
+    {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ) (hn : 0 < n)
+    (hw : ∀ j, 0 ≤ w j)
+    (hle : ∀ j, |Z j| ≤ w j / n) :
+    let q := auxObj (orthogonalQuadratic n Z) w
+    (1 / 2) * ∑ j, w j * |Z j| ≤ improvementBudget q Z (fun _ => 0) := by
+  intro q
+  have hrew := improvementBudget_pilot_to_zero_eq n Z w
+  have hsum :
+      (n / 2) * ∑ j, (Z j) ^ 2 ≤ (1 / 2) * ∑ j, w j * |Z j| := by
+    have hterm : ∑ j, (n / 2) * (Z j) ^ 2 ≤ ∑ j, (1 / 2) * (w j * |Z j|) :=
+      sum_le_sum fun j _ => by
+        simpa [mul_assoc] using
+          half_n_sq_le_half_w_abs n (Z j) (w j) hn (hw j) (hle j)
+    have hleft : ∑ j, (n / 2) * (Z j) ^ 2 = (n / 2) * ∑ j, (Z j) ^ 2 := by
+      simp [← mul_sum]
+    have hright : ∑ j, (1 / 2) * (w j * |Z j|) = (1 / 2) * ∑ j, w j * |Z j| := by
+      simp [← mul_sum]
+    linarith [hleft, hright, hterm]
+  linarith [hrew]
 
 end GlmOracle.GemBudgetSeparation

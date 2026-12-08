@@ -71,6 +71,12 @@
   (EBConsistencyGoal inhabited via empiricalBayesMarginal tag; learnHyper
   collapses to univ mixer on pilotMax; EmWeight two-point + ECME + GEM closed.)
 
+### Newly closed (first EM soft-threshold GEM surplus)
+- LeanWiki `softThresholdObj_pilot_gap_of_le(_nonneg|_ge_half)`.
+- `GemBudgetSeparation.improvementBudget_pilot_to_zero_eq` /
+  `_nonneg` / `_ge_half`: when `|Zⱼ| ≤ wⱼ/n`, pilot→0 orthogonal
+  improvement budget is ≥ `(1/2) Σ wⱼ|Zⱼ|`.
+
 ### Newly closed (large-H certificate Lip obstruction)
 - `EmWeightCertificateObstruction.mkCertificate_L_le_quarter_H` /
   `twoPointLip_mkCertificate_ge_H_sq` /
