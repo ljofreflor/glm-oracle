@@ -65,10 +65,19 @@
 ### Still open
 - Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; endogenous
   (iteration-dependent) GEM budgets beyond exogenous univ lower bounds.
-- Large-H certificate Lip-fit for data-learned EmWeight; signal-dependent B̂;
+- Local/tilted-variance EmWeight for data-learned mixers (global Popoviciu
+  route for large-H certificates formally obstructed); signal-dependent B̂;
   NPMLE Lindsay consistency; general-measure `w'=−Var`.
   (EBConsistencyGoal inhabited via empiricalBayesMarginal tag; learnHyper
   collapses to univ mixer on pilotMax; EmWeight two-point + ECME + GEM closed.)
+
+### Newly closed (large-H certificate Lip obstruction)
+- `EmWeightCertificateObstruction.mkCertificate_L_le_quarter_H` /
+  `twoPointLip_mkCertificate_ge_H_sq` /
+  `noiseScaleFitQuantity_mkCertificate_univ_ge` (≥ `(9/32) κ² n t²`) /
+  `eventually_not_noiseScaleFitsLip_mkCertificate_univ`.
+- Formal negative result: global Popoviciu cannot transfer EmWeight along
+  `mkCertificate ∘ trueScalesUniversal` when `n t² → ∞`.
 
 ### Newly closed (RQ8 truncated E-step / Finset ELBO interface)
 - LeanWiki `MixedMeasureEM.elbo₀_mono_of_intrinsicHardSoft_mstep_finset_support`

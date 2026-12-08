@@ -1,0 +1,214 @@
+/-
+Copyright (c) 2026 glm-oracle contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: glm-oracle
+-/
+import GlmOracle.ConcreteLearning
+import GlmOracle.DataDrivenLearning
+import GlmOracle.EmWeightTwoPointGaussian
+import Mathlib.Tactic
+
+/-!
+# Obstruction: large-H certificate Popoviciu Lip vs oracle noise scale
+
+The constructive feasibility map `mkCertificate` forces `H ≥ 2A` and
+`L = B/2 ≤ H/4`. Hence `H − L ≥ (3/4) H` and the Popoviciu constant satisfies
+`Lip ≥ (9/64) H²`. Combined with `φ(0) ≤ H`,
+
+`κ · Lip · t / φ(0) ≥ (9/64) κ · H · t ≥ (9/32) κ · A · t = (9/32) κ² · n · t²`.
+
+Whenever `n t² → ∞` (e.g. `t² ∼ (2 log p)/n` with `p → ∞`), this diverges past
+`κ − 1`, so `noiseScaleFitsLip` fails eventually for the large-H certificate
+sequence. Global Popoviciu transfer therefore cannot inhabit EmWeight along
+`mkCertificate ∘ trueScalesUniversal`; a local / tilted-variance route is
+required.
+-/
+
+namespace GlmOracle.EmWeightCertificateObstruction
+
+open GlmOracle.ConcreteLearning
+open GlmOracle.EmWeightTwoPointGaussian
+open GlmOracle.DataDrivenLearning
+open GlmOracle.DataDrivenScales
+open GlmOracle.OracleLearning
+open GlmOracle.PriorFeasibility
+open LeanWikiLib.Analysis.LaplaceTransform.Weight
+open LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
+open Filter Topology Real
+
+/-- Certificate rates satisfy `L ≤ H/4` (from `H ≥ 2A > 2B = 4L`). -/
+theorem mkCertificate_L_le_quarter_H (scales : OracleScales) :
+    (mkCertificate scales).L ≤ (mkCertificate scales).H / 4 := by
+  set c := mkCertificate scales
+  have hH : 2 * scales.A ≤ c.H := by
+    dsimp [c, mkCertificate, defaultH]
+    exact largeH_ge_two_A (defaultL scales.B) scales.A scales.B scales.r scales.d
+  have hL : c.L = scales.B / 2 := by
+    dsimp [c, mkCertificate, defaultL]
+  have h4 : 4 * c.L ≤ c.H := by
+    calc
+      4 * c.L = 4 * (scales.B / 2) := by rw [hL]
+      _ = 2 * scales.B := by ring
+      _ ≤ 2 * scales.A := by linarith [scales.hBA]
+      _ ≤ c.H := hH
+  linarith
+
+/-- Gap lower bound: `H − L ≥ (3/4) H`. -/
+theorem mkCertificate_gap_ge_three_quarters_H (scales : OracleScales) :
+    (3 / 4 : ℝ) * (mkCertificate scales).H ≤
+      (mkCertificate scales).H - (mkCertificate scales).L := by
+  have h := mkCertificate_L_le_quarter_H scales
+  linarith
+
+/-- Popoviciu Lip of the certificate is at least `(9/64) H²`. -/
+theorem twoPointLip_mkCertificate_ge_H_sq (scales : OracleScales) :
+    (9 / 64 : ℝ) * (mkCertificate scales).H ^ 2 ≤
+      twoPointLip (mkCertificate scales).L (mkCertificate scales).H := by
+  set c := mkCertificate scales
+  have hgap := mkCertificate_gap_ge_three_quarters_H scales
+  have hH : 0 < c.H := lt_trans (lt_trans scales.hB scales.hBA) c.hAH
+  have hpos : (0 : ℝ) ≤ (3 / 4 : ℝ) * c.H := by positivity
+  have hgapnn : 0 ≤ c.H - c.L := le_trans hpos hgap
+  have hsq : ((3 / 4 : ℝ) * c.H) ^ 2 ≤ (c.H - c.L) ^ 2 :=
+    sq_le_sq' (by linarith) hgap
+  dsimp [twoPointLip]
+  have : (9 / 64 : ℝ) * c.H ^ 2 = ((3 / 4 : ℝ) * c.H) ^ 2 / 4 := by ring
+  linarith
+
+/-- Elementary negation of the Lip-fit predicate. -/
+theorem not_noiseScaleFitsLip_of_ge
+    (κ L H φ0 t : ℝ) (_hκ : 1 < κ) (_hφ0 : 0 < φ0)
+    (hle : κ - 1 ≤ κ * twoPointLip L H / φ0 * t) :
+    ¬ noiseScaleFitsLip κ L H φ0 t := by
+  intro hfit
+  dsimp [noiseScaleFitsLip] at hfit
+  exact (not_le_of_gt hfit) hle
+
+/-- Quantitative lower bound: fit quantity `≥ (9/32) κ² n t²`. -/
+theorem noiseScaleFitQuantity_mkCertificate_univ_ge
+    (n p : ℕ) (δ κ : ℝ) [NeZero p]
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    (9 / 32 : ℝ) * κ ^ 2 *
+        ((n : ℝ) * universalNoiseScale n p δ ^ 2) ≤
+      κ *
+          twoPointLip (mkCertificate (trueScalesUniversal n p δ κ hn hδ hκ)).L
+            (mkCertificate (trueScalesUniversal n p δ κ hn hδ hκ)).H /
+            twoPointWeight (mkCertificate (trueScalesUniversal n p δ κ hn hδ hκ)).L
+              (mkCertificate (trueScalesUniversal n p δ κ hn hδ hκ)).H
+              (mkCertificate (trueScalesUniversal n p δ κ hn hδ hκ)).q 0 *
+          universalNoiseScale n p δ := by
+  set s := trueScalesUniversal n p δ κ hn hδ hκ
+  set c := mkCertificate s
+  set t := universalNoiseScale n p δ
+  set φ0 := twoPointWeight c.L c.H c.q 0
+  have ht : 0 < t := universalNoiseScale_pos n p δ hn hδ
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hκpos : (0 : ℝ) < κ := lt_trans (by norm_num) hκ
+  have hL : 0 < c.L := c.hL
+  have hLH : c.L < c.H := lt_trans c.hLB (lt_trans s.hBA c.hAH)
+  have hH : 0 < c.H := lt_trans hL hLH
+  have hφ0pos : 0 < φ0 := twoPointWeight_pos_at_zero c.L c.H c.q hL hLH c.hq
+  have hφ0le : φ0 ≤ c.H := twoPointWeight_le_max c.L c.H c.q 0 hL hLH.le c.hq
+  have hLip : (9 / 64 : ℝ) * c.H ^ 2 ≤ twoPointLip c.L c.H :=
+    twoPointLip_mkCertificate_ge_H_sq s
+  have hHge : 2 * s.A ≤ c.H := by
+    dsimp [c, mkCertificate, defaultH]
+    exact largeH_ge_two_A (defaultL s.B) s.A s.B s.r s.d
+  have hA : s.A = κ * (n : ℝ) * t := rfl
+  -- κ Lip / φ0 * t ≥ κ * (9/64 H²) / H * t = (9/64) κ H t ≥ (9/64) κ (2A) t
+  have hnum : κ * ((9 / 64 : ℝ) * c.H ^ 2) ≤ κ * twoPointLip c.L c.H :=
+    mul_le_mul_of_nonneg_left hLip hκpos.le
+  have hden : κ * ((9 / 64 : ℝ) * c.H ^ 2) / c.H ≤
+      κ * twoPointLip c.L c.H / φ0 := by
+    have hstep1 : κ * ((9 / 64 : ℝ) * c.H ^ 2) / c.H ≤
+        κ * twoPointLip c.L c.H / c.H :=
+      div_le_div_of_nonneg_right hnum hH.le
+    refine le_trans hstep1 ?_
+    exact div_le_div_of_nonneg_left
+      (mul_nonneg hκpos.le (twoPointLip_nonneg c.L c.H)) hφ0pos hφ0le
+  have h1 :
+      κ * ((9 / 64 : ℝ) * c.H ^ 2) / c.H * t ≤
+        κ * twoPointLip c.L c.H / φ0 * t :=
+    mul_le_mul_of_nonneg_right hden ht.le
+  have hsimp :
+      κ * ((9 / 64 : ℝ) * c.H ^ 2) / c.H * t = (9 / 64 : ℝ) * κ * c.H * t := by
+    field_simp [hH.ne']
+  have h2 : (9 / 32 : ℝ) * κ * s.A * t ≤ (9 / 64 : ℝ) * κ * c.H * t := by
+    have hmul : (9 / 32 : ℝ) * κ * s.A ≤ (9 / 64 : ℝ) * κ * c.H := by
+      have hrew : (9 / 32 : ℝ) * κ * s.A = (9 / 64 : ℝ) * κ * (2 * s.A) := by ring
+      rw [hrew]
+      exact mul_le_mul_of_nonneg_left hHge (by positivity)
+    exact mul_le_mul_of_nonneg_right hmul ht.le
+  have h3 :
+      (9 / 32 : ℝ) * κ * s.A * t =
+        (9 / 32 : ℝ) * κ ^ 2 * ((n : ℝ) * t ^ 2) := by
+    simp [hA]; ring
+  calc
+    (9 / 32 : ℝ) * κ ^ 2 * ((n : ℝ) * t ^ 2) = (9 / 32 : ℝ) * κ * s.A * t := h3.symm
+    _ ≤ (9 / 64 : ℝ) * κ * c.H * t := h2
+    _ = κ * ((9 / 64 : ℝ) * c.H ^ 2) / c.H * t := hsimp.symm
+    _ ≤ κ * twoPointLip c.L c.H / φ0 * t := h1
+
+/-- If the fit lower bound meets `κ−1`, the universal certificate fails Lip-fit. -/
+theorem not_noiseScaleFitsLip_mkCertificate_univ_of_bound
+    (n p : ℕ) (δ κ : ℝ) [NeZero p]
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ)
+    (hle : κ - 1 ≤
+      (9 / 32 : ℝ) * κ ^ 2 *
+        ((n : ℝ) * universalNoiseScale n p δ ^ 2)) :
+    ¬ noiseScaleFitsLip κ
+        (mkCertificate (trueScalesUniversal n p δ κ hn hδ hκ)).L
+        (mkCertificate (trueScalesUniversal n p δ κ hn hδ hκ)).H
+        (twoPointWeight (mkCertificate (trueScalesUniversal n p δ κ hn hδ hκ)).L
+          (mkCertificate (trueScalesUniversal n p δ κ hn hδ hκ)).H
+          (mkCertificate (trueScalesUniversal n p δ κ hn hδ hκ)).q 0)
+        (universalNoiseScale n p δ) := by
+  set s := trueScalesUniversal n p δ κ hn hδ hκ
+  set c := mkCertificate s
+  set t := universalNoiseScale n p δ
+  set φ0 := twoPointWeight c.L c.H c.q 0
+  have hL : 0 < c.L := c.hL
+  have hLH : c.L < c.H := lt_trans c.hLB (lt_trans s.hBA c.hAH)
+  have hφ0pos : 0 < φ0 := twoPointWeight_pos_at_zero c.L c.H c.q hL hLH c.hq
+  have hge := noiseScaleFitQuantity_mkCertificate_univ_ge n p δ κ hn hδ hκ
+  have hle' : κ - 1 ≤ κ * twoPointLip c.L c.H / φ0 * t :=
+    le_trans hle (by simpa [s, c, t, φ0] using hge)
+  exact not_noiseScaleFitsLip_of_ge κ c.L c.H φ0 t hκ hφ0pos hle'
+
+/-- Under `n t² → ∞`, the universal large-H certificate eventually fails the
+Popoviciu EmWeight Lip-fit. -/
+theorem eventually_not_noiseScaleFitsLip_mkCertificate_univ
+    (n p : ℕ → ℕ) (δ κ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ)
+    (hn : ∀ k, 0 < n k)
+    [∀ k, NeZero (p k)]
+    (hgrow :
+      Tendsto (fun k => (n k : ℝ) * universalNoiseScale (n k) (p k) δ ^ 2)
+        atTop atTop) :
+    ∀ᶠ k in atTop,
+      ¬ noiseScaleFitsLip κ
+          (mkCertificate
+            (trueScalesUniversal (n k) (p k) δ κ (hn k) (by linarith) hκ)).L
+          (mkCertificate
+            (trueScalesUniversal (n k) (p k) δ κ (hn k) (by linarith) hκ)).H
+          (twoPointWeight
+            (mkCertificate
+              (trueScalesUniversal (n k) (p k) δ κ (hn k) (by linarith) hκ)).L
+            (mkCertificate
+              (trueScalesUniversal (n k) (p k) δ κ (hn k) (by linarith) hκ)).H
+            (mkCertificate
+              (trueScalesUniversal (n k) (p k) δ κ (hn k) (by linarith) hκ)).q 0)
+          (universalNoiseScale (n k) (p k) δ) := by
+  have hδ' : (-1 : ℝ) < δ := by linarith
+  have hc : (0 : ℝ) < (9 / 32) * κ ^ 2 := by
+    have : (0 : ℝ) < κ := lt_trans (by norm_num) hκ
+    positivity
+  have hthr :
+      Tendsto (fun k => (9 / 32 : ℝ) * κ ^ 2 *
+          ((n k : ℝ) * universalNoiseScale (n k) (p k) δ ^ 2)) atTop atTop :=
+    Tendsto.const_mul_atTop hc hgrow
+  obtain ⟨K, hK⟩ := tendsto_atTop_atTop.mp hthr (κ - 1)
+  refine eventually_atTop.mpr ⟨K, fun k hk => ?_⟩
+  exact not_noiseScaleFitsLip_mkCertificate_univ_of_bound
+    (n k) (p k) δ κ (hn k) hδ' hκ (hK k hk)
+
+end GlmOracle.EmWeightCertificateObstruction

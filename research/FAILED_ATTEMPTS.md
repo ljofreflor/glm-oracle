@@ -62,6 +62,17 @@ deterministic constructions. Replaced by a predicate on a given
 condition on admissible priors. Documentation corrected; local tilted-variance
 contraction remains the intended dynamical route.
 
+## Large-H `mkCertificate` + global Popoviciu EmWeight transfer
+
+`mkCertificate` forces `H ≥ 2A` and `L ≤ H/4`, hence
+`κ · Lip · t / φ(0) ≥ (9/32) κ² n t²`
+(`noiseScaleFitQuantity_mkCertificate_univ_ge`). Under `n t² → ∞` the fit
+predicate `noiseScaleFitsLip` fails eventually
+(`eventually_not_noiseScaleFitsLip_mkCertificate_univ`). Obstruction: cannot
+inherit `emWeightConcentrationGoalInProb_twoPoint_iid` along the large-H
+certificate sequence; need local / tilted-variance control or a different
+feasibility embedding.
+
 ## Claiming oracle recovery from soft-threshold support equality alone
 
 Agreement of two soft-threshold supports is not selection consistency for
