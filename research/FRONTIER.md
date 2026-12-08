@@ -118,8 +118,8 @@ New literature acquisition queue in `REFERENCES.md`: Donoho–Johnstone and Dono
 | Simultaneous noise / endogenous active bias / beta-min separation | open |
 | Statistically eligible deletion sets + actual GEM budget | open |
 | Measurable stopping/output rule and probability of reaching correct support | open |
-| Summable total failure events + first Borel–Cantelli | open |
-| Almost-sure selection under explicit common sampling law | open |
+| Summable total failure events + first Borel–Cantelli | **abstract packaging proved** (`BorelCantelliSelection`); summability for concrete algorithm open |
+| Almost-sure selection under explicit common sampling law | open (needs summable failure for a concrete rule) |
 | Restricted-design and GLM noise/error bounds, local stability | open |
 
 ## Intrinsic hierarchical thresholding (RQ8 / C10; priority)

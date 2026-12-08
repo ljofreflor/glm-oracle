@@ -77,6 +77,10 @@
 - `exactSupportSeparation_of_uniform_pilot_error` (βmin > 2t certificate).
 - `endogenousSeparationGoal_of_inactive_active` (assembles the Goal).
 
+### Newly closed (C9b Borel–Cantelli packaging)
+- LeanWiki `BorelCantelliSelection`: summable failures ⇒ a.e. eventual success
+  (`ae_eventually_mem_success`); concrete summability open.
+
 ### Newly closed (RQ8 mixed-measure witness, algebraic)
 - `mixedNorm = 1 + 2 e^{-c}/lam` and positivity
   (`MixedMeasureHierarchy`).
