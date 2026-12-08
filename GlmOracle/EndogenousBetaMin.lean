@@ -221,4 +221,44 @@ theorem endogenousSeparation_of_inactive_active_events
         (μ n).real (A n ∩ B n) := fun n => by rw [heq n]
   exact (tendsto_congr heq').mpr hinter
 
+/-- Under a pathwise beta-min margin `b̂(ω)+ε < βmin` and measurable estimation
+events, uniform active pilot error with probability → 1 implies the active
+margin event has probability → 1. -/
+theorem tendsto_prob_active_margin_of_estimation
+    {Ω : Type*} [MeasurableSpace Ω] (μ : ℕ → Measure Ω)
+    [∀ n, IsProbabilityMeasure (μ n)]
+    (p : ℕ → ℕ) (u : (n : ℕ) → Ω → Fin (p n) → ℝ)
+    (bHat : (n : ℕ) → Ω → ℝ)
+    (beta0 : (n : ℕ) → Fin (p n) → ℝ)
+    (S : (n : ℕ) → Finset (Fin (p n)))
+    (ε : ℕ → ℝ) (hS : ∀ n, (S n).Nonempty)
+    (hmargin : ∀ n ω, bHat n ω + ε n < betaMin (beta0 n) (S n) (hS n))
+    (hErr : Tendsto (fun n => (μ n).real
+        {ω | ∀ j ∈ S n, |u n ω j - beta0 n j| ≤ ε n})
+      atTop (nhds 1)) :
+    Tendsto (fun n => (μ n).real
+        {ω | ∀ j ∈ S n, bHat n ω < |u n ω j|})
+      atTop (nhds 1) := by
+  have hsub : ∀ n,
+      {ω | ∀ j ∈ S n, |u n ω j - beta0 n j| ≤ ε n} ⊆
+        {ω | ∀ j ∈ S n, bHat n ω < |u n ω j|} := by
+    intro n ω herr
+    exact active_margin_of_betaMin_estimation (u n ω) (beta0 n) (bHat n ω)
+      (ε n) (S n) (hS n) herr (hmargin n ω)
+  have hle : ∀ n,
+      (μ n).real {ω | ∀ j ∈ S n, |u n ω j - beta0 n j| ≤ ε n} ≤
+        (μ n).real {ω | ∀ j ∈ S n, bHat n ω < |u n ω j|} :=
+    fun n => measureReal_mono (hsub n)
+  -- Squeeze: 1 ← P(Err) ≤ P(Act) ≤ 1 ⇒ P(Act) → 1
+  have hAct_le_one : ∀ n,
+      (μ n).real {ω | ∀ j ∈ S n, bHat n ω < |u n ω j|} ≤ 1 := by
+    intro n
+    calc
+      (μ n).real {ω | ∀ j ∈ S n, bHat n ω < |u n ω j|} ≤
+          (μ n).real Set.univ :=
+        measureReal_mono (Set.subset_univ _)
+      _ = 1 := by rw [probReal_univ]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hErr tendsto_const_nhds hle
+    hAct_le_one
+
 end GlmOracle.EndogenousBetaMin

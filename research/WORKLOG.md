@@ -76,6 +76,9 @@
   `active_margin_of_betaMin_estimation`,
   `exactSupportSeparation_of_betaMin_and_inactiveMax`
   (axiom audit: propext/choice/Quot.sound).
+- Conditional active-margin concentration:
+  `tendsto_prob_active_margin_of_estimation`
+  (pathwise βmin margin + estimation event →1).
 - LeanWiki: `tendsto_prob_T_le_universal_threshold` under EV.
 
 ### Newly closed (RQ8 algebraic core)
