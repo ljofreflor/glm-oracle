@@ -88,6 +88,9 @@
   `|Z|>w/a+√(2g/a)` characterization
   (`LeanWikiLib.Optimization.IntrinsicThreshold`,
   `GlmOracle.IntrinsicThresholdMStep`).
+- Operator cases: `|Z|≤w/a+√(2g/a)` ⇒ hard/soft returns 0;
+  `|Z|>w/a+√(2g/a)` ⇒ returns soft candidate
+  (`intrinsicHardSoft_eq_zero_of_abs_le` / `_eq_soft_of_abs_gt`).
 
 ### Newly closed
 - `InactiveGaussianLawGoal_holds` / `BoundedWeightGaussianTailGoal_holds`.

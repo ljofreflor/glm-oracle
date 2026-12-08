@@ -187,7 +187,11 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   $f(0)-f(u)=(a/2)u^2-g$ when $u\neq 0$, hence preferring $u$ is equivalent to
   $|Z|>w/a+\sqrt{2g/a}$. No prior family is prescribed: $(w,g)$ are arbitrary
   nonnegative E-step weights.
-  Lean: \texttt{IntrinsicThreshold.soft\_beats\_zero\_iff\_abs\_threshold}.
+  Operator cases: below the absolute threshold the map returns $0$; above it,
+  it returns the soft candidate.
+  Lean: \texttt{IntrinsicThreshold.soft\_beats\_zero\_iff\_abs\_threshold},
+  \texttt{intrinsicHardSoft\_eq\_zero\_of\_abs\_le},
+  \texttt{intrinsicHardSoft\_eq\_soft\_of\_abs\_gt}.
 
   \item \textbf{Finite-mixer Lipschitz / prior restriction.}
   Discrete Laplace-rate mixers satisfy

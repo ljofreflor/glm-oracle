@@ -34,4 +34,25 @@ theorem zero_minimizes_when_soft_vanishes
     intrinsicObj a w g Z 0 ≤ intrinsicObj a w g Z b :=
   isMinOn_intrinsicObj_zero_of_soft_zero a w g Z ha hw hg h b
 
+/-- Absolute intrinsic threshold from arbitrary nonnegative E-step weights. -/
+noncomputable def absThreshold (a w g : ℝ) : ℝ :=
+  intrinsicAbsThreshold a w g
+
+/-- Pilots below the intrinsic absolute threshold are hard-deleted. -/
+theorem hardSoft_eq_zero_of_abs_le
+    (a w g Z : ℝ) (ha : 0 < a) (hw : 0 ≤ w) (hg : 0 ≤ g)
+    (hle : |Z| ≤ absThreshold a w g) :
+    intrinsicHardSoft a w g Z = 0 :=
+  intrinsicHardSoft_eq_zero_of_abs_le a w g Z ha hw hg
+    (by simpa [absThreshold] using hle)
+
+/-- Pilots above the intrinsic absolute threshold keep the soft candidate. -/
+theorem hardSoft_eq_soft_of_abs_gt
+    (a w g Z : ℝ) (ha : 0 < a) (hw : 0 ≤ w) (hg : 0 ≤ g)
+    (hgt : absThreshold a w g < |Z|) :
+    softCandidate a w Z ≠ 0 ∧
+      intrinsicHardSoft a w g Z = softCandidate a w Z :=
+  intrinsicHardSoft_eq_soft_of_abs_gt a w g Z ha hw hg
+    (by simpa [absThreshold] using hgt)
+
 end GlmOracle.IntrinsicThresholdMStep
