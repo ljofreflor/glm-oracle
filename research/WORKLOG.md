@@ -65,14 +65,14 @@
 ### Still open
 - Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; in-prob GEM
   budget coupling with indexed separation.
-- Endogenous `λ̂≠λ*` `EmWeightConcentrationGoalInProb`; active-B learning;
+- Data-dependent EM/EB `EmWeightConcentrationGoalInProb`; active-B learning;
   general-measure `w'=−Var`.
-  (Null + nonempty βmin in-prob EmWeight with `λ̂=λ*` closed; estimated-scale
+  (Null + βmin + constant misspec `κ̂≠κ` in-prob EmWeight closed; estimated-scale
   ECME rule closed; det. GEM budget–separation coupling closed.)
 - RQ8 continuous/general-measure observed EM; hyperparameter learning.
   (Finite `(λ,c)` observed mono closed in LeanWiki `MixedMeasureEM`.)
 
-### Newly closed (nonempty EmWeight + GEM budget)
+### Newly closed (nonempty EmWeight + GEM budget + misspec)
 - `EmWeightBetaMinGaussian.emWeightConcentrationGoalInProb_betaMin_iid`:
   under eventual `βmin>(κ+1)t` and constant `λ̂=λ*=κ n t`,
   `P(admissible ∩ reference recovers S)→1` on iid N(0,1/n) noise.
@@ -82,6 +82,9 @@
 - `GemBudgetSeparation.monotoneDeletionCertificate_of_separation_budget`:
   `ExactSupportSeparation` + budget ≥ `(n/2)·(#Sᶜ)·b²` ⇒ full inactive
   deletion is a monotone GEM certificate.
+- `EmWeightMisspecGaussian.emWeightConcentrationGoalInProb_misspec_iid`:
+  constant `λ̂=κ̂ n t ≠ λ*=κ n t` (`1<κ̂<κ`) under strengthened
+  `βmin>(2κ−κ̂+1)t`.
 - Axiom audit: propext / Classical.choice / Quot.sound only.
 
 ### Newly closed (C9a / EndogenousSeparation packaging)

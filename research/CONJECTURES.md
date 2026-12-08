@@ -96,13 +96,14 @@ Deterministic core: `AdmissibleWeightRegion` preserves support without
 (`OracleTransferMeasure.tendsto_prob_supportEq_of_tendsto_prob_admissible`).
 Indexed packaging and true-support transfer are available via
 `IndexedSoftThresholdExperimentGrows` /
-`EmWeightConcentrationGoalInProb`. Null and nonempty-support iid Gaussian
-inhabitation with perfect constant weights (`λ̂=λ*`) are **proved**
+`EmWeightConcentrationGoalInProb`. Null, nonempty-support, and constant
+misspecification iid Gaussian inhabitations are **proved**
 (`emWeightConcentrationGoalInProb_null_iid`;
 `emWeightConcentrationGoalInProb_betaMin_iid` under eventual
-`βmin>(κ+1)t`). Endogenous EM/EB weights with `λ̂≠λ*` remain **open**.
-Pathwise `EmWeightConcentrationGoal` is over-strong for unbounded Gaussian
-pilots (P0 correction).
+`βmin>(κ+1)t`; `emWeightConcentrationGoalInProb_misspec_iid` for
+`1<κ̂<κ` under strengthened `βmin>(2κ−κ̂+1)t`). Data-dependent EM/EB
+weights remain **open**. Pathwise `EmWeightConcentrationGoal` is
+over-strong for unbounded Gaussian pilots (P0 correction).
 Soft-threshold support equality with an arbitrary reference is **not**
 oracle recovery of `Sₙ`. Fixed-`Z` algorithmic path closed by
 `EmIterateSupport.eventually_support_eq_of_emCoord_contraction`.
