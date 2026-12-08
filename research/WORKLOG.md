@@ -65,10 +65,9 @@
 ### Still open
 - Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; GEM budget
   coupling with indexed separation.
-- True-scale consistency for ECME (estimated-scale `ConcreteLearningRule` inhabited);
-  active-scale concentration; `EmWeightConcentrationGoal` on a concrete experiment.
-- General-measure `w'=−Var`.
-  (Inactive half + Lip weight-error transfer closed.)
+- Non-null / endogenous `EmWeightConcentrationGoalInProb`; active-B learning;
+  GEM budget coupling; general-measure `w'=−Var`.
+  (Null in-prob EmWeight + estimated-scale ECME rule closed.)
 - RQ8 continuous/general-measure observed EM; hyperparameter learning.
   (Finite `(λ,c)` observed mono closed in LeanWiki `MixedMeasureEM`.)
 
@@ -87,6 +86,13 @@
 ### Newly closed (C9b Borel–Cantelli packaging)
 - LeanWiki `BorelCantelliSelection`: summable failures ⇒ a.e. eventual success
   (`ae_eventually_mem_success`); concrete summability open.
+
+### Newly closed (EmWeight in-probability packaging, P0)
+- `EmWeightConcentrationGoalInProb` / `IndexedSoftThresholdExperimentGrows`
+  (pathwise reference recovery replaced by high-prob joint event).
+- Null iid Gaussian inhabitation:
+  `emWeightConcentrationGoalInProb_null_iid`,
+  `tendsto_prob_trueSupport_null_iid`.
 
 ### Newly closed (ConcreteLearningRule / ECME estimated scales)
 - `DataDrivenLearning.scalesFromPilots` (universal + pilot-max floor).

@@ -45,7 +45,7 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Concrete scales → two-point certificate | **proved** | `ConcreteLearning.mkCertificate` / `learnedWeight_meets_*` (feasibility map, **not** EB) |
 | Stricter estimated scales ⇒ true targets | **proved** | `learnedWeight_meets_true_of_stricter_scales` (reduces learning to scale estimation) |
 | Data-driven scale interface (EM/ECME) | **defined + inactive half** | `DataDrivenScales`: `P(pilotMax ≤ universal)→1` and `P(n·pilotMax ≤ Â_univ)→1` under iid Gaussians; active-scale concentration / full `ConcreteLearningRule` open |
-| EM weight concentration in region | open (reduced) | `emWeightConcentrationGoal_of_uniformError` reduces to `P(‖λ̂−λ*‖_∞<Δ)→1`; inhabiting that event open |
+| EM weight concentration in region | **in-prob null inhabited**; signal case open | `EmWeightConcentrationGoalInProb` + `emWeightConcentrationGoalInProb_null_iid` (pathwise goal over-strong for Gaussians; P0 fix) |
 | Bridge: β-convergence ⇒ weight hypothesis | **proved** | `EmWeightBridge.emWeightConcentrationHypothesis_of_coef_tendsto` |
 | Lipschitz pilot→weight error transfer | **proved** | `uniformWeightError_le/lt_of_uniformPilotError*` (Popoviciu Lip) |
 | Data-driven learning interface | **defined**; ECME estimated-scale rule **inhabited** | `DataDrivenLearning.concreteLearningRule_emECME` / `learningConsistencyObligation_holds` |
@@ -143,7 +143,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 ## Next proof obligations
 
 0. Prioritize RQ8: derive and characterize intrinsic threshold-producing hierarchical representations; verify the mixed-measure witness and continuous alternative, then study actual hyperparameter learning. Do not treat post-M-step sparsification as the final algorithm.
-1. Inhabit uniform weight-error event (then `emWeightConcentrationGoal_of_uniformError`) for a concrete EM/EB `IndexedSoftThresholdExperiment` with true-support reference recovery (pathwise packaging remains the blocker on unbounded Gaussian pilots).
+1. Extend `EmWeightConcentrationGoalInProb` beyond the null/`λ̂=λ*` case to endogenous EM/EB weights with nonempty true support (active margins + weight error).
 2. ~~Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation`~~ **done** for ECME estimated scales (`DataDrivenLearning`); prove true-scale consistency via stricter estimation (`learnedWeight_meets_true_of_stricter_scales` + active-scale concentration).
 3. ~~Inhabit `InactiveGaussianLawGoal`~~ **done** (`InactiveGaussianLawGoal_holds`).
 4. ~~Prove `GaussianMaxExtremeValueGoal`~~ **done**; ~~universal/Bonferroni/βmin/C9a + iid centered EV inhabitation~~ **done** (`EndogenousSeparationGoalIndexed` under eventual `βmin>2tₙ`).

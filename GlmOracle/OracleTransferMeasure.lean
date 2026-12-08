@@ -5,6 +5,7 @@ Authors: glm-oracle
 -/
 import GlmOracle.OracleTransfer
 import GlmOracle.OracleLearning
+import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 import Mathlib.Tactic
 
@@ -250,5 +251,195 @@ theorem tendsto_prob_trueSupport_of_emWeightConcentration
   · intro n
     haveI : IsProbabilityMeasure (exp.μ n) := exp.isProb n
     exact measureReal_le_one
+
+/-! ## Indexed high-probability packaging (P0 correction)
+
+The pathwise `referenceRecoversTrueSupport` conjunct in
+`EmWeightConcentrationGoal` cannot hold for unbounded Gaussian pilots with
+deterministic reference weights. The statistically intended obligation is
+high-probability joint admissible membership and reference recovery on
+growing-dimension sample spaces.
+-/
+
+/-- Growing-dimension soft-threshold experiment (statistical index `n`). -/
+structure IndexedSoftThresholdExperimentGrows
+    (Ω : ℕ → Type*) [∀ n, MeasurableSpace (Ω n)] where
+  p : ℕ → ℕ
+  μ : (n : ℕ) → Measure (Ω n)
+  isProb : ∀ n, IsProbabilityMeasure (μ n)
+  sampleSize : ℕ → ℝ
+  beta0 : (n : ℕ) → Fin (p n) → ℝ
+  Z : (n : ℕ) → Ω n → Fin (p n) → ℝ
+  lamStar : (n : ℕ) → Fin (p n) → ℝ
+  lamHat : (n : ℕ) → Ω n → Fin (p n) → ℝ
+
+/-- High-probability EmWeight obligation: nonnegativity +
+`P(admissible ∩ reference recovers Sₙ) → 1`. -/
+def EmWeightConcentrationGoalInProb
+    {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
+    (exp : IndexedSoftThresholdExperimentGrows Ω) : Prop :=
+  (∀ n, 0 < exp.sampleSize n) ∧
+  (∀ n j, 0 ≤ exp.lamStar n j) ∧
+  (∀ n ω j, 0 ≤ exp.lamHat n ω j) ∧
+  Tendsto (fun n => (exp.μ n).real
+      (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+          (exp.Z n) (exp.lamHat n) ∩
+        referenceRecoversTrueSupport (exp.sampleSize n)
+          (exp.lamStar n) (exp.beta0 n) (exp.Z n)))
+    atTop (𝓝 1)
+
+/-- Pathwise goal implies the in-probability goal on a constant sample space. -/
+theorem emWeightConcentrationGoalInProb_of_pathwise
+    {Ω₀ : Type*} [MeasurableSpace Ω₀]
+    (exp : IndexedSoftThresholdExperiment Ω₀)
+    (h : EmWeightConcentrationGoal exp) :
+    EmWeightConcentrationGoalInProb
+      { p := exp.p
+        μ := exp.μ
+        isProb := exp.isProb
+        sampleSize := exp.sampleSize
+        beta0 := exp.beta0
+        Z := exp.Z
+        lamStar := exp.lamStar
+        lamHat := exp.lamHat } := by
+  obtain ⟨hn, hStar, hHat, href, hadm⟩ := h
+  refine ⟨hn, hStar, hHat, ?_⟩
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hadm tendsto_const_nhds ?_ ?_
+  · intro n
+    have : IsProbabilityMeasure (exp.μ n) := exp.isProb n
+    exact measureReal_mono fun ω hω => ⟨hω, href n ω⟩
+  · intro n
+    have : IsProbabilityMeasure (exp.μ n) := exp.isProb n
+    exact measureReal_le_one
+
+/-- In-probability EmWeight ⇒ true-support recovery in probability. -/
+theorem tendsto_prob_trueSupport_of_emWeightConcentrationInProb
+    {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
+    (exp : IndexedSoftThresholdExperimentGrows Ω)
+    (h : EmWeightConcentrationGoalInProb exp) :
+    Tendsto (fun n => (exp.μ n).real
+        (trueSupportEventRand (exp.sampleSize n) (exp.beta0 n)
+          (exp.Z n) (exp.lamHat n)))
+      atTop (𝓝 1) := by
+  obtain ⟨hn, hStar, hHat, hjoint⟩ := h
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hjoint tendsto_const_nhds ?_ ?_
+  · intro n
+    have : IsProbabilityMeasure (exp.μ n) := exp.isProb n
+    exact ENNReal.toReal_mono (measure_ne_top (exp.μ n) _)
+      (measure_mono
+        (subset_trueSupport_of_admissible_of_reference
+          (exp.sampleSize n) (exp.lamStar n) (exp.beta0 n)
+          (exp.Z n) (exp.lamHat n) (hn n) (hStar n) (hHat n)))
+  · intro n
+    have : IsProbabilityMeasure (exp.μ n) := exp.isProb n
+    exact measureReal_le_one
+
+/-- Assemble the in-probability goal from separate high-probability admissible
+and reference-recovery events (Bonferroni). -/
+theorem emWeightConcentrationGoalInProb_of_tendsto_parts
+    {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
+    (exp : IndexedSoftThresholdExperimentGrows Ω)
+    (hn : ∀ n, 0 < exp.sampleSize n)
+    (hStar : ∀ n j, 0 ≤ exp.lamStar n j)
+    (hHat : ∀ n ω j, 0 ≤ exp.lamHat n ω j)
+    (hA_meas : ∀ n, MeasurableSet
+      (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+        (exp.Z n) (exp.lamHat n)))
+    (hR_meas : ∀ n, MeasurableSet
+      (referenceRecoversTrueSupport (exp.sampleSize n)
+        (exp.lamStar n) (exp.beta0 n) (exp.Z n)))
+    (hA : Tendsto (fun n => (exp.μ n).real
+        (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+          (exp.Z n) (exp.lamHat n))) atTop (𝓝 1))
+    (hR : Tendsto (fun n => (exp.μ n).real
+        (referenceRecoversTrueSupport (exp.sampleSize n)
+          (exp.lamStar n) (exp.beta0 n) (exp.Z n))) atTop (𝓝 1)) :
+    EmWeightConcentrationGoalInProb exp := by
+  refine ⟨hn, hStar, hHat, ?_⟩
+  -- Reuse Bonferroni from EndogenousBetaMin via the same argument inline.
+  have hAc : Tendsto (fun n =>
+      (exp.μ n).real
+        (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+          (exp.Z n) (exp.lamHat n))ᶜ) atTop (nhds 0) := by
+    have heq : ∀ n,
+        (exp.μ n).real
+            (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+              (exp.Z n) (exp.lamHat n))ᶜ =
+          1 - (exp.μ n).real
+            (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+              (exp.Z n) (exp.lamHat n)) := by
+      intro n
+      have : IsProbabilityMeasure (exp.μ n) := exp.isProb n
+      have hsum := measureReal_compl (μ := exp.μ n) (hA_meas n)
+      rw [probReal_univ] at hsum
+      linarith
+    exact (tendsto_congr heq).mpr (by simpa using hA.const_sub (1 : ℝ))
+  have hRc : Tendsto (fun n =>
+      (exp.μ n).real
+        (referenceRecoversTrueSupport (exp.sampleSize n)
+          (exp.lamStar n) (exp.beta0 n) (exp.Z n))ᶜ) atTop (nhds 0) := by
+    have heq : ∀ n,
+        (exp.μ n).real
+            (referenceRecoversTrueSupport (exp.sampleSize n)
+              (exp.lamStar n) (exp.beta0 n) (exp.Z n))ᶜ =
+          1 - (exp.μ n).real
+            (referenceRecoversTrueSupport (exp.sampleSize n)
+              (exp.lamStar n) (exp.beta0 n) (exp.Z n)) := by
+      intro n
+      have : IsProbabilityMeasure (exp.μ n) := exp.isProb n
+      have hsum := measureReal_compl (μ := exp.μ n) (hR_meas n)
+      rw [probReal_univ] at hsum
+      linarith
+    exact (tendsto_congr heq).mpr (by simpa using hR.const_sub (1 : ℝ))
+  have hsum_c : Tendsto (fun n =>
+      (exp.μ n).real
+          (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+            (exp.Z n) (exp.lamHat n))ᶜ +
+        (exp.μ n).real
+          (referenceRecoversTrueSupport (exp.sampleSize n)
+            (exp.lamStar n) (exp.beta0 n) (exp.Z n))ᶜ)
+      atTop (nhds 0) := by
+    simpa using hAc.add hRc
+  have hunion_c : Tendsto (fun n =>
+      (exp.μ n).real
+        ((admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+            (exp.Z n) (exp.lamHat n))ᶜ ∪
+          (referenceRecoversTrueSupport (exp.sampleSize n)
+            (exp.lamStar n) (exp.beta0 n) (exp.Z n))ᶜ))
+      atTop (nhds 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum_c
+      (fun _ => measureReal_nonneg) (fun n => measureReal_union_le _ _)
+  have hinter_c : Tendsto (fun n =>
+      (exp.μ n).real
+        (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+            (exp.Z n) (exp.lamHat n) ∩
+          referenceRecoversTrueSupport (exp.sampleSize n)
+            (exp.lamStar n) (exp.beta0 n) (exp.Z n))ᶜ)
+      atTop (nhds 0) := by
+    refine (tendsto_congr fun n => ?_).mpr hunion_c
+    simp
+  have hinter : ∀ n,
+      (exp.μ n).real
+          (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+              (exp.Z n) (exp.lamHat n) ∩
+            referenceRecoversTrueSupport (exp.sampleSize n)
+              (exp.lamStar n) (exp.beta0 n) (exp.Z n)) =
+        1 - (exp.μ n).real
+          (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+              (exp.Z n) (exp.lamHat n) ∩
+            referenceRecoversTrueSupport (exp.sampleSize n)
+              (exp.lamStar n) (exp.beta0 n) (exp.Z n))ᶜ := by
+    intro n
+    have : IsProbabilityMeasure (exp.μ n) := exp.isProb n
+    have hmeas : MeasurableSet
+        (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
+            (exp.Z n) (exp.lamHat n) ∩
+          referenceRecoversTrueSupport (exp.sampleSize n)
+            (exp.lamStar n) (exp.beta0 n) (exp.Z n)) :=
+      (hA_meas n).inter (hR_meas n)
+    have hsum := measureReal_compl (μ := exp.μ n) hmeas
+    rw [probReal_univ] at hsum
+    linarith
+  exact (tendsto_congr hinter).mpr (by simpa using hinter_c.const_sub (1 : ℝ))
 
 end GlmOracle.OracleTransferMeasure
