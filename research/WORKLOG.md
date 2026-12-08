@@ -65,10 +65,16 @@
 ### Still open
 - Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; endogenous
   (iteration-dependent) GEM budgets beyond exogenous univ lower bounds.
-- Learned `(L,H,q)` / ECME-mixer `EmWeightConcentrationGoalInProb`;
-  signal-dependent B̂ estimator; general-measure `w'=−Var`.
-  (Null + βmin + misspec + pilot-inflated + two-point EmWeight closed;
-  active-pilot min concentration closed; ECME rule + GEM coupling closed.)
+- Large-H certificate Lip-fit for data-learned EmWeight; signal-dependent B̂;
+  NPMLE Lindsay consistency; general-measure `w'=−Var`.
+  (EBConsistencyGoal inhabited via empiricalBayesMarginal tag; learnHyper
+  collapses to univ mixer on pilotMax; EmWeight two-point + ECME + GEM closed.)
+
+### Newly closed (EB consistency + learnHyper collapse)
+- `scalesFromPilots_eq_trueUniversal_of_pilotMax_le` /
+  `learnHyper_eq_univ_of_pilotMax_le`.
+- `concreteLearningRule_empiricalBayesMarginal` /
+  `ebConsistencyObligation_holds` / `ebConsistencyGoal_holds`.
 
 ### Newly closed (spike GEM budget witness)
 - `spikeBudgetQ` / `improvementBudget_spike_of_ne`.

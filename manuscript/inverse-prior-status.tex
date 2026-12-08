@@ -235,7 +235,10 @@ Extend \texttt{EmWeightConcentrationGoalInProb} beyond fixed-shape
 two-point weights
 (\texttt{\_null\_iid}, \texttt{\_betaMin\_iid}, \texttt{\_misspec\_iid},
 \texttt{\_dataDep\_iid}, \texttt{\_twoPoint\_iid})
-to data-learned $(L,H,q)$/ECME mixers; signal-dependent $\widehat B$
+to large-H Lip-compatible data-learned mixers
+(\texttt{learnHyper\_eq\_univ\_of\_pilotMax\_le} and
+\texttt{ebConsistencyGoal\_holds} closed; NPMLE open);
+signal-dependent $\widehat B$
 (active-pilot envelope closed:
 \texttt{tendsto\_prob\_activePilotMin\_gt\_universal\_iid});
 

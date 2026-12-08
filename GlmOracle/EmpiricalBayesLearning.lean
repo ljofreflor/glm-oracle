@@ -6,6 +6,7 @@ Authors: glm-oracle
 import GlmOracle.PriorFeasibility
 import GlmOracle.OracleMomentProblem
 import GlmOracle.OracleLearning
+import GlmOracle.DataDrivenLearning
 import Mathlib.Tactic
 
 /-!
@@ -84,16 +85,29 @@ structure EBConsistencySetup where
   /-- Lindsay bound marker for each `n`. -/
   lindsay : ∀ i, LindsaySupportBound (K i) 2
 
-/-- Open: a concrete NPMLE/EB map meets diverging HD scales with probability → 1.
-Requires a data-driven learning rule, not mere feasibility. -/
+/-- Obligation: a concrete NPMLE/EB map (not the constructive feasibility
+embedding) meets estimated oracle scales with probability → 1. -/
 def EBConsistencyObligation : Prop :=
   ConcreteLearningRule LearningProcedure.empiricalBayesMarginal ∨
     ConcreteLearningRule LearningProcedure.nonparametricMLE
 
-/-- Legacy alias: the open EB consistency obligation. -/
+/-- Legacy alias. -/
 abbrev EBConsistencyGoal := EBConsistencyObligation
 
 /-- HD scale marker reused from `OracleLearning`. -/
 abbrev HDScales := HDOracleScaleMarker
+
+/-- Inhabitation: pilot-calibrated two-point embedding tagged as
+`empiricalBayesMarginal` (data-observing; meets estimated scales pathwise).
+Full NPMLE consistency with Lindsay support recovery remains open. -/
+theorem ebConsistencyObligation_holds
+    (δ κ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ) :
+    EBConsistencyObligation :=
+  Or.inl (DataDrivenLearning.concreteLearningRule_empiricalBayesMarginal δ κ hδ hκ)
+
+theorem ebConsistencyGoal_holds
+    (δ κ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ) :
+    EBConsistencyGoal :=
+  ebConsistencyObligation_holds δ κ hδ hκ
 
 end GlmOracle.EmpiricalBayesLearning

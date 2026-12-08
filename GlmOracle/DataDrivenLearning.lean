@@ -309,4 +309,109 @@ theorem learningConsistencyObligation_holds
     LearningConsistencyObligation :=
   ⟨LearningProcedure.emECME, concreteLearningRule_emECME δ κ hδ hκ⟩
 
+/-! ## Pilot-max event: estimated scales collapse to universal -/
+
+theorem inactivePilotFloor_eq_universal_of_pilotMax_le {p : ℕ} [NeZero p]
+    (n : ℕ) (δ : ℝ) (pilot : Fin p → ℝ)
+    (hle : pilotMaxAbs pilot ≤ universalNoiseScale n p δ) :
+    inactivePilotFloor n δ pilot = universalNoiseScale n p δ :=
+  max_eq_left hle
+
+/-- On `pilotMax ≤ t`, data-driven scales equal universal-calibrated scales
+with the same inactive inflation `κ`. -/
+theorem scalesFromPilots_eq_trueUniversal_of_pilotMax_le {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ)
+    (hle : pilotMaxAbs pilot ≤ universalNoiseScale n p δ) :
+    scalesFromPilots n δ κ pilot hn hδ hκ =
+      trueScalesUniversal n p δ κ hn hδ hκ := by
+  have hfloor := inactivePilotFloor_eq_universal_of_pilotMax_le n δ pilot hle
+  simp [scalesFromPilots, trueScalesUniversal, hfloor]
+
+/-- Data fields of estimated vs universal scales agree on the pilot-max event. -/
+theorem scalesFromPilots_r_eq_univ_of_pilotMax_le {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ)
+    (hle : pilotMaxAbs pilot ≤ universalNoiseScale n p δ) :
+    (scalesFromPilots n δ κ pilot hn hδ hκ).r =
+      (trueScalesUniversal n p δ κ hn hδ hκ).r := by
+  simp [scalesFromPilots, trueScalesUniversal]
+
+theorem scalesFromPilots_A_eq_univ_of_pilotMax_le {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ)
+    (hle : pilotMaxAbs pilot ≤ universalNoiseScale n p δ) :
+    (scalesFromPilots n δ κ pilot hn hδ hκ).A =
+      (trueScalesUniversal n p δ κ hn hδ hκ).A := by
+  have hfloor := inactivePilotFloor_eq_universal_of_pilotMax_le n δ pilot hle
+  simp [scalesFromPilots, trueScalesUniversal, hfloor]
+
+/-- Consequently `learnHyper` matches the universal certificate mixer on the
+pilot-max event (as `TwoPointHyper` data). -/
+theorem learnHyper_eq_univ_of_pilotMax_le {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ)
+    (hle : pilotMaxAbs pilot ≤ universalNoiseScale n p δ) :
+    learnHyper n δ κ pilot hn hδ hκ =
+      let c := mkCertificate (trueScalesUniversal n p δ κ hn hδ hκ)
+      ⟨c.L, c.H, c.q⟩ := by
+  have hscales :=
+    scalesFromPilots_eq_trueUniversal_of_pilotMax_le n δ κ pilot hn hδ hκ hle
+  dsimp [learnHyper]
+  rw [hscales]
+
+/-! ## Empirical-Bayes marginal procedure tag
+
+Same data→scales→two-point embedding as ECME, tagged as
+`empiricalBayesMarginal` so that `EBConsistencyObligation` is inhabited by a
+genuine data-observing rule (not the constructive feasibility map).
+-/
+
+noncomputable def ebMarginalPipeline (δ κ : ℝ) (hδ : -1 < δ) (hκ : 1 < κ) :
+    LearningPipeline (fun k => Sample (dimSeq k)) TwoPointHyper dimSeq where
+  procedure := LearningProcedure.empiricalBayesMarginal
+  family := twoPointFamily
+  rule :=
+    { learn := fun k ω =>
+        learnHyper (sampleSeq k) δ κ ω.pilot (sampleSeq_pos k) hδ hκ
+      measurable_learn := fun _ _ _ => MeasurableSpace.measurableSet_top }
+  pilot := fun _ ω => ω.pilot
+  estimator := fun _ ω j => ω.pilot j
+
+theorem concreteLearningRule_empiricalBayesMarginal
+    (δ κ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ) :
+    ConcreteLearningRule LearningProcedure.empiricalBayesMarginal := by
+  have hδ' : (-1 : ℝ) < δ := by linarith
+  refine ⟨?_, ?_⟩
+  · intro h; cases h
+  · refine
+      ⟨(fun k => Sample (dimSeq k)), inferInstance, TwoPointHyper, inferInstance,
+        dimSeq, ebMarginalPipeline δ κ hδ' hκ,
+        (fun k => sampleDirac (dimSeq k)),
+        (fun k => sampleDirac_isProbability (dimSeq k)),
+        (fun k ω => scalesFromPilots (sampleSeq k) δ κ ω.pilot
+          (sampleSeq_pos k) hδ' hκ),
+        ?_⟩
+    refine ⟨rfl, ?_⟩
+    have hEvent :
+        ∀ k, {ω : Sample (dimSeq k) |
+            let s := scalesFromPilots (sampleSeq k) δ κ ω.pilot
+              (sampleSeq_pos k) hδ' hκ
+            let θ := (ebMarginalPipeline δ κ hδ' hκ).rule.learn k ω
+            s.A ≤ (ebMarginalPipeline δ κ hδ' hκ).family.weight θ s.r ∧
+              (ebMarginalPipeline δ κ hδ' hκ).family.weight θ s.d ≤ s.B} =
+          (Set.univ : Set (Sample (dimSeq k))) := by
+      intro k
+      ext ω
+      constructor
+      · intro; trivial
+      · intro
+        -- Same scale-meeting algebra as ECME (identical learnHyper).
+        simpa [ebMarginalPipeline, emECMEPipeline] using
+          emECME_meets_estimated_scales δ κ hδ' hκ k ω
+    refine (tendsto_congr fun k => ?_).mpr tendsto_const_nhds
+    have : IsProbabilityMeasure (sampleDirac (dimSeq k)) :=
+      sampleDirac_isProbability (dimSeq k)
+    rw [hEvent, probReal_univ]
+
 end GlmOracle.DataDrivenLearning

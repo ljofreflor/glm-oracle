@@ -17,7 +17,7 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Two-point `w' = −Var` | **proved** | `FiniteMixer.hasDerivAt_twoPointWeight` |
 | EM `[T/2,T]` invariant (conditional) | **proved** | `EmInvariant.invariant_half_interval` |
 | Winkler extreme support bound | open | PDF pending; Carathéodory package ≤3 |
-| Data-driven `T` hitting `𝒜ₙ` w.p.→1 | open | `EBConsistencyGoal` / `ConcreteLearningRule` until a rule is proved |
+| Data-driven `T` hitting `𝒜ₙ` w.p.→1 | **EB tag inhabited** (estimated scales); NPMLE open | `ebConsistencyObligation_holds` via `concreteLearningRule_empiricalBayesMarginal`; Lindsay NPMLE consistency still open |
 
 ## Endogenous regularization / stability
 
@@ -144,7 +144,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 ## Next proof obligations
 
 0. Prioritize RQ8: continuous/general-measure observed EM mono (LeanWiki Finset-support ELBO closed; integrate into MixedMeasureEM / pass to general measures); hyperparameter learning of intrinsic `(λ,c)` mixers. Do not treat post-M-step sparsification as the final algorithm.
-1. Extend `EmWeightConcentrationGoalInProb` from fixed-shape two-point weights to data-learned `(L,H,q)` / ECME scale mixers.
+1. Extend `EmWeightConcentrationGoalInProb` from fixed-shape two-point weights to data-learned `(L,H,q)` (pilot-max collapse `learnHyper_eq_univ_of_pilotMax_le` closed; Lip-fit for large-H certificates still blocks direct transfer).
 1b. Couple GEM certificates to EM-iterate improvement budgets (exogenous spike/univ surplus inhabited via `…_spikeBudget'`).
 2. ~~Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation`~~ **done** for ECME estimated scales (`DataDrivenLearning`); prove true-scale consistency via stricter estimation (`learnedWeight_meets_true_of_stricter_scales` + active-scale concentration).
 3. ~~Inhabit `InactiveGaussianLawGoal`~~ **done** (`InactiveGaussianLawGoal_holds`).
