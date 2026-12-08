@@ -158,6 +158,39 @@ Characterize the probability of exact support recovery jointly in sample size, d
 
 Compare ordinary EM, monotonicity-only thresholded GEM, sufficient-improvement GEM, final thresholding and adaptive LASSO on identical datasets. Include true oracle fits only as simulation benchmarks. Record objective and auxiliary gains, deletion costs, reactivation, KKT residuals, learned weights, active bias and exact support recovery. Treat empirical results as evidence, not asymptotic proofs; do not report unexecuted experiments.
 
+## RQ7. Noise-calibrated monotone deletion and strong support consistency
+
+Can Donoho–Johnstone noise thresholds, Bickel–Ritov–Tsybakov restricted-design error bounds, and adaptive iterative selection be combined with the original EM monotonicity budget to obtain eventual recovery of the true support in probability or almost surely?
+
+Start with Gaussian orthogonal design, $X_n^\top X_n=nI$, known error variance $\sigma^2$, and $Z_{n,j}=\beta^0_{n,j}+\sigma\varepsilon_{n,j}/\sqrt n$. For a deterministic failure level $0<\delta_n<1$, the Gaussian union bound suggests the finite-sample noise envelope
+
+$
+t_n(\delta_n)=\sigma\sqrt{\frac{2\log(2p_n/\delta_n)}{n}},\qquad
+P\left(\max_j|Z_{n,j}-\beta^0_{n,j}|>t_n(\delta_n)\right)\le\delta_n.
+$
+
+Study the sharper Donoho universal threshold $\sigma\sqrt{2\log p_n/n}$ for $p_n\to\infty$, using Gaussian tail bounds. For fixed $p$, the universal threshold alone does not make the failure probability vanish. If $\sigma$ is unknown, justify a data-driven upper confidence envelope or consistent calibration rather than substituting a residual estimate without proof. Extend to correlated designs via coordinate scales, RE/sparse eigenvalues, score concentration, suitable pilot error bounds and GLM information geometry. RE alone is not a support-recovery theorem.
+
+For each coefficient M-step $u_{n,k}$, use a statistically calibrated candidate set, e.g. $C_{n,k}=\{j:0<|u_{n,k,j}|\le t_n\}$ in the orthogonal benchmark. Then select a deletion subset $J_{n,k}\subseteq C_{n,k}$ only when its actual Bregman deletion cost satisfies the common-E-step budget $D_{f_n}(P_Ju,u)\le G_{n,k}$ (or $(1-\eta)G_{n,k}$ when sufficient improvement is desired). Allow reactivation. Noise calibration and monotone optimization acceptance are two separate requirements; neither guarantees the other. In general designs calibrate the candidate threshold to the actual coefficient error, including shrinkage bias. Do not equate a confidence interval containing zero with proof that a coefficient is zero.
+
+In the orthogonal model with known variance, the weighted M-step is $u_{n,k,j}=\operatorname{SoftThreshold}(Z_{n,j},\sigma^2 w_{n,j}^{(k)}/n)$. On the simultaneous noise event, a sufficient no-false-negative condition for the additional threshold $t_n$ is
+
+$
+\beta_{\min,n}>2t_n+\frac{\sigma^2}{n}\max_{j\in S_n}w_{n,j}^{(k)}.
+$
+
+All nonzero inactive M-step coordinates are then eligible for deletion; exact recovery additionally requires acceptance of their full deletion cost. Seek sharper bounds separating active and inactive maxima, and compare with minimax exact-recovery boundaries (Butucea et al.). Derive high-probability error and budget bounds for the actual iterative rule, not an oracle using $S_n$. In an orthogonal model a single simultaneous event on $Z$ can control many iterations despite endogenous weights; in general designs adaptive residuals need a uniform or otherwise justified argument.
+
+Distinguish algorithmic finite identification for fixed $n$ from statistical consistency as $n\to\infty$. For a measurable data-driven stopping index $K_n$ or a well-defined algorithm limit, prove $P(\widehat S_{n,K_n}=S_n)\to1$ under explicit beta-min, design, weight-learning and budget conditions. For almost-sure eventual exact selection, put all datasets/estimators on a common probability space and seek a summable bound on the **total** failure probabilities,
+
+$
+\sum_n P(\widehat S_{n,K_n}\ne S_n)<\infty.
+$
+
+Borel–Cantelli then implies eventual equality almost surely; no independence across sample sizes is required. A possible calibration is $\delta_n=n^{-1-\epsilon}$ with $\epsilon>0$, but summability must also cover signal, weight, budget, and stopping failures. Study sharper pathwise bounds based on the law of the iterated logarithm under nested sampling and appropriate fixed-dimensional design assumptions; do not apply such rates to arbitrary growing-dimensional triangular arrays. Almost-sure selection and efficient active-coefficient asymptotic normality remain separate targets.
+
+Investigate whether accepted deletions become stable and whether the actual EM path reaches the statistically admissible region. Convergence of a monotone GEM to a stationary solution of the original objective still inherits its KKT obstructions; a stopped or post-processed estimator is a distinct estimator. Compare with TISP, iterative hard thresholding, thresholded LASSO and adaptive exact-recovery algorithms before claiming novelty.
+
 ## Central proof obligations
 
 1. Define a mathematically well-posed hyperparameter learning procedure. Compare joint marginal MAP in $(\beta,\theta)$, empirical Bayes based on the marginal likelihood integrating out $\beta$ (and latent rates), and hierarchical estimation with a proper hyperprior. These are distinct estimators; do not silently identify them.
@@ -229,6 +262,7 @@ The scientific question is whether suitable **estimated** hyperparameters satisf
 - Huang–Ma–Zhang (2008), Zou–Zhang (2009), Fan–Lv (2011), Fan–Peng (2004): diverging-$p$ adaptive / nonconcave oracle templates, partial orthogonality, NP-dimensionality — regime markers in LeanWiki; full source theorems pending.
 - Zhang (2015), Zhang–Li, Winkler, Bertsimas–Popescu and Lindsay: Bernstein/tauberian tools, generalized moment geometry and mixture likelihood learning. Distinguish source theorems from formalized fragments and prescribed rates from learned rates.
 - Fan–Xue–Zou, Hjort–Pollard, Bickel–Ritov–Tsybakov, Dempster–Laird–Rubin, Wu, Zhou and van de Geer–Bühlmann–Zhou: support stability, beta-min, GEM and thresholded LASSO. Audit whether monotone sparsification is already known before making originality claims.
+- Donoho–Johnstone, Donoho, Butucea–Ndaoud–Stepanova–Tsybakov, She (TISP and GLM extensions), Blumensath–Davies, Ndaoud–Tsybakov and Qian–Field: noise thresholds, beta-min phase transitions, iterative identification and strong consistency. See the priority bibliography in `REFERENCES.md`.
 - Use LeanWiki for verified dependencies; see research/FRONTIER.md and research/REFERENCES.md. Inverse prior design and existence/characterization of admissible prior–learning-rule pairs are primary research directions. Fixed-prior impossibility and named-family examples provide supporting results. Diverging dimensionality is a separate extension track.
 
 ## Deliverables
