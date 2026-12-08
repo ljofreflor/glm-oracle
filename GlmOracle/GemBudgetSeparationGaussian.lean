@@ -5,6 +5,7 @@ Authors: glm-oracle
 -/
 import GlmOracle.GemBudgetSeparation
 import GlmOracle.EndogenousSeparationGaussian
+import GlmOracle.DataDrivenScales
 import Mathlib.Tactic
 
 /-!
@@ -24,6 +25,7 @@ namespace GlmOracle.GemBudgetSeparationGaussian
 open GlmOracle.GemBudgetSeparation
 open GlmOracle.EndogenousBetaMin
 open GlmOracle.EndogenousSeparationGaussian
+open GlmOracle.DataDrivenScales
 open LeanWikiLib.Optimization.SparsityBudget
 open LeanWikiLib.Probability.GaussianMax
 open MeasureTheory Filter Topology Real Finset
@@ -156,5 +158,174 @@ theorem tendsto_prob_monotoneDeletion_iid_of_betaMin_budget
     simp [hS_eq k, ExactSupportSeparation]
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le hTendSep' tendsto_const_nhds
     hle hCert_le_one
+
+/-! ## Concrete surplus-budget witness
+
+The pathwise budget hypothesis in
+`tendsto_prob_monotoneDeletion_iid_of_betaMin_budget` is discharged by a
+spike objective that awards the univ cost bound at a fixed reference
+`βold ≡ 0` and zero elsewhere. This is an exogenous GEM budget (not an
+EM iterate), but it inhabits the statistical coupling with an explicit `q`.
+-/
+
+/-- Spike objective: value `B` at `βold`, else `0`. -/
+noncomputable def spikeBudgetQ {p : ℕ} (B : ℝ) (βold : Fin p → ℝ) :
+    (Fin p → ℝ) → ℝ :=
+  fun β => if β = βold then B else 0
+
+theorem improvementBudget_spike_of_ne {p : ℕ} (B : ℝ)
+    (βold u : Fin p → ℝ) (hne : u ≠ βold) :
+    improvementBudget (spikeBudgetQ B βold) βold u = B := by
+  simp [improvementBudget, spikeBudgetQ, hne]
+
+/-- Univ cost bound as a concrete surplus at the zero reference. -/
+noncomputable def univSurplusBudget (n p : ℕ) (δ : ℝ) : ℝ :=
+  ((n : ℝ) / 2) * (p : ℝ) * (universalNoiseScale n p δ) ^ 2
+
+theorem univSurplusBudget_eq_univ_cost (n p : ℕ) (δ : ℝ) :
+    univSurplusBudget n p δ =
+      ((n : ℝ) / 2) * (p : ℝ) * (universalNoiseScale n p δ) ^ 2 :=
+  rfl
+
+/-- Inhabitation with `βold ≡ 0` and spike surplus equal to the univ cost.
+Requires that the soft-threshold pilot is not identically zero on the
+certificate event (automatic under nonempty active support + separation). -/
+theorem tendsto_prob_monotoneDeletion_iid_spikeBudget
+    (n p : ℕ → ℕ) (δ : ℝ) (hδ : 0 < δ)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (beta0 : (k : ℕ) → Fin (p k) → ℝ)
+    (S : (k : ℕ) → Finset (Fin (p k)))
+    (hS : ∀ k, (S k).Nonempty)
+    (hS_eq : ∀ k,
+      S k = ({j : Fin (p k) | beta0 k j ≠ 0} : Finset (Fin (p k))))
+    (hsupp : ∀ k j, j ∈ S k ↔ beta0 k j ≠ 0)
+    (hmargin : ∀ᶠ k in atTop,
+      2 * universalThresh n p δ k < betaMin (beta0 k) (S k) (hS k))
+    (hnez : ∀ k (ω : Fin (p k) → ℝ),
+      ExactSupportSeparation (fun j => beta0 k j + ω j)
+          (universalThresh n p δ k) (S k) →
+        (fun j => beta0 k j + ω j) ≠ fun _ => (0 : ℝ)) :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          monotoneDeletionCertificate (n k : ℝ)
+            (fun j => beta0 k j + ω j) (fun _ => (0 : ℝ))
+            (eligibleInactive (fun j => beta0 k j + ω j)
+              (universalThresh n p δ k) (S k))
+            (spikeBudgetQ (univSurplusBudget (n k) (p k) δ)
+              (fun _ => (0 : ℝ)))})
+      atTop (nhds (1 : ℝ)) := by
+  -- Reduce to the general pathwise-budget theorem on the separation event
+  -- by restricting attention to outcomes where separation holds (hence u≠0).
+  have hSep :=
+    endogenousSeparationGoalIndexed_iid_of_betaMin_margin n p δ hδ hn hp2
+      hp_top beta0 S hS hS_eq hsupp hmargin
+  obtain ⟨_, hTendSep⟩ := hSep
+  have hsub : ∀ k,
+      {ω : Fin (p k) → ℝ |
+          ExactSupportSeparation (fun j => beta0 k j + ω j)
+            (universalThresh n p δ k) (S k)} ⊆
+        {ω |
+          monotoneDeletionCertificate (n k : ℝ)
+            (fun j => beta0 k j + ω j) (fun _ => (0 : ℝ))
+            (eligibleInactive (fun j => beta0 k j + ω j)
+              (universalThresh n p δ k) (S k))
+            (spikeBudgetQ (univSurplusBudget (n k) (p k) δ)
+              (fun _ => (0 : ℝ)))} := by
+    intro k ω hsep
+    have hne := hnez k ω hsep
+    have hbud :
+        ((n k : ℝ) / 2) * (p k : ℝ) * (universalThresh n p δ k) ^ 2 ≤
+          improvementBudget
+            (spikeBudgetQ (univSurplusBudget (n k) (p k) δ)
+              (fun _ => (0 : ℝ)))
+            (fun _ => (0 : ℝ))
+            (fun j => beta0 k j + ω j) := by
+      have ht : universalThresh n p δ k = universalNoiseScale (n k) (p k) δ := by
+        simp [universalThresh, universalNoiseScale]
+      rw [improvementBudget_spike_of_ne _ _ _ hne, univSurplusBudget, ht]
+    exact monotoneDeletionCertificate_of_separation_budget_univ
+      (n k : ℝ) (fun j => beta0 k j + ω j) (fun _ => (0 : ℝ))
+      (universalThresh n p δ k) (S k)
+      (spikeBudgetQ (univSurplusBudget (n k) (p k) δ) (fun _ => (0 : ℝ)))
+      (Nat.cast_nonneg _) hsep hbud
+  have hle : ∀ k,
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω | ExactSupportSeparation (fun j => beta0 k j + ω j)
+            (universalThresh n p δ k) (S k)} ≤
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω |
+            monotoneDeletionCertificate (n k : ℝ)
+              (fun j => beta0 k j + ω j) (fun _ => (0 : ℝ))
+              (eligibleInactive (fun j => beta0 k j + ω j)
+                (universalThresh n p δ k) (S k))
+              (spikeBudgetQ (univSurplusBudget (n k) (p k) δ)
+                (fun _ => (0 : ℝ)))} :=
+    fun k => measureReal_mono (hsub k)
+  have hle1 : ∀ k,
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω |
+            monotoneDeletionCertificate (n k : ℝ)
+              (fun j => beta0 k j + ω j) (fun _ => (0 : ℝ))
+              (eligibleInactive (fun j => beta0 k j + ω j)
+                (universalThresh n p δ k) (S k))
+              (spikeBudgetQ (univSurplusBudget (n k) (p k) δ)
+                (fun _ => (0 : ℝ)))} ≤ 1 := by
+    intro k
+    haveI : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    exact measureReal_le_one
+  have hTendSep' :
+      Tendsto (fun k =>
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω | ExactSupportSeparation (fun j => beta0 k j + ω j)
+            (universalThresh n p δ k) (S k)})
+        atTop (nhds 1) := by
+    refine (tendsto_congr fun k => ?_).mp hTendSep
+    simp [hS_eq k, ExactSupportSeparation]
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le hTendSep' tendsto_const_nhds
+    hle hle1
+
+/-- Nonempty active support + separation ⇒ pilot is not the zero vector. -/
+theorem ne_zero_of_separation_nonempty {p : ℕ}
+    (u : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p)) (hS : S.Nonempty)
+    (hsep : ExactSupportSeparation u b S) :
+    u ≠ fun _ => (0 : ℝ) := by
+  intro hu
+  obtain ⟨j, hj⟩ := hS
+  have : b < |u j| := hsep.2.2 j hj
+  have : b < 0 := by simpa [hu] using this
+  exact (not_lt_of_ge hsep.1 this).elim
+
+/-- Spike-budget inhabitation with the automatic `u ≠ 0` witness. -/
+theorem tendsto_prob_monotoneDeletion_iid_spikeBudget'
+    (n p : ℕ → ℕ) (δ : ℝ) (hδ : 0 < δ)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (beta0 : (k : ℕ) → Fin (p k) → ℝ)
+    (S : (k : ℕ) → Finset (Fin (p k)))
+    (hS : ∀ k, (S k).Nonempty)
+    (hS_eq : ∀ k,
+      S k = ({j : Fin (p k) | beta0 k j ≠ 0} : Finset (Fin (p k))))
+    (hsupp : ∀ k j, j ∈ S k ↔ beta0 k j ≠ 0)
+    (hmargin : ∀ᶠ k in atTop,
+      2 * universalThresh n p δ k < betaMin (beta0 k) (S k) (hS k)) :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          monotoneDeletionCertificate (n k : ℝ)
+            (fun j => beta0 k j + ω j) (fun _ => (0 : ℝ))
+            (eligibleInactive (fun j => beta0 k j + ω j)
+              (universalThresh n p δ k) (S k))
+            (spikeBudgetQ (univSurplusBudget (n k) (p k) δ)
+              (fun _ => (0 : ℝ)))})
+      atTop (nhds (1 : ℝ)) :=
+  tendsto_prob_monotoneDeletion_iid_spikeBudget n p δ hδ hn hp2 hp_top
+    beta0 S hS hS_eq hsupp hmargin fun k ω hsep =>
+      ne_zero_of_separation_nonempty _ _ _ (hS k) hsep
 
 end GlmOracle.GemBudgetSeparationGaussian

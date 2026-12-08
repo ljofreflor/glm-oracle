@@ -70,6 +70,11 @@
   (Null + βmin + misspec + pilot-inflated + two-point EmWeight closed;
   active-pilot min concentration closed; ECME rule + GEM coupling closed.)
 
+### Newly closed (spike GEM budget witness)
+- `spikeBudgetQ` / `improvementBudget_spike_of_ne`.
+- `tendsto_prob_monotoneDeletion_iid_spikeBudget'`: concrete exogenous
+  surplus inhabiting in-prob GEM coupling under βmin.
+
 ### Newly closed (active-pilot envelope)
 - `activePilotMin` / `activePilotMin_gt_of_separation`.
 - `activeTarget_lt_n_mul_activePilotMin_of_separation`.
