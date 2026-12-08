@@ -98,8 +98,24 @@ New literature acquisition queue in `REFERENCES.md`: Donoho–Johnstone and Dono
 
 No new statistical theorem is claimed by this update. Verify the source hypotheses, noise scaling, risk versus exact selection, and dependence on true sparsity.
 
+## Intrinsic hierarchical thresholding (RQ8 / C10; priority)
+
+The desired hard/soft selection operator should be induced by a proper hierarchy and its EM/ECM augmentation, not added after the M-step. The monotone-deletion GEM remains a benchmark.
+
+| Target | Status |
+| --- | --- |
+| Ordinary conditional Laplace-rate augmentation yields weighted-L1 only | analytical, formalize exact scope |
+| Normalized mixed-measure latent (rate, activation cost) witness and genuine EM inequality | analytical, pending Lean |
+| Exact orthogonal intrinsic hard/soft M-step, ties and reactivation | analytical, pending Lean |
+| Mixed-reference MAP semantics and comparison with integrated model probabilities | open |
+| Continuous marginal scalar threshold, positive gap and ECME monotonicity | analytical threshold formula; characterization open |
+| Data-driven learning of intrinsic threshold and shrinkage rates, finite optima | open |
+| Donoho/beta-min calibration, support consistency and active oracle normality | open |
+| Audit overlap with EMVS / Spike-and-Slab LASSO / GLM EM coordinate descent | pending |
+
 ## Next proof obligations
 
+0. Prioritize RQ8: derive and characterize intrinsic threshold-producing hierarchical representations; verify the mixed-measure witness and continuous alternative, then study actual hyperparameter learning. Do not treat the earlier post-M-step sparsification as the final algorithm.
 1. Correct statistical learning interfaces, random-pilot/growing-dimension semantics, and scope of theorem claims; eliminate vacuous markers.
 2. Prove the orthogonal deletion-cost identity, then the multivariate Bregman identity and GEM monotonicity under a common E-step.
 3. Prove the maximum-cardinality deletion rule in orthogonal design, sufficient improvement, summability and approximate fixed-point transfer. Analyze monotonicity-only stagnation and inherited impossibility.
@@ -110,4 +126,4 @@ No new statistical theorem is claimed by this update. Verify the source hypothes
 8. Construct and analyze an actual data-driven prior learning rule that attains the admissible region, rather than merely supplying a certificate for given scales.
 9. Compare ordinary and thresholded EM empirically on matched datasets with objective/KKT diagnostics. Report only executed experiments.
 
-See `QUESTION.md` (RQ1–RQ7) and `CONJECTURES.md` (C1–C9) for the scientific specification. The primary unresolved problem remains a proper prior–learning pair yielding full oracle properties.
+See `QUESTION.md` (RQ1–RQ8) and `CONJECTURES.md` (C1–C10) for the scientific specification. The primary unresolved problem remains a proper prior–learning pair yielding full oracle properties.
