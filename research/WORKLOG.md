@@ -65,12 +65,16 @@
 ### Still open
 - Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; endogenous
   (iteration-dependent) GEM budgets beyond exogenous univ lower bounds.
-- Data-dependent EM/EB `EmWeightConcentrationGoalInProb`; active-B learning;
+- Two-point EM/EB `EmWeightConcentrationGoalInProb`; active-B learning;
   general-measure `w'=−Var`.
-  (Null + βmin + constant misspec `κ̂≠κ` in-prob EmWeight closed; estimated-scale
+  (Null + βmin + misspec + pilot-inflated data-dep EmWeight closed; estimated-scale
   ECME rule closed; det. + in-prob GEM budget–separation coupling closed.)
 - RQ8 continuous/general-measure observed EM; hyperparameter learning.
   (Finite `(λ,c)` observed mono closed in LeanWiki `MixedMeasureEM`.)
+
+### Newly closed (data-dependent EmWeight)
+- `EmWeightDataDependentGaussian.emWeightConcentrationGoalInProb_dataDep_iid`:
+  `λ̂ⱼ=κ n(t+α|ωⱼ|)` with `0<α<1−1/κ` under `βmin>(κ+1+κα)t`.
 
 ### Newly closed (in-prob GEM budget coupling)
 - `eligibleDeletionCost_le_p_mul_sq` / `_of_separation_budget_univ`.
