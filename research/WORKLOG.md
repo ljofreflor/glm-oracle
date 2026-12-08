@@ -92,6 +92,8 @@
 - `GemBudgetSeparation.improvementBudget_pilot_to_zero_eq` /
   `_nonneg` / `_ge_half`: when `|Zⱼ| ≤ wⱼ/n`, pilot→0 orthogonal
   improvement budget is ≥ `(1/2) Σ wⱼ|Zⱼ|`.
+- `monotoneDeletionCertificate_of_pilot_to_zero`: first EM iterate on a
+  fully soft-thresholded-to-zero design yields a GEM certificate (cost 0).
 
 ### Newly closed (large-H certificate Lip obstruction)
 - `EmWeightCertificateObstruction.mkCertificate_L_le_quarter_H` /

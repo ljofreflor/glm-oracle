@@ -209,4 +209,28 @@ theorem improvementBudget_pilot_to_zero_ge_half
     linarith [hleft, hright, hterm]
   linarith [hrew]
 
+/-- After a soft-threshold M-step that zeros every coordinate, the eligible
+inactive deletion cost about `u = 0` vanishes, so the pilot→0 surplus yields
+a trivial monotone GEM certificate (first EM iterate on a fully inactive
+soft-threshold design). -/
+theorem monotoneDeletionCertificate_of_pilot_to_zero
+    {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p))
+    (hn : 0 < n) (hw : ∀ j, 0 ≤ w j)
+    (hle : ∀ j, |Z j| ≤ w j / n)
+    (hsep : ExactSupportSeparation Z b S) :
+    let q := auxObj (orthogonalQuadratic n Z) w
+    let u : Fin p → ℝ := fun _ => 0
+    monotoneDeletionCertificate n u Z (eligibleInactive Z b S) q := by
+  intro q u
+  -- With u = 0, every eligible coordinate has u j = 0, so deletion cost is 0.
+  have hcost : orthogonalDeletionCost n u (eligibleInactive Z b S) = 0 := by
+    dsimp [orthogonalDeletionCost, u]
+    simp
+  have hbud := improvementBudget_pilot_to_zero_nonneg n Z w hn hw hle
+  dsimp [monotoneDeletionCertificate]
+  -- need cost ≤ budget; cost = 0 ≤ budget
+  have : 0 ≤ improvementBudget q Z u := by
+    simpa [q, u] using hbud
+  linarith [hcost]
+
 end GlmOracle.GemBudgetSeparation
