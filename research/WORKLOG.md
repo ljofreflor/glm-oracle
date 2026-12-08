@@ -65,12 +65,18 @@
 ### Still open
 - Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; endogenous
   (iteration-dependent) GEM budgets beyond exogenous univ lower bounds.
-- Two-point EM/EB `EmWeightConcentrationGoalInProb`; active-B learning;
-  general-measure `w'=−Var`.
-  (Null + βmin + misspec + pilot-inflated data-dep EmWeight closed; estimated-scale
-  ECME rule closed; det. + in-prob GEM budget–separation coupling closed.)
+- Learned `(L,H,q)` / ECME-mixer `EmWeightConcentrationGoalInProb`; active-B
+  learning; general-measure `w'=−Var`.
+  (Null + βmin + misspec + pilot-inflated + shape-normalized two-point EmWeight
+  closed; estimated-scale ECME rule closed; det. + in-prob GEM coupling closed.)
 - RQ8 continuous/general-measure observed EM; hyperparameter learning.
   (Finite `(λ,c)` observed mono closed in LeanWiki `MixedMeasureEM`.)
+
+### Newly closed (shape-normalized two-point EmWeight)
+- `EmWeightTwoPointGaussian.emWeightConcentrationGoalInProb_twoPoint_iid`:
+  `λ*_j=κ n t·φ(|βⱼ|)/φ(0)`, `λ̂ⱼ=κ n t·φ(|Zⱼ|)/φ(0)` with
+  `φ=twoPointWeight L H q`, under `noiseScaleFitsLip` and strengthened βmin.
+- Axiom audit: propext / Classical.choice / Quot.sound only.
 
 ### Newly closed (data-dependent EmWeight)
 - `EmWeightDataDependentGaussian.emWeightConcentrationGoalInProb_dataDep_iid`:

@@ -97,15 +97,16 @@ Deterministic core: `AdmissibleWeightRegion` preserves support without
 Indexed packaging and true-support transfer are available via
 `IndexedSoftThresholdExperimentGrows` /
 `EmWeightConcentrationGoalInProb`. Null, nonempty-support, constant
-misspecification, and pilot-inflated data-dependent iid Gaussian
-inhabitations are **proved**
+misspecification, pilot-inflated, and shape-normalized two-point iid
+Gaussian inhabitations are **proved**
 (`emWeightConcentrationGoalInProb_null_iid`;
 `emWeightConcentrationGoalInProb_betaMin_iid`;
 `emWeightConcentrationGoalInProb_misspec_iid`;
-`emWeightConcentrationGoalInProb_dataDep_iid` for
-`λ̂ⱼ=κ n(t+α|ωⱼ|)`). Two-point EM/EB weights remain **open**.
-Pathwise `EmWeightConcentrationGoal` is over-strong for unbounded
-Gaussian pilots (P0 correction).
+`emWeightConcentrationGoalInProb_dataDep_iid`;
+`emWeightConcentrationGoalInProb_twoPoint_iid` under `noiseScaleFitsLip`).
+Data-learned `(L,H,q)` / ECME mixers remain **open**. Pathwise
+`EmWeightConcentrationGoal` is over-strong for unbounded Gaussian pilots
+(P0 correction).
 Soft-threshold support equality with an arbitrary reference is **not**
 oracle recovery of `Sₙ`. Fixed-`Z` algorithmic path closed by
 `EmIterateSupport.eventually_support_eq_of_emCoord_contraction`.

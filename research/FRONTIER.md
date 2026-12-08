@@ -45,7 +45,7 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Concrete scales → two-point certificate | **proved** | `ConcreteLearning.mkCertificate` / `learnedWeight_meets_*` (feasibility map, **not** EB) |
 | Stricter estimated scales ⇒ true targets | **proved** | `learnedWeight_meets_true_of_stricter_scales` (reduces learning to scale estimation) |
 | Data-driven scale interface (EM/ECME) | **defined + inactive half** | `DataDrivenScales`: `P(pilotMax ≤ universal)→1` and `P(n·pilotMax ≤ Â_univ)→1` under iid Gaussians; active-scale concentration / full `ConcreteLearningRule` open |
-| EM weight concentration in region | **in-prob null/βmin/misspec/pilot-inflated inhabited**; two-point EM/EB open | `…_null_iid` / `_betaMin_iid` / `_misspec_iid` / `_dataDep_iid` (`λ̂ⱼ=κ n(t+α|ωⱼ|)`); pathwise goal over-strong for Gaussians (P0 fix) |
+| EM weight concentration in region | **in-prob null/βmin/misspec/pilot-inflated/two-point inhabited**; learned `(L,H,q)` open | `…_null_iid` / `_betaMin_iid` / `_misspec_iid` / `_dataDep_iid` / `_twoPoint_iid` (shape-normalized `φ=twoPointWeight`); pathwise goal over-strong for Gaussians (P0 fix) |
 | GEM deletion budget under separation | **proved** (det. + in-prob under pathwise univ budget) | `monotoneDeletionCertificate_of_separation_budget(_univ)`; `tendsto_prob_monotoneDeletion_iid_of_betaMin_budget` |
 | Bridge: β-convergence ⇒ weight hypothesis | **proved** | `EmWeightBridge.emWeightConcentrationHypothesis_of_coef_tendsto` |
 | Lipschitz pilot→weight error transfer | **proved** | `uniformWeightError_le/lt_of_uniformPilotError*` (Popoviciu Lip) |
@@ -144,7 +144,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 ## Next proof obligations
 
 0. Prioritize RQ8: derive and characterize intrinsic threshold-producing hierarchical representations; verify the mixed-measure witness and continuous alternative, then study actual hyperparameter learning. Do not treat post-M-step sparsification as the final algorithm.
-1. Extend `EmWeightConcentrationGoalInProb` from pilot-inflated weights to two-point EM/EB weights (Lipschitz pilot→weight / ECME scales).
+1. Extend `EmWeightConcentrationGoalInProb` from fixed-shape two-point weights to data-learned `(L,H,q)` / ECME scale mixers.
 1b. Couple GEM certificates to endogenous (iteration-dependent) improvement budgets rather than exogenous univ lower bounds.
 2. ~~Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation`~~ **done** for ECME estimated scales (`DataDrivenLearning`); prove true-scale consistency via stricter estimation (`learnedWeight_meets_true_of_stricter_scales` + active-scale concentration).
 3. ~~Inhabit `InactiveGaussianLawGoal`~~ **done** (`InactiveGaussianLawGoal_holds`).
