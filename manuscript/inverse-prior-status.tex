@@ -208,7 +208,10 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   Finite-mixer observed-likelihood EM monotonicity after the intrinsic
   hard/soft M-step is proved
   (\texttt{MixedMeasureEM.observedLogLik\_mono\_of\_intrinsicHardSoft\_mstep});
-  continuous/general-measure EM and hyperparameter learning remain open.
+  truncated Finset-support variational mono is proved
+  (\texttt{variational\_mono\_of\_intrinsicHardSoft\_finset\_support}).
+  Continuous/general-measure exact observed mono and hyperparameter learning
+  remain open.
 
   \item \textbf{Finite-mixer Lipschitz / prior restriction.}
   Discrete Laplace-rate mixers satisfy
@@ -231,22 +234,21 @@ Fan--Xue--Zou folded-concave vanishing derivatives do not apply verbatim to
 strictly positive Laplace-mixture weights.
 
 \section{Open}
-Extend \texttt{EmWeightConcentrationGoalInProb} beyond fixed-shape
-two-point weights
-(\texttt{\_null\_iid}, \texttt{\_betaMin\_iid}, \texttt{\_misspec\_iid},
-\texttt{\_dataDep\_iid}, \texttt{\_twoPoint\_iid})
-to large-H Lip-compatible data-learned mixers
-(\texttt{learnHyper\_eq\_univ\_of\_pilotMax\_le} and
-\texttt{ebConsistencyGoal\_holds} closed; NPMLE open);
-signal-dependent $\widehat B$
+Large-H certificate EmWeight remains blocked
+(Popoviciu fit fails when $n t^2\to\infty$; tilted zero-envelope also fails for
+the $H{=}2A$ branch because $q_{\mathrm{Lo}}$ explodes).
+Scale-learned fixed-shape EmWeight is inhabited
+(\texttt{emWeightConcentrationGoalInProb\_scaleLearned\_iid});
+\texttt{learnHyper\_eq\_univ\_of\_pilotMax\_le} and
+\texttt{ebConsistencyGoal\_holds} closed; NPMLE open.
+Signal-dependent $\widehat B$
 (active-pilot envelope closed:
-\texttt{tendsto\_prob\_activePilotMin\_gt\_universal\_iid});
-
-endogenous (iteration-dependent) GEM budgets
-(in-probability univ-budget coupling closed:
-\texttt{tendsto\_prob\_monotoneDeletion\_iid\_of\_betaMin\_budget});
-full $(\beta,\theta)$ EM contractivity; Winkler extremes;
-general-measure $w'=-\mathrm{Var}$; nonlinear GLM score gaps.
+\texttt{tendsto\_prob\_activePilotMin\_gt\_universal\_iid}).
+First soft-threshold pilot$\to$0 GEM surplus closed
+(\texttt{improvementBudget\_pilot\_to\_zero\_*});
+multi-iterate endogenous GEM budgets and continuous/general-measure exact
+observed EM mono remain open; full $(\beta,\theta)$ EM contractivity;
+Winkler extremes; general-measure $w'=-\mathrm{Var}$; nonlinear GLM score gaps.
 
 \section{Numerical checks (executed)}
 Orthogonal deletion identity and general-design Bregman identity hold to
