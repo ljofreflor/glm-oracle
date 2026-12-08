@@ -105,6 +105,41 @@
   `endogenousSeparationGoalIndexed_iid_of_betaMin_margin` under homogeneous
   `κ n t` weights (`1 < κ`); axioms propext/choice/Quot.sound only.
 
+### Newly closed (near-gap pathwise EmWeight)
+- `twoPointWeight_diff_le_gap`: diameter `|φ(t₁)−φ(t₂)| ≤ H−L`.
+- `weightError_le_of_pilotError_nearGap` /
+  `admissible_of_pilotError_nearGap`: shape-normalized EmWeight under
+  `H ≤ A+1/t`, with inactive error `≤1/t` and active diameter `H−L`
+  (beta-min threshold `(κ+1)t + max(1/(nt),(H−L)/n)`).
+  In-prob packaging and constructive near-gap feasibility still open.
+
+### Newly closed (tilted-odds emptiness + near-gap inactive margin)
+- `tiltedOdds_gt_sep_envelope`: every two-point certificate satisfies
+  `q H/L > (A−B) r e exp((A−B)r)`; controlled odds `≤1/4` is empty once the
+  envelope exceeds `1/4` (`not_tiltedOdds_le_quarter_of_*`).
+- `nearGapH = A+1/r`; `twoPointWeight_diff_le_nearGapH`: inactive increment
+  `≤ 1/r` on `[0,r]`.
+- `nearGap_scaled_error_le_inv_t` / `nearGap_inv_t_lt_inactive_slack`:
+  shape-normalized inactive error `≤1/t` beats slack `(κ−1) n t` when
+  `(κ−1) n t² > 1`. Active-branch near-gap EmWeight still open.
+
+### Newly closed (frozen-weight multi-iterate GEM)
+- `improvementBudget_to_soft_nonneg`: soft-threshold M-step improves
+  orthogonal weighted-abs from an arbitrary previous iterate (frozen w).
+- `monotoneDeletionCertificate_of_separation_softThreshold_from`: under
+  separation + inactive floor, any previous vector yields a GEM certificate
+  for the soft-threshold M-step. Endogenous weight refresh still open.
+
+### Newly closed (controlled-odds tilted EmWeight)
+- LeanWiki `twoPointWeight_diff_le_tilted`: global nonnegative tilted Lip
+  `|φ(t₁)−φ(t₂)| ≤ (q H/L)(H−L)² |t₁−t₂|`.
+- `EmWeightTiltedOddsGaussian.admissible_of_pilotError_tiltedOdds` /
+  `referenceRecovers_of_pilotError_tiltedOdds` /
+  `emWeightConcentrationGoalInProb_tiltedOdds_iid`: shape-normalized
+  two-point EmWeight under `noiseScaleFitsTilted` (weaker than Popoviciu
+  whenever `q H/L ≤ 1/4`). Does **not** rescue `mkCertificate` odds.
+  Axioms: propext/choice/Quot.sound only.
+
 ### Newly closed (large-H certificate Lip obstruction)
 - `EmWeightCertificateObstruction.mkCertificate_L_le_quarter_H` /
   `twoPointLip_mkCertificate_ge_H_sq` /

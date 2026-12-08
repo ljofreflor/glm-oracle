@@ -118,6 +118,18 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   necessary prior condition.
   Lean: \texttt{PriorSensitivity.rate\_gap\_lt\_of\_stability\_budget}.
 
+  \item \textbf{Controlled-odds tilted EmWeight (conditional, empty on oracle scales).}
+  When $qH/L\le 1/4$, the tilted Lip $(qH/L)(H-L)^2$ beats Popoviciu and
+  inhabits EmWeight concentration. But every two-point certificate satisfies
+  $qH/L>(A-B)re\exp((A-B)r)$, so the hypothesis is empty on universal oracle
+  scales.   Near-gap pathwise EmWeight is closed under $H\le A+1/t$: inactive error
+  $\le 1/t$, active diameter $H-L$, with beta-min threshold
+  $(\kappa+1)t+\max(1/(nt),(H-L)/n)$. In-probability packaging and
+  constructive near-gap feasibility ($q_{\mathrm{Lo}}\le q_{\mathrm{Hi}}$)
+  remain open.
+  Lean: \texttt{admissible\_of\_pilotError\_nearGap},
+  \texttt{tiltedOdds\_gt\_sep\_envelope}.
+
   \item \textbf{Probabilistic uniform transfer (orthogonal soft-threshold).}
   $P(\widehat\lambda\in\mathrm{AdmissibleWeightRegion})\to 1$ implies
   soft-threshold support equality with the reference; with pathwise reference
@@ -187,7 +199,11 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   inhabited by GaussianMax EV, yielding indexed endogenous separation under
   eventual $\beta_{\min}>2t_n$
   (\texttt{endogenousSeparationGoalIndexed\_iid\_of\_betaMin\_margin}).
-  GEM budget coupling remains open.
+  Soft-threshold GEM certificates under separation are closed in probability
+  (\texttt{tendsto\_prob\_monotoneDeletion\_iid\_softThreshold}); frozen-weight
+  multi-iterate surplus is closed
+  (\texttt{monotoneDeletionCertificate\_of\_separation\_softThreshold\_from});
+  endogenous weight-refresh GEM budgets remain open.
 
   \item \textbf{Intrinsic hard/soft M-step (RQ8 algebraic core).}
   For $f(b)=(a/2)(Z-b)^2+w|b|+g\,1_{\{b\neq 0\}}$ with $a>0$, $w,g\ge 0$,
@@ -244,10 +260,12 @@ Scale-learned fixed-shape EmWeight is inhabited
 Signal-dependent $\widehat B$
 (active-pilot envelope closed:
 \texttt{tendsto\_prob\_activePilotMin\_gt\_universal\_iid}).
-First soft-threshold pilot$\to$0 GEM surplus closed
-(\texttt{improvementBudget\_pilot\_to\_zero\_*});
-multi-iterate endogenous GEM budgets and continuous/general-measure exact
-observed EM mono remain open; full $(\beta,\theta)$ EM contractivity;
+First soft-threshold pilot$\to$0 / softThreshold-under-separation GEM surplus
+closed (including frozen-weight multi-iterate and in-prob softThreshold);
+controlled-odds tilted EmWeight inhabited under $qH/L\le 1/4$.
+Still open: large-$H$ \texttt{mkCertificate} EmWeight; signal-dependent
+$\widehat B$; endogenous weight-refresh GEM; continuous/general-measure exact
+observed EM mono; NPMLE consistency; full $(\beta,\theta)$ contractivity;
 Winkler extremes; general-measure $w'=-\mathrm{Var}$; nonlinear GLM score gaps.
 
 \section{Numerical checks (executed)}

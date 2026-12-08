@@ -224,40 +224,43 @@ theorem softThresholdObj_scaled_eq
   rw [this]
   field_simp [hn]
 
-/-- Pilot→soft-threshold improvement budget is nonnegative (coordinatewise
-proximal optimality). -/
-theorem improvementBudget_pilot_to_soft_nonneg
-    {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ) (hn : 0 < n)
+/-- Soft-threshold M-step improves the orthogonal weighted-abs objective from
+an arbitrary previous iterate (frozen weights; coordinatewise proximal
+optimality). -/
+theorem improvementBudget_to_soft_nonneg
+    {p : ℕ} (n : ℝ) (Z w βold : Fin p → ℝ) (hn : 0 < n)
     (hw : ∀ j, 0 ≤ w j) :
     let q := auxObj (orthogonalQuadratic n Z) w
     let u := softThresholdMStep n Z w hn.ne'
-    0 ≤ improvementBudget q Z u := by
+    0 ≤ improvementBudget q βold u := by
   intro q u
   have hn0 : n ≠ 0 := hn.ne'
   have hterm : ∀ j,
       softThresholdObj (w j / n) (Z j) (u j) ≤
-        softThresholdObj (w j / n) (Z j) (Z j) :=
+        softThresholdObj (w j / n) (Z j) (βold j) :=
     fun j => by
       dsimp [u, softThresholdMStep]
       exact softThreshold_is_minimizer (w j / n) (Z j)
-        (div_nonneg (hw j) hn.le) (Z j)
+        (div_nonneg (hw j) hn.le) (βold j)
   have hsum :
       ∑ j, n * softThresholdObj (w j / n) (Z j) (u j) ≤
-        ∑ j, n * softThresholdObj (w j / n) (Z j) (Z j) :=
+        ∑ j, n * softThresholdObj (w j / n) (Z j) (βold j) :=
     sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hterm j) hn.le
-  have hqZ' :
-      q Z = ∑ j, ((n / 2) * (Z j - Z j) ^ 2 + w j * |Z j|) := by
+  have hqOld' :
+      q βold = ∑ j, ((n / 2) * (βold j - Z j) ^ 2 + w j * |βold j|) := by
     dsimp [q, auxObj, weightedAbsObj, orthogonalQuadratic]
     simp [sum_add_distrib, ← mul_sum]
   have hqU' :
       q u = ∑ j, ((n / 2) * (u j - Z j) ^ 2 + w j * |u j|) := by
     dsimp [q, auxObj, weightedAbsObj, orthogonalQuadratic]
     simp [sum_add_distrib, ← mul_sum]
-  have hZterm : ∀ j,
-      (n / 2) * (Z j - Z j) ^ 2 + w j * |Z j| =
-        n * softThresholdObj (w j / n) (Z j) (Z j) := by
+  have hOldTerm : ∀ j,
+      (n / 2) * (βold j - Z j) ^ 2 + w j * |βold j| =
+        n * softThresholdObj (w j / n) (Z j) (βold j) := by
     intro j
-    simpa using (softThresholdObj_scaled_eq n (Z j) (Z j) (w j) hn0).symm
+    have : (βold j - Z j) ^ 2 = (Z j - βold j) ^ 2 := by ring
+    simpa [this] using
+      (softThresholdObj_scaled_eq n (Z j) (βold j) (w j) hn0).symm
   have hUterm : ∀ j,
       (n / 2) * (u j - Z j) ^ 2 + w j * |u j| =
         n * softThresholdObj (w j / n) (Z j) (u j) := by
@@ -265,13 +268,23 @@ theorem improvementBudget_pilot_to_soft_nonneg
     have : (u j - Z j) ^ 2 = (Z j - u j) ^ 2 := by ring
     simpa [this] using
       (softThresholdObj_scaled_eq n (Z j) (u j) (w j) hn0).symm
-  have hqZ'' : q Z = ∑ j, n * softThresholdObj (w j / n) (Z j) (Z j) := by
-    rw [hqZ']; exact sum_congr rfl fun j _ => hZterm j
+  have hqOld'' :
+      q βold = ∑ j, n * softThresholdObj (w j / n) (Z j) (βold j) := by
+    rw [hqOld']; exact sum_congr rfl fun j _ => hOldTerm j
   have hqU'' : q u = ∑ j, n * softThresholdObj (w j / n) (Z j) (u j) := by
     rw [hqU']; exact sum_congr rfl fun j _ => hUterm j
   dsimp [improvementBudget]
-  rw [hqZ'', hqU'']
+  rw [hqOld'', hqU'']
   linarith [hsum]
+
+/-- Pilot→soft-threshold improvement budget is nonnegative. -/
+theorem improvementBudget_pilot_to_soft_nonneg
+    {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ) (hn : 0 < n)
+    (hw : ∀ j, 0 ≤ w j) :
+    let q := auxObj (orthogonalQuadratic n Z) w
+    let u := softThresholdMStep n Z w hn.ne'
+    0 ≤ improvementBudget q Z u :=
+  improvementBudget_to_soft_nonneg n Z w Z hn hw
 
 /-- After a soft-threshold M-step that zeros every coordinate, the eligible
 inactive deletion cost about `u = 0` vanishes, so the pilot→0 surplus yields
@@ -298,18 +311,18 @@ theorem monotoneDeletionCertificate_of_pilot_to_zero
   linarith [hcost]
 
 /-- If the soft-threshold M-step already zeros every inactive coordinate, the
-eligible deletion set about `u` is empty (no inactive nonzero), so the
-pilot→soft surplus yields a GEM certificate under separation. -/
-theorem monotoneDeletionCertificate_of_softThreshold_inactive_zero
-    {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p))
+eligible deletion set about `u` is empty, so any previous iterate's surplus
+to the soft-threshold M-step yields a GEM certificate. -/
+theorem monotoneDeletionCertificate_of_softThreshold_inactive_zero_from
+    {p : ℕ} (n : ℝ) (Z w βold : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p))
     (hn : 0 < n) (hw : ∀ j, 0 ≤ w j)
-    (hsep : ExactSupportSeparation Z b S)
+    (_hsep : ExactSupportSeparation Z b S)
     (hzero : ∀ j, j ∉ S → softThreshold (w j / n) (Z j) = 0) :
     let q := auxObj (orthogonalQuadratic n Z) w
     let u := softThresholdMStep n Z w hn.ne'
-    monotoneDeletionCertificate n u Z (eligibleInactive u b S) q := by
+    monotoneDeletionCertificate n u βold (eligibleInactive u b S) q := by
   intro q u
-  have hbud := improvementBudget_pilot_to_soft_nonneg n Z w hn hw
+  have hbud := improvementBudget_to_soft_nonneg n Z w βold hn hw
   have helig : ∀ j, ¬ eligibleInactive u b S j := by
     intro j hj
     have hS : j ∉ S := hj.1
@@ -321,8 +334,20 @@ theorem monotoneDeletionCertificate_of_softThreshold_inactive_zero
     dsimp [orthogonalDeletionCost]
     simp [helig]
   dsimp [monotoneDeletionCertificate]
-  have : 0 ≤ improvementBudget q Z u := by simpa [q, u] using hbud
+  have : 0 ≤ improvementBudget q βold u := by simpa [q, u] using hbud
   linarith [hcost]
+
+/-- Pilot specialization of the frozen-weight soft-threshold GEM certificate. -/
+theorem monotoneDeletionCertificate_of_softThreshold_inactive_zero
+    {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p))
+    (hn : 0 < n) (hw : ∀ j, 0 ≤ w j)
+    (hsep : ExactSupportSeparation Z b S)
+    (hzero : ∀ j, j ∉ S → softThreshold (w j / n) (Z j) = 0) :
+    let q := auxObj (orthogonalQuadratic n Z) w
+    let u := softThresholdMStep n Z w hn.ne'
+    monotoneDeletionCertificate n u Z (eligibleInactive u b S) q :=
+  monotoneDeletionCertificate_of_softThreshold_inactive_zero_from
+    n Z w Z b S hn hw hsep hzero
 
 /-- Under separation `|Zⱼ| ≤ b` off `S` and `b ≤ wⱼ/n` off `S`, the
 soft-threshold M-step zeros all inactive coordinates. -/
@@ -350,5 +375,20 @@ theorem monotoneDeletionCertificate_of_separation_softThreshold
     monotoneDeletionCertificate n u Z (eligibleInactive u b S) q :=
   monotoneDeletionCertificate_of_softThreshold_inactive_zero n Z w b S hn hw
     hsep (softThreshold_eq_zero_of_separation_le n Z w b S hn hw hsep hwb)
+
+/-- Second (or later) frozen-weight soft-threshold iterate: under separation and
+inactive weight floor, the soft-threshold M-step from any previous vector is a
+GEM certificate. Endogenous weight refresh remains open. -/
+theorem monotoneDeletionCertificate_of_separation_softThreshold_from
+    {p : ℕ} (n : ℝ) (Z w βold : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p))
+    (hn : 0 < n) (hw : ∀ j, 0 ≤ w j)
+    (hsep : ExactSupportSeparation Z b S)
+    (hwb : ∀ j, j ∉ S → b ≤ w j / n) :
+    let q := auxObj (orthogonalQuadratic n Z) w
+    let u := softThresholdMStep n Z w hn.ne'
+    monotoneDeletionCertificate n u βold (eligibleInactive u b S) q :=
+  monotoneDeletionCertificate_of_softThreshold_inactive_zero_from
+    n Z w βold b S hn hw hsep
+    (softThreshold_eq_zero_of_separation_le n Z w b S hn hw hsep hwb)
 
 end GlmOracle.GemBudgetSeparation

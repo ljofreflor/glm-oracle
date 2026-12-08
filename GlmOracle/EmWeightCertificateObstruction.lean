@@ -248,4 +248,91 @@ theorem mkCertificate_weight_diff_le_tilted
   simpa [tiltedLip] using
     twoPointWeight_diff_le_exp_gap_at_zero c.L c.H c.q τ hL hLH c.hq hτ
 
+/-! ## Controlled-odds emptiness on oracle scales
+
+Every two-point certificate satisfies
+`q H / L > (A−B) r e exp((A−B) r)`
+(`tiltedOdds_gt_sep_envelope`). For universal scales
+`A = κ n t`, `B = n t`, `r = t` this envelope is
+`(κ−1) n t² · e · exp((κ−1) n t²)`, which exceeds `1/4` as soon as
+`(κ−1) n t²` is moderately large. Hence the hypothesis
+`q H / L ≤ 1/4` of tilted EmWeight is empty on that regime: the local
+route past Popoviciu must use near-gap increments (`H−A`), not the
+zero-envelope tilted Lip.
+-/
+
+/-- Separation product for universal oracle scales. -/
+theorem trueScalesUniversal_sep_mul_r
+    (n p : ℕ) (δ κ : ℝ) [NeZero p]
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    let s := trueScalesUniversal n p δ κ hn hδ hκ
+    (s.A - s.B) * s.r = (κ - 1) * (n : ℝ) * universalNoiseScale n p δ ^ 2 := by
+  intro s
+  dsimp [s, trueScalesUniversal]
+  ring
+
+/-- Envelope lower bound rewritten on universal scales. -/
+theorem trueScalesUniversal_sep_envelope
+    (n p : ℕ) (δ κ : ℝ) [NeZero p]
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    let s := trueScalesUniversal n p δ κ hn hδ hκ
+    (s.A - s.B) * s.r * Real.exp 1 * exp ((s.A - s.B) * s.r) =
+      (κ - 1) * (n : ℝ) * universalNoiseScale n p δ ^ 2 * Real.exp 1 *
+        exp ((κ - 1) * (n : ℝ) * universalNoiseScale n p δ ^ 2) := by
+  intro s
+  have h := trueScalesUniversal_sep_mul_r n p δ κ hn hδ hκ
+  simp [s] at h ⊢
+  rw [h]
+
+/-- Once the universal separation product meets `u₀` with
+`u₀ e exp(u₀) ≥ 1/4`, no two-point certificate of those scales can satisfy
+the controlled-odds EmWeight hypothesis. -/
+theorem not_tiltedOdds_le_quarter_of_trueScalesUniversal
+    (n p : ℕ) (δ κ : ℝ) [NeZero p]
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ)
+    (c : TwoPointCertificate
+      (trueScalesUniversal n p δ κ hn hδ hκ).r
+      (trueScalesUniversal n p δ κ hn hδ hκ).d
+      (trueScalesUniversal n p δ κ hn hδ hκ).A
+      (trueScalesUniversal n p δ κ hn hδ hκ).B)
+    (henv : (1 : ℝ) / 4 ≤
+      (κ - 1) * (n : ℝ) * universalNoiseScale n p δ ^ 2 * Real.exp 1 *
+        exp ((κ - 1) * (n : ℝ) * universalNoiseScale n p δ ^ 2)) :
+    ¬ (c.q * c.H / c.L ≤ 1 / 4) := by
+  have hr : 0 < (trueScalesUniversal n p δ κ hn hδ hκ).r :=
+    (trueScalesUniversal n p δ κ hn hδ hκ).hr
+  refine not_tiltedOdds_le_quarter_of_sep_envelope c hr ?_
+  simpa [trueScalesUniversal_sep_envelope n p δ κ hn hδ hκ] using henv
+
+/-- If `φ(0) ≥ A = κ n t` and the near-gap drop is `≤ 1/t`, the resulting
+shape-normalized weight error is `≤ 1/t`. Compared with inactive slack
+`(κ−1) n t`, this is strict once `(κ−1) n t² > 1`. -/
+theorem nearGap_scaled_error_le_inv_t
+    (n : ℕ) (κ t A φ0 Δφ : ℝ) (hn : 0 < n) (_hκ : 0 < κ) (ht : 0 < t)
+    (hA : A = κ * (n : ℝ) * t) (hφ : A ≤ φ0) (hΔ : |Δφ| ≤ 1 / t) :
+    κ * (n : ℝ) * t / φ0 * |Δφ| ≤ 1 / t := by
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hApos : 0 < A := by rw [hA]; positivity
+  have hφ0 : 0 < φ0 := lt_of_lt_of_le hApos hφ
+  have hscale : κ * (n : ℝ) * t / φ0 ≤ 1 := by
+    have : κ * (n : ℝ) * t / φ0 ≤ A / φ0 := by
+      simp [hA]
+    have hle : A / φ0 ≤ 1 := (div_le_one hφ0).mpr hφ
+    exact le_trans this hle
+  calc
+    κ * (n : ℝ) * t / φ0 * |Δφ| ≤ 1 * |Δφ| :=
+      mul_le_mul_of_nonneg_right hscale (abs_nonneg _)
+    _ = |Δφ| := one_mul _
+    _ ≤ 1 / t := hΔ
+
+theorem nearGap_inv_t_lt_inactive_slack
+    (n : ℕ) (κ t : ℝ) (hn : 0 < n) (_hκ : 1 < κ) (ht : 0 < t)
+    (hprod : 1 < (κ - 1) * (n : ℝ) * t ^ 2) :
+    1 / t < (κ - 1) * (n : ℝ) * t := by
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  rw [div_lt_iff₀ ht]
+  have : 1 < (κ - 1) * (n : ℝ) * t * t := by
+    convert hprod using 1; ring
+  simpa [mul_assoc] using this
+
 end GlmOracle.EmWeightCertificateObstruction

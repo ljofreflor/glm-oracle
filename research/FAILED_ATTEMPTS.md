@@ -76,8 +76,14 @@ feasibility embedding.
 ## Tilted zero-envelope Lip for `H = 2A` certificates
 
 Tilted Lip `(q H / L)(H−L)²` beats Popoviciu only when `q H / L ≤ 1/4`
-(`tiltedLip_le_popoviciu_of_small_odds`). For `largeH = max(2A, …)` the
-`2A` branch dominates as `n t → ∞`, and
+(`tiltedLip_le_popoviciu_of_small_odds`). Controlled-odds EmWeight under that
+hypothesis is inhabited abstractly
+(`emWeightConcentrationGoalInProb_tiltedOdds_iid`), but the hypothesis is
+**empty on every oracle-scale two-point certificate**:
+`q H/L > (A−B) r e exp((A−B)r)` (`tiltedOdds_gt_sep_envelope`), which already
+exceeds `1/4` for universal scales once `(κ−1) n t²` is moderate. Replacing
+`largeH` by the near-gap `H=A+1/r` does not restore controlled odds. For
+`largeH = max(2A, …)` the `2A` branch dominates as `n t → ∞`, and
 `qLo = (L(A−L)/(H(H−A))) exp((H−L)r)` has
 `exp((H−L)r) ≳ exp(c n t²) → ∞`, so certificate odds explode and the
 zero-envelope tilted bound is *worse* than Popoviciu. Obstruction: need a

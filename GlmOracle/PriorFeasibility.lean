@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: glm-oracle
 -/
 import LeanWikiLib.Analysis.LaplaceTransform.Weight
+import LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
 
@@ -22,7 +23,8 @@ prescribed prior family.
 namespace GlmOracle.PriorFeasibility
 
 open LeanWikiLib.Analysis.LaplaceTransform.Weight
-open Real
+open LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
+open Real Set
 
 noncomputable def qLo (L H A r : ℝ) : ℝ :=
   (L * (A - L) / (H * (H - A))) * exp ((H - L) * r)
@@ -303,5 +305,507 @@ theorem admissible_nonempty_normalized
   have hnorm := certificate_induces_normalized_prior c
   exact ⟨c.L, c.H, c.q, c.hL, hnorm.2.1, c.hq, hnorm.2.2.2.2,
     certificate_satisfies_inactive c, certificate_satisfies_active c⟩
+
+/-! ## Near-gap certificates and tilted-odds obstruction
+
+The inactive odds threshold alone forces
+`q H / L ≥ ((A−L)/(H−A)) exp((H−L) r)`, minimized (over `H>A`) at
+`H = A + 1/r` with value `(A−L) r e exp((A−L) r)`. Combined with `L < B`,
+every two-point certificate satisfies
+`q H / L > (A−B) r e exp((A−B) r)`. On oracle scales this exceeds `1/4`,
+so the controlled-odds tilted EmWeight hypothesis is empty there.
+
+The near-gap high rate `H = A + 1/r` remains a feasible constructive
+alternative to `largeH` (when the odds interval is nonempty), and yields
+the sharp inactive weight increment `|φ(τ)−φ(0)| ≤ H−A` on `[0,r]`.
+-/
+
+/-- Algebraic identity for the inactive tilted-odds threshold. -/
+theorem qLo_mul_H_div_L
+    (L H A r : ℝ) (hL : 0 < L) (hAL : L < A) (hAH : A < H) :
+    qLo L H A r * H / L = (A - L) / (H - A) * exp ((H - L) * r) := by
+  have hH : 0 < H := lt_trans (lt_trans hL hAL) hAH
+  have hHA : 0 < H - A := sub_pos.mpr hAH
+  have hAL' : 0 < A - L := sub_pos.mpr hAL
+  simp only [qLo]
+  field_simp [hL.ne', hH.ne', hHA.ne', hAL'.ne']
+
+/-- `e^x / x ≥ e` for `x > 0` (minimum at `x = 1`). -/
+theorem exp_div_self_ge_e (x : ℝ) (hx : 0 < x) : Real.exp 1 ≤ exp x / x := by
+  have hxne : x ≠ 0 := hx.ne'
+  have h : x ≤ exp (x - 1) := by
+    have := Real.add_one_le_exp (x - 1)
+    linarith
+  have : Real.exp 1 * x ≤ exp x := by
+    calc
+      Real.exp 1 * x ≤ Real.exp 1 * exp (x - 1) :=
+        mul_le_mul_of_nonneg_left h (exp_pos _).le
+      _ = exp (1 + (x - 1)) := by rw [← exp_add]
+      _ = exp x := by ring_nf
+  exact (le_div_iff₀ hx).mpr this
+
+/-- Near-gap lower envelope of the inactive tilted-odds threshold. -/
+theorem qLo_mul_H_div_L_ge_nearGap
+    (L H A r : ℝ) (hL : 0 < L) (hAL : L < A) (hAH : A < H) (hr : 0 < r) :
+    (A - L) * r * Real.exp 1 * exp ((A - L) * r) ≤
+      qLo L H A r * H / L := by
+  have hδ : 0 < H - A := sub_pos.mpr hAH
+  have hc : 0 < A - L := sub_pos.mpr hAL
+  have hy : 0 < (H - A) * r := mul_pos hδ hr
+  have hid := qLo_mul_H_div_L L H A r hL hAL hAH
+  have hrew :
+      (A - L) / (H - A) * exp ((H - L) * r) =
+        (A - L) * r * exp ((A - L) * r) * (exp ((H - A) * r) / ((H - A) * r)) := by
+    have : (H - L) * r = (A - L) * r + (H - A) * r := by ring
+    rw [this, exp_add]
+    field_simp [hδ.ne', hr.ne', hy.ne']
+  have hmin := exp_div_self_ge_e ((H - A) * r) hy
+  have hnn : 0 ≤ (A - L) * r * exp ((A - L) * r) := by positivity
+  calc
+    (A - L) * r * Real.exp 1 * exp ((A - L) * r)
+        = (A - L) * r * exp ((A - L) * r) * Real.exp 1 := by ring
+    _ ≤ (A - L) * r * exp ((A - L) * r) *
+          (exp ((H - A) * r) / ((H - A) * r)) :=
+        mul_le_mul_of_nonneg_left hmin hnn
+    _ = (A - L) / (H - A) * exp ((H - L) * r) := by rw [← hrew]
+    _ = qLo L H A r * H / L := hid.symm
+
+/-- `x ↦ x eˣ` is strictly increasing on `(0,∞)`. -/
+theorem mul_exp_strictMonoOn_Ioi :
+    StrictMonoOn (fun x : ℝ => x * exp x) (Ioi 0) := by
+  intro u _hu v hv huv
+  have hv0 : 0 < v := hv
+  exact lt_trans
+    (mul_lt_mul_of_pos_right huv (exp_pos _))
+    (mul_lt_mul_of_pos_left (exp_lt_exp.mpr huv) hv0)
+
+/-- Every two-point certificate has tilted odds above the oracle separation
+envelope `(A−B) r e exp((A−B) r)`. -/
+theorem tiltedOdds_gt_sep_envelope
+    {r d A B : ℝ} (c : TwoPointCertificate r d A B) (hr : 0 < r) :
+    (A - B) * r * Real.exp 1 * exp ((A - B) * r) < c.q * c.H / c.L := by
+  have hAL : c.L < A := lt_trans c.hLB c.hBA
+  have hH : 0 < c.H := lt_trans (lt_trans (lt_trans c.hL c.hLB) c.hBA) c.hAH
+  have hbase :=
+    qLo_mul_H_div_L_ge_nearGap c.L c.H A r c.hL hAL c.hAH hr
+  have hc : 0 < A - c.L := sub_pos.mpr hAL
+  have hsep : 0 < A - B := sub_pos.mpr c.hBA
+  have hstrict : A - B < A - c.L := by linarith [c.hLB]
+  have hu : 0 < (A - B) * r := mul_pos hsep hr
+  have hv : 0 < (A - c.L) * r := mul_pos hc hr
+  have huv : (A - B) * r < (A - c.L) * r :=
+    mul_lt_mul_of_pos_right hstrict hr
+  have hmul_exp := mul_exp_strictMonoOn_Ioi hu hv huv
+  have hf_mono :
+      (A - B) * r * Real.exp 1 * exp ((A - B) * r) <
+        (A - c.L) * r * Real.exp 1 * exp ((A - c.L) * r) := by
+    have : (A - B) * r * exp ((A - B) * r) <
+        (A - c.L) * r * exp ((A - c.L) * r) := hmul_exp
+    have he : 0 < Real.exp 1 := exp_pos _
+    nlinarith
+  have hcmp :
+      qLo c.L c.H A r * c.H / c.L ≤ c.q * c.H / c.L := by
+    have hnn : 0 ≤ c.H / c.L := div_nonneg hH.le c.hL.le
+    have := mul_le_mul_of_nonneg_right c.hLo hnn
+    convert this using 1 <;> ring
+  exact lt_of_lt_of_le (lt_of_lt_of_le hf_mono hbase) hcmp
+
+/-- Near-gap high rate maximizing the inactive envelope. -/
+noncomputable def nearGapH (A r : ℝ) : ℝ := A + 1 / r
+
+theorem nearGapH_gt_A (A r : ℝ) (hr : 0 < r) : A < nearGapH A r := by
+  dsimp [nearGapH]
+  have : 0 < 1 / r := one_div_pos.mpr hr
+  linarith
+
+/-- Inactive increment on `[0, τ]` under `A ≤ φ(r)` and `φ ≤ H`. -/
+theorem twoPointWeight_diff_le_near_gap
+    (L H q A r τ : ℝ) (hL : 0 < L) (hLH : L < H) (hq : 0 < q)
+    (hr : 0 ≤ r) (hτ : 0 ≤ τ) (hτr : τ ≤ r)
+    (hA : A ≤ twoPointWeight L H q r)
+    (hAH : A ≤ H) :
+    |twoPointWeight L H q τ - twoPointWeight L H q 0| ≤ H - A := by
+  have hanti := twoPointWeight_anti L H q hL hLH hq
+  have hφ0_le : twoPointWeight L H q 0 ≤ H :=
+    twoPointWeight_le_max L H q 0 hL hLH.le hq
+  have hφτ_le_0 : twoPointWeight L H q τ ≤ twoPointWeight L H q 0 :=
+    hanti hτ
+  have hφr_le_τ : twoPointWeight L H q r ≤ twoPointWeight L H q τ :=
+    hanti hτr
+  have hdrop : twoPointWeight L H q 0 - twoPointWeight L H q τ ≤ H - A := by
+    have : twoPointWeight L H q 0 - twoPointWeight L H q τ ≤
+        H - twoPointWeight L H q r := by
+      linarith [hφ0_le, hφr_le_τ]
+    exact le_trans this (by linarith [hA])
+  have habs :
+      |twoPointWeight L H q τ - twoPointWeight L H q 0| =
+        twoPointWeight L H q 0 - twoPointWeight L H q τ := by
+    rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hφτ_le_0)]
+  exact habs ▸ hdrop
+
+/-- Controlled-odds EmWeight hypothesis is incompatible with a separation
+envelope of at least `1/4`. -/
+theorem not_tiltedOdds_le_quarter_of_sep_envelope
+    {r d A B : ℝ} (c : TwoPointCertificate r d A B) (hr : 0 < r)
+    (henv : (1 : ℝ) / 4 ≤
+      (A - B) * r * Real.exp 1 * exp ((A - B) * r)) :
+    ¬ (c.q * c.H / c.L ≤ 1 / 4) := by
+  intro hsmall
+  have hgt := tiltedOdds_gt_sep_envelope c hr
+  linarith
+
+/-- Near-gap gap identity: `H − A = 1/r`. -/
+theorem nearGapH_sub_A (A r : ℝ) (hr : r ≠ 0) :
+    nearGapH A r - A = 1 / r := by
+  simp [nearGapH, hr]
+
+/-- Certificate weight increment on `[0,r]` is at most the near-gap size
+whenever the mixer meets the inactive target and uses the near-gap high rate. -/
+theorem twoPointWeight_diff_le_nearGapH
+    (L A q r τ : ℝ) (hL : 0 < L) (hq : 0 < q) (hr : 0 < r)
+    (hτ : 0 ≤ τ) (hτr : τ ≤ r) (hLA : L < A)
+    (hA : A ≤ twoPointWeight L (nearGapH A r) q r) :
+    |twoPointWeight L (nearGapH A r) q τ -
+        twoPointWeight L (nearGapH A r) q 0| ≤ 1 / r := by
+  have hAH := nearGapH_gt_A A r hr
+  have hLH : L < nearGapH A r := lt_trans hLA hAH
+  have hdiff :=
+    twoPointWeight_diff_le_near_gap L (nearGapH A r) q A r τ hL hLH hq
+      hr.le hτ hτr hA hAH.le
+  simpa [nearGapH_sub_A A r hr.ne'] using hdiff
+
+/-- Diameter bound: `|φ(t₁)−φ(t₂)| ≤ H−L`. -/
+theorem twoPointWeight_diff_le_gap
+    (L H q t1 t2 : ℝ) (hL : 0 < L) (hLH : L ≤ H) (hq : 0 < q) :
+    |twoPointWeight L H q t1 - twoPointWeight L H q t2| ≤ H - L := by
+  have h1 := twoPointWeight_le_max L H q t1 hL hLH hq
+  have h2 := twoPointWeight_ge_min L H q t1 hL hLH hq
+  have h3 := twoPointWeight_le_max L H q t2 hL hLH hq
+  have h4 := twoPointWeight_ge_min L H q t2 hL hLH hq
+  exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
+
+/-! ## Near-gap constructive feasibility (`H = A + 1/r`) -/
+
+/-- Explicit near-gap odds ratio with `L = B/2`, `d = 2 r`. -/
+theorem nearGap_qLo_div_qHi
+    (A B r : ℝ) (hB : 0 < B) (hBA : B < A) (hr : 0 < r) :
+    qLo (B / 2) (nearGapH A r) A r / qHi (B / 2) (nearGapH A r) B (2 * r) =
+      (2 * (A / B) - 1) * ((A / B - 1) * (B * r) + 1) *
+        Real.exp (-(1 + (A / B - 1 / 2) * (B * r))) := by
+  set L := B / 2
+  set H := nearGapH A r
+  set d := (2 : ℝ) * r
+  have hL : 0 < L := half_pos hB
+  have hLB : L < B := half_lt_self hB
+  have hAL : L < A := lt_trans hLB hBA
+  have hAH : A < H := nearGapH_gt_A A r hr
+  have hBH : B < H := lt_trans hBA hAH
+  have hH : 0 < H := lt_trans (lt_trans hL hAL) hAH
+  have hratio := oddsRatio_eq L H A B r d hH hAH hBH hL hAL hLB
+  have hHA : H - A = 1 / r := nearGapH_sub_A A r hr.ne'
+  have hHB : H - B = A - B + 1 / r := by simp [H, nearGapH]; ring
+  have hHL : H - L = A - B / 2 + 1 / r := by simp [H, L, nearGapH]; ring
+  have hAL' : A - L = A - B / 2 := by simp [L]
+  have hBL : B - L = B / 2 := by simp [L]; ring
+  have hrd : r - d = -r := by simp [d]; ring
+  rw [hratio, hAL', hBL, hHB, hHA, hrd]
+  have hBne : (B : ℝ) ≠ 0 := hB.ne'
+  have hrne : r ≠ 0 := hr.ne'
+  have h1 : (A - B / 2) / (B / 2) = 2 * (A / B) - 1 := by
+    field_simp [hBne]; ring
+  have h2 : (A - B + 1 / r) / (1 / r) = (A / B - 1) * (B * r) + 1 := by
+    field_simp [hBne, hrne]; ring
+  have h3 :
+      exp ((A - B / 2 + 1 / r) * (-r)) =
+        Real.exp (-(1 + (A / B - 1 / 2) * (B * r))) := by
+    have : (A - B / 2 + 1 / r) * r = 1 + (A / B - 1 / 2) * (B * r) := by
+      field_simp [hBne, hrne]; ring
+    rw [← neg_mul, this, exp_neg]
+  -- After rw hrd/hHL the exp argument is (H-L)*(-r) = (A-B/2+1/r)*(-r)
+  convert (congrArg₂ (fun x y => x * y * Real.exp _) h1 h2).trans ?_ using 1
+  · simp [hHL]
+  · rw [h3]
+
+/-- `(2 : ℝ) < e`. -/
+theorem two_lt_exp_one : (2 : ℝ) < Real.exp 1 :=
+  lt_trans (by norm_num : (2 : ℝ) < 2.71828182846) Real.exp_one_gt_d9
+
+/-- Corner value of the near-gap odds ratio is `< 1`. -/
+theorem nearGap_corner_ratio_lt_one :
+    (3 : ℝ) * (2 * Real.log 2 + 1) *
+      Real.exp (-(1 + (3 / 2) * (2 * Real.log 2))) < 1 := by
+  have he := two_lt_exp_one
+  have hlog : Real.log 2 < 1 :=
+    (Real.log_lt_iff_lt_exp (by norm_num : (0 : ℝ) < 2)).mpr he
+  have hsimp :
+      (3 : ℝ) * (2 * Real.log 2 + 1) *
+          Real.exp (-(1 + (3 / 2) * (2 * Real.log 2))) =
+        (3 * (2 * Real.log 2 + 1)) / (Real.exp 1 * 8) := by
+    have htriple : (3 / 2 : ℝ) * (2 * Real.log 2) = 3 * Real.log 2 := by ring
+    rw [htriple]
+    have h8 : Real.exp (-(3 * Real.log 2)) = (1 : ℝ) / 8 := by
+      calc
+        Real.exp (-(3 * Real.log 2))
+            = Real.exp (Real.log 2 * (-3)) := by ring
+        _ = (2 : ℝ) ^ (-(3 : ℝ)) := by
+            rw [Real.exp_mul, Real.exp_log (by norm_num)]
+        _ = ((2 : ℝ) ^ (3 : ℕ))⁻¹ := by
+            rw [Real.rpow_neg (by norm_num), Real.rpow_natCast]
+        _ = 1 / 8 := by norm_num
+    have : Real.exp (-(1 + 3 * Real.log 2)) =
+        (Real.exp 1)⁻¹ * (1 / 8) := by
+      rw [show -(1 + 3 * Real.log 2) = -1 + -(3 * Real.log 2) by ring,
+        exp_add, Real.exp_neg, h8]
+    rw [this]
+    field_simp
+  rw [hsimp]
+  have hpos : 0 < Real.exp 1 * 8 := by positivity
+  have : 3 * (2 * Real.log 2 + 1) / (Real.exp 1 * 8) < (9 : ℝ) / 16 := by
+    rw [div_lt_div_iff₀ hpos (by norm_num)]
+    nlinarith [hlog, he]
+  exact lt_trans this (by norm_num)
+
+/-- For `u ≥ 2 log 2`, `u²/(u+1) ≥ 2/3`. -/
+theorem nearGap_u_sq_div_ge
+    (u : ℝ) (hu : 2 * Real.log 2 ≤ u) :
+    (2 : ℝ) / 3 ≤ u ^ 2 / (u + 1) := by
+  have hu0 : 0 < u :=
+    lt_of_lt_of_le (by
+      have : 0 < 2 * Real.log 2 :=
+        mul_pos (by norm_num) (Real.log_pos (by norm_num : (1 : ℝ) < 2))
+      exact this) hu
+  have hden : 0 < u + 1 := by linarith
+  rw [le_div_iff₀ hden]
+  -- u² ≥ (2/3)(u+1); enough at the corner and increasing thereafter
+  have hcorner : (2 * Real.log 2) ^ 2 ≥ (2 / 3) * (2 * Real.log 2 + 1) := by
+    -- use log 2 > 1/2: (2*(1/2))²=1 ≥ (2/3)(1+1)=4/3? No 1 < 4/3.
+    -- Use numeric: log2 > 0.693 → (1.386)²≈1.922, (2/3)*2.386≈1.591
+    have hlo : (69 / 100 : ℝ) < Real.log 2 := Real.log_two_gt_d9.trans_lt' (by norm_num)
+    nlinarith [hlo]
+  have hmono : (2 * Real.log 2) ^ 2 ≤ u ^ 2 := by
+    have : 0 ≤ 2 * Real.log 2 := le_of_lt (by
+      exact mul_pos (by norm_num) (Real.log_pos (by norm_num)))
+    exact sq_le_sq' (by nlinarith) hu
+  have hright : (2 / 3) * (2 * Real.log 2 + 1) ≤ (2 / 3) * (u + 1) := by
+    nlinarith [hu]
+  nlinarith [hcorner, hmono, hright]
+
+/-- Log-κ derivative of the near-gap odds ratio is ≤ 0 for `κ≥2`, `u≥2 log 2`. -/
+theorem nearGap_odds_ratio_dlog_nonpos
+    (κ u : ℝ) (hκ : 2 ≤ κ) (hu : 2 * Real.log 2 ≤ u) :
+    (2 : ℝ) / (2 * κ - 1) - (κ - 1) * u ^ 2 / ((κ - 1) * u + 1) ≤ 0 := by
+  have hκ1 : 1 ≤ κ - 1 := by linarith
+  have hu0 : 0 ≤ u :=
+    le_trans (mul_nonneg (by norm_num) (Real.log_nonneg (by norm_num))) hu
+  have hden1 : 0 < 2 * κ - 1 := by linarith
+  have hden2 : 0 < (κ - 1) * u + 1 := by nlinarith
+  have hleft : (2 : ℝ) / (2 * κ - 1) ≤ 2 / 3 := by
+    rw [div_le_div_iff₀ hden1 (by norm_num : (0 : ℝ) < 3)]
+    nlinarith [hκ]
+  have hmid : (2 : ℝ) / 3 ≤ u ^ 2 / (u + 1) := nearGap_u_sq_div_ge u hu
+  have hright : u ^ 2 / (u + 1) ≤ (κ - 1) * u ^ 2 / ((κ - 1) * u + 1) := by
+    -- since κ-1 ≥ 1, (κ-1)u+1 ≤ (κ-1)(u+1) and compare
+    have h1 : 0 ≤ u ^ 2 := sq_nonneg _
+    have : u + 1 ≤ (κ - 1) * (u + 1) := by nlinarith [hκ1, hu0]
+    -- u^2/((κ-1)u+1) * (κ-1) vs u^2/(u+1)
+    have hden' : 0 < u + 1 := by linarith [hu0]
+    rw [div_le_div_iff₀ hden' hden2]
+    -- u² * ((κ-1)u+1) ≤ (κ-1) u² * (u+1)
+    nlinarith [hκ1, hu0, sq_nonneg u]
+  linarith
+
+/-- The near-gap odds-ratio map is ≤ its `κ=2` specialization. -/
+theorem nearGap_odds_ratio_le_kappa_two
+    (κ u : ℝ) (hκ : 2 ≤ κ) (hu : 2 * Real.log 2 ≤ u) :
+    (2 * κ - 1) * ((κ - 1) * u + 1) * Real.exp (-(1 + (κ - 1 / 2) * u)) ≤
+      (3 : ℝ) * (u + 1) * Real.exp (-(1 + (3 / 2) * u)) := by
+  set a := κ - 2
+  have ha : 0 ≤ a := by dsimp [a]; linarith
+  have hu0 : 0 ≤ u :=
+    le_trans (mul_nonneg (by norm_num) (Real.log_nonneg (by norm_num))) hu
+  have hden : 0 < u + 1 := by linarith
+  set v := u / (u + 1)
+  have hv : 0 ≤ v := div_nonneg hu0 hden.le
+  have hrew :
+      (2 * κ - 1) * ((κ - 1) * u + 1) * Real.exp (-(1 + (κ - 1 / 2) * u)) /
+          ((3 : ℝ) * (u + 1) * Real.exp (-(1 + (3 / 2) * u))) =
+        (1 + (2 * a) / 3) * (1 + a * v) * Real.exp (-a * u) := by
+    have hκa : κ = a + 2 := by ring
+    have hexp :
+        Real.exp (-(1 + (κ - 1 / 2) * u)) / Real.exp (-(1 + (3 / 2) * u)) =
+          Real.exp (-a * u) := by
+      rw [div_eq_iff (exp_pos _).ne', ← exp_add]
+      congr 1
+      rw [hκa]; ring
+    have h1 : (2 * κ - 1) / 3 = 1 + (2 * a) / 3 := by rw [hκa]; ring
+    have h2 : ((κ - 1) * u + 1) / (u + 1) = 1 + a * v := by
+      rw [hκa]
+      dsimp [v]
+      field_simp [hden.ne']
+      ring
+    calc
+      _ = ((2 * κ - 1) / 3) * (((κ - 1) * u + 1) / (u + 1)) *
+            Real.exp (-a * u) := by
+          field_simp [hden.ne', (by norm_num : (3 : ℝ) ≠ 0), hexp]; ring
+      _ = (1 + (2 * a) / 3) * (1 + a * v) * Real.exp (-a * u) := by
+          rw [h1, h2]
+  have hbound :
+      (1 + (2 * a) / 3) * (1 + a * v) * Real.exp (-a * u) ≤ 1 := by
+    have h1 : 1 + (2 * a) / 3 ≤ Real.exp ((2 * a) / 3) :=
+      Real.add_one_le_exp _
+    have h2 : 1 + a * v ≤ Real.exp (a * v) := Real.add_one_le_exp _
+    have hmul :
+        (1 + (2 * a) / 3) * (1 + a * v) ≤
+          Real.exp ((2 * a) / 3) * Real.exp (a * v) :=
+      mul_le_mul h1 h2 (by nlinarith [ha, hv]) (exp_pos _).le
+    have : (1 + (2 * a) / 3) * (1 + a * v) * Real.exp (-a * u) ≤
+        Real.exp ((2 * a) / 3 + a * v - a * u) := by
+      calc
+        _ ≤ Real.exp ((2 * a) / 3) * Real.exp (a * v) * Real.exp (-a * u) :=
+          mul_le_mul_of_nonneg_right hmul (exp_pos _).le
+        _ = Real.exp ((2 * a) / 3 + a * v + (-a * u)) := by
+            rw [← exp_add, ← exp_add]
+        _ = Real.exp ((2 * a) / 3 + a * v - a * u) := by ring_nf
+    refine le_trans this ?_
+    have harg : (2 * a) / 3 + a * v - a * u ≤ 0 := by
+      have huv : (2 : ℝ) / 3 ≤ u - v := by
+        have : v = u / (u + 1) := rfl
+        have h := nearGap_u_sq_div_ge u hu
+        have : u - u / (u + 1) = u ^ 2 / (u + 1) := by
+          field_simp [hden.ne']
+        nlinarith [h, this]
+      nlinarith [ha, huv]
+    exact exp_le_one_iff.mpr harg
+  have hpos : 0 < (3 : ℝ) * (u + 1) * Real.exp (-(1 + (3 / 2) * u)) := by
+    positivity
+  have hdiv :
+      (2 * κ - 1) * ((κ - 1) * u + 1) * Real.exp (-(1 + (κ - 1 / 2) * u)) /
+        ((3 : ℝ) * (u + 1) * Real.exp (-(1 + (3 / 2) * u))) ≤ 1 := by
+    rw [hrew]; exact hbound
+  exact (div_le_one hpos).mp hdiv
+
+/-- `κ=2` near-gap odds ratio is antitone in `u ≥ 0`. -/
+theorem nearGap_odds_ratio_kappa_two_antitone
+    (u₁ u₂ : ℝ) (hu1 : 0 ≤ u₁) (hu : u₁ ≤ u₂) :
+    (3 : ℝ) * (u₂ + 1) * Real.exp (-(1 + (3 / 2) * u₂)) ≤
+      (3 : ℝ) * (u₁ + 1) * Real.exp (-(1 + (3 / 2) * u₁)) := by
+  have hden : 0 < u₁ + 1 := by linarith
+  have hfac :
+      (u₂ + 1) * Real.exp (-(3 / 2) * u₂) ≤
+        (u₁ + 1) * Real.exp (-(3 / 2) * u₁) := by
+    have hratio : (u₂ + 1) / (u₁ + 1) ≤ Real.exp ((3 / 2) * (u₂ - u₁)) := by
+      have hsplit : (u₂ + 1) / (u₁ + 1) = 1 + (u₂ - u₁) / (u₁ + 1) := by
+        field_simp [hden.ne']
+      rw [hsplit]
+      have hstep1 : 1 + (u₂ - u₁) / (u₁ + 1) ≤ 1 + (u₂ - u₁) := by
+        have : (u₂ - u₁) / (u₁ + 1) ≤ u₂ - u₁ := by
+          rw [div_le_iff₀ hden]
+          nlinarith [hu, hu1]
+        linarith
+      have hstep2 : 1 + (u₂ - u₁) ≤ Real.exp (u₂ - u₁) :=
+        Real.add_one_le_exp _
+      have hstep3 : Real.exp (u₂ - u₁) ≤ Real.exp ((3 / 2) * (u₂ - u₁)) :=
+        exp_le_exp.mpr (by nlinarith [hu])
+      exact le_trans (le_trans hstep1 hstep2) hstep3
+    calc
+      (u₂ + 1) * Real.exp (-(3 / 2) * u₂)
+          = ((u₂ + 1) / (u₁ + 1)) * (u₁ + 1) * Real.exp (-(3 / 2) * u₂) := by
+            field_simp [hden.ne']
+      _ ≤ Real.exp ((3 / 2) * (u₂ - u₁)) * (u₁ + 1) *
+            Real.exp (-(3 / 2) * u₂) :=
+          mul_le_mul_of_nonneg_right hratio (by positivity)
+      _ = (u₁ + 1) * Real.exp ((3 / 2) * (u₂ - u₁) - (3 / 2) * u₂) := by
+          rw [mul_comm (Real.exp _), mul_assoc, ← exp_add]; ring_nf
+      _ = (u₁ + 1) * Real.exp (-(3 / 2) * u₁) := by
+          congr 1; ring
+  have hrew2 : (3 : ℝ) * (u₂ + 1) * Real.exp (-(1 + (3 / 2) * u₂)) =
+      (3 : ℝ) * Real.exp (-1) *
+        ((u₂ + 1) * Real.exp (-(3 / 2) * u₂)) := by
+    rw [show Real.exp (-(1 + (3 / 2) * u₂)) =
+        Real.exp (-1) * Real.exp (-(3 / 2) * u₂) by rw [← exp_add]; ring]
+    ring
+  have hrew1 : (3 : ℝ) * (u₁ + 1) * Real.exp (-(1 + (3 / 2) * u₁)) =
+      (3 : ℝ) * Real.exp (-1) *
+        ((u₁ + 1) * Real.exp (-(3 / 2) * u₁)) := by
+    rw [show Real.exp (-(1 + (3 / 2) * u₁)) =
+        Real.exp (-1) * Real.exp (-(3 / 2) * u₁) by rw [← exp_add]; ring]
+    ring
+  rw [hrew2, hrew1]
+  exact mul_le_mul_of_nonneg_left hfac (by positivity)
+
+/-- Near-gap odds thresholds are compatible for `A/B ≥ 2` and `B r ≥ 2 log 2`. -/
+theorem qLo_le_qHi_nearGap
+    (A B r : ℝ) (hB : 0 < B) (hκ : 2 * B ≤ A) (hr : 0 < r)
+    (hu : 2 * Real.log 2 ≤ B * r) :
+    qLo (B / 2) (nearGapH A r) A r ≤
+      qHi (B / 2) (nearGapH A r) B (2 * r) := by
+  have hBA : B < A := lt_of_lt_of_le (by nlinarith [hB] : B < 2 * B) hκ
+  have hratio := nearGap_qLo_div_qHi A B r hB hBA hr
+  set κ := A / B
+  set u := B * r
+  have hκ' : 2 ≤ κ := by
+    dsimp [κ]
+    rw [le_div_iff₀ hB]
+    simpa [mul_comm] using hκ
+  have hu' : 2 * Real.log 2 ≤ u := hu
+  have hHiPos :
+      0 < qHi (B / 2) (nearGapH A r) B (2 * r) := by
+    have hL : 0 < B / 2 := half_pos hB
+    have hLB : B / 2 < B := half_lt_self hB
+    have hAH := nearGapH_gt_A A r hr
+    exact qHi_pos (B / 2) (nearGapH A r) B (2 * r) hL hLB
+      (lt_trans hBA hAH)
+  have hval :
+      (2 * κ - 1) * ((κ - 1) * u + 1) * Real.exp (-(1 + (κ - 1 / 2) * u)) ≤
+        (3 : ℝ) * (2 * Real.log 2 + 1) *
+          Real.exp (-(1 + (3 / 2) * (2 * Real.log 2))) := by
+    have h1 := nearGap_odds_ratio_le_kappa_two κ u hκ' hu'
+    have h2 :=
+      nearGap_odds_ratio_kappa_two_antitone (2 * Real.log 2) u
+        (mul_nonneg (by norm_num) (Real.log_nonneg (by norm_num))) hu'
+    exact le_trans h1 h2
+  have hlt := nearGap_corner_ratio_lt_one
+  have hle1 :
+      (2 * κ - 1) * ((κ - 1) * u + 1) * Real.exp (-(1 + (κ - 1 / 2) * u)) <
+        1 :=
+    lt_of_le_of_lt hval hlt
+  have : qLo (B / 2) (nearGapH A r) A r /
+      qHi (B / 2) (nearGapH A r) B (2 * r) < 1 := by
+    rw [hratio]
+    dsimp [κ, u] at hle1 ⊢
+    convert hle1 using 2 <;> ring
+  exact (div_lt_one hHiPos).mp this |>.le
+
+/-- Constructive near-gap two-point certificate. -/
+noncomputable def mkNearGapCertificate
+    (r A B : ℝ) (hr : 0 < r) (hB : 0 < B) (hκ : 2 * B ≤ A)
+    (hu : 2 * Real.log 2 ≤ B * r) :
+    TwoPointCertificate r (2 * r) A B := by
+  let L := B / 2
+  let H := nearGapH A r
+  let d := (2 : ℝ) * r
+  have hL : 0 < L := half_pos hB
+  have hLB : L < B := half_lt_self hB
+  have hBA : B < A := lt_of_lt_of_le (by nlinarith [hB] : B < 2 * B) hκ
+  have hAH : A < H := nearGapH_gt_A A r hr
+  have hrd : r < d := by dsimp [d]; linarith
+  have hcompat := qLo_le_qHi_nearGap A B r hB hκ hr hu
+  let q := (qLo L H A r + qHi L H B d) / 2
+  have hAL : L < A := lt_trans hLB hBA
+  have hBH : B < H := lt_trans hBA hAH
+  have hq : 0 < q := by
+    have h1 := qLo_pos L H A r hL hAL hAH
+    have h2 := qHi_pos L H B d hL hLB hBH
+    positivity
+  have hLo : qLo L H A r ≤ q := by
+    change qLo L H A r ≤ (qLo L H A r + qHi L H B d) / 2
+    linarith [hcompat]
+  have hHi : q ≤ qHi L H B d := by
+    change (qLo L H A r + qHi L H B d) / 2 ≤ qHi L H B d
+    linarith [hcompat]
+  exact
+    { L := L, H := H, q := q
+      hL := hL, hLB := hLB, hBA := hBA, hAH := hAH
+      hq := hq, hLo := hLo, hHi := hHi }
 
 end GlmOracle.PriorFeasibility
