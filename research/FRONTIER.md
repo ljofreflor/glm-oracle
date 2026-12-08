@@ -82,16 +82,32 @@ All entries below are analytical targets or open proof obligations, not newly co
 
 The accepted deletion cutoff is algorithmic and must not use the true support or beta-min. All coordinates remain eligible for subsequent M-steps. A monotone thresholded trajectory does not by itself establish stationary convergence or oracle properties.
 
+## Noise-calibrated iterative selection (RQ7 / C9)
+
+New literature acquisition queue in `REFERENCES.md`: Donoho–Johnstone and Donoho (Gaussian noise thresholds), Bickel–Ritov–Tsybakov (RE), Butucea et al. (exact recovery boundaries), She (TISP/GLM), Blumensath–Davies (IHT), van de Geer–Bühlmann–Zhou (thresholded LASSO), Ndaoud–Tsybakov (adaptive exact recovery), Qian–Field (strong consistency/LIL).
+
+| Target | Status |
+| --- | --- |
+| Gaussian union bound and sharper universal-threshold tail bound | pending |
+| Simultaneous noise / endogenous active bias / beta-min separation | pending |
+| Statistically eligible deletion sets + actual GEM budget | pending |
+| Measurable stopping/output rule and probability of reaching correct support | open |
+| Summable total failure events + first Borel–Cantelli | pending |
+| Almost-sure selection under explicit common sampling law | open |
+| Restricted-design and GLM noise/error bounds, local stability | open |
+
+No new statistical theorem is claimed by this update. Verify the source hypotheses, noise scaling, risk versus exact selection, and dependence on true sparsity.
+
 ## Next proof obligations
 
 1. Correct statistical learning interfaces, random-pilot/growing-dimension semantics, and scope of theorem claims; eliminate vacuous markers.
 2. Prove the orthogonal deletion-cost identity, then the multivariate Bregman identity and GEM monotonicity under a common E-step.
 3. Prove the maximum-cardinality deletion rule in orthogonal design, sufficient improvement, summability and approximate fixed-point transfer. Analyze monotonicity-only stagnation and inherited impossibility.
 4. Establish local contraction using tilted variance and strict inactive KKT margins; study the full hierarchical map with learned hyperparameters separately.
-5. Complete Gaussian maximum convergence in probability, beta-min boundaries and the one-step mixture impossibility proof.
+5. Complete Gaussian tail and maximum results, Donoho-calibrated beta-min separation and the one-step mixture impossibility proof. Combine the statistical eligibility condition with the GEM deletion budget; pursue summable failure bounds and Borel–Cantelli on a common probability space.
 6. Extend oracle transfer to measurable random pilots, random weights and varying dimension, using true-support witnesses and restricted asymptotic normality.
 7. Resolve general-measure Laplace derivatives, tilted variance and proper probability representation; acquire Winkler if needed for extreme-point bounds.
 8. Construct and analyze an actual data-driven prior learning rule that attains the admissible region, rather than merely supplying a certificate for given scales.
 9. Compare ordinary and thresholded EM empirically on matched datasets with objective/KKT diagnostics. Report only executed experiments.
 
-See `QUESTION.md` (RQ1–RQ6) and `CONJECTURES.md` (C1–C8) for the scientific specification. The primary unresolved problem remains a proper prior–learning pair yielding full oracle properties.
+See `QUESTION.md` (RQ1–RQ7) and `CONJECTURES.md` (C1–C9) for the scientific specification. The primary unresolved problem remains a proper prior–learning pair yielding full oracle properties.
