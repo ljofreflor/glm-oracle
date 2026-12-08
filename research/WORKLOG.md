@@ -70,6 +70,14 @@
   (EBConsistencyGoal inhabited via empiricalBayesMarginal tag; learnHyper
   collapses to univ mixer on pilotMax; EmWeight two-point + ECME + GEM closed.)
 
+### Newly closed (RQ8 truncated E-step / Finset ELBO interface)
+- LeanWiki `MixedMeasureEM.elbo₀_mono_of_intrinsicHardSoft_mstep_finset_support`
+  / `observedLogLik_ge_elbo₀_after_intrinsicHardSoft_finset_support` /
+  `variational_mono_of_intrinsicHardSoft_finset_support`: truncated weights
+  raise the `entropy₀` ELBO under intrinsic hard/soft M-step; updated
+  likelihood dominates that ELBO (exact ℓ mono still needs the posterior).
+- Axiom audit: propext / Classical.choice / Quot.sound only.
+
 ### Newly closed (EB consistency + learnHyper collapse)
 - `scalesFromPilots_eq_trueUniversal_of_pilotMax_le` /
   `learnHyper_eq_univ_of_pilotMax_le`.
@@ -85,9 +93,9 @@
 - `activePilotMin` / `activePilotMin_gt_of_separation`.
 - `activeTarget_lt_n_mul_activePilotMin_of_separation`.
 - `tendsto_prob_activePilotMin_gt_universal_iid` under eventual `βmin>2t`.
-- RQ8 continuous/general-measure observed EM; hyperparameter learning.
-  (Finite `(λ,c)` observed mono closed; LeanWiki EM Finset-support ELBO
-  `observedLogLik_ge_emQ_add_entropy₀_of_finset_support` closed.)
+- RQ8 continuous/general-measure exact observed EM; hyperparameter learning.
+  (Finite `(λ,c)` observed mono + truncated Finset ELBO variational mono
+  closed; exact continuous/general-measure ℓ mono still open.)
 
 ### Newly closed (shape-normalized two-point EmWeight)
 - `EmWeightTwoPointGaussian.emWeightConcentrationGoalInProb_twoPoint_iid`:

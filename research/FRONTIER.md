@@ -133,7 +133,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 | Target | Status |
 | --- | --- |
 | Ordinary conditional Laplace-rate augmentation yields weighted-L1 only | **proved** (`g=0` ⇒ intrinsic = soft; `intrinsicHardSoft_eq_softCandidate_of_g_zero`) |
-| Normalized mixed-measure latent (rate, activation cost) witness and genuine EM inequality | **norm + auxiliary-Q M-step proved** (`mixedNorm`, `isMaxOn_auxiliary_of_intrinsicHardSoft`); **finite `(λ,c)` observed-data EM mono proved** (`MixedMeasureEM.observedLogLik_mono_of_intrinsicHardSoft_mstep`); continuous/general-measure EM open |
+| Normalized mixed-measure latent (rate, activation cost) witness and genuine EM inequality | **norm + auxiliary-Q M-step proved** (`mixedNorm`, `isMaxOn_auxiliary_of_intrinsicHardSoft`); **finite `(λ,c)` observed-data EM mono proved** (`MixedMeasureEM.observedLogLik_mono_of_intrinsicHardSoft_mstep`); **truncated Finset-support ELBO mono proved** (`elbo₀_mono_…`, `variational_mono_of_intrinsicHardSoft_finset_support`); continuous/general-measure exact observed mono still open |
 | Exact orthogonal intrinsic hard/soft M-step, ties and reactivation | **global M-step optimality proved** (`isMinOn_intrinsicHardSoft`); ties/reactivation + learning open |
 | Mixed-reference MAP semantics and comparison with integrated model probabilities | open |
 | Continuous marginal scalar threshold, positive gap and ECME monotonicity | analytical threshold formula; characterization open |
@@ -143,7 +143,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 
 ## Next proof obligations
 
-0. Prioritize RQ8: continuous/general-measure observed EM mono (LeanWiki Finset-support ELBO closed; integrate into MixedMeasureEM / pass to general measures); hyperparameter learning of intrinsic `(λ,c)` mixers. Do not treat post-M-step sparsification as the final algorithm.
+0. Prioritize RQ8: continuous/general-measure exact observed EM mono (Finset-support ELBO + truncated MixedMeasureEM variational mono closed; lift to general measures / infinite mixers); hyperparameter learning of intrinsic `(λ,c)` mixers. Do not treat post-M-step sparsification as the final algorithm.
 1. Extend `EmWeightConcentrationGoalInProb` from fixed-shape two-point weights to data-learned `(L,H,q)` (pilot-max collapse `learnHyper_eq_univ_of_pilotMax_le` closed; Lip-fit for large-H certificates still blocks direct transfer).
 1b. Couple GEM certificates to EM-iterate improvement budgets (exogenous spike/univ surplus inhabited via `…_spikeBudget'`).
 2. ~~Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation`~~ **done** for ECME estimated scales (`DataDrivenLearning`); prove true-scale consistency via stricter estimation (`learnedWeight_meets_true_of_stricter_scales` + active-scale concentration).
