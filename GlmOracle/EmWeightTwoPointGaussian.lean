@@ -96,6 +96,45 @@ theorem lamTwoPoint_at_zero {p : ℕ} (n : ℕ) (κ t L H q : ℝ)
 def noiseScaleFitsLip (κ L H φ0 t : ℝ) : Prop :=
   κ * twoPointLip L H / φ0 * t < κ - 1
 
+/-- Explicit fit threshold: `t < (κ−1) φ0 / (κ Lip)`. -/
+noncomputable def noiseScaleFitBound (κ L H φ0 : ℝ) : ℝ :=
+  (κ - 1) * φ0 / (κ * twoPointLip L H)
+
+theorem noiseScaleFitsLip_of_lt_bound
+    (κ L H φ0 t : ℝ) (hκ : 1 < κ) (hφ0 : 0 < φ0)
+    (hLip : 0 < twoPointLip L H)
+    (ht : t < noiseScaleFitBound κ L H φ0) :
+    noiseScaleFitsLip κ L H φ0 t := by
+  dsimp [noiseScaleFitsLip, noiseScaleFitBound] at *
+  have hκpos : (0 : ℝ) < κ := lt_trans (by norm_num) hκ
+  have hden : 0 < κ * twoPointLip L H := mul_pos hκpos hLip
+  have : κ * twoPointLip L H / φ0 * t <
+      κ * twoPointLip L H / φ0 * ((κ - 1) * φ0 / (κ * twoPointLip L H)) :=
+    mul_lt_mul_of_pos_left ht (div_pos (mul_pos hκpos hLip) hφ0)
+  have hsimp :
+      κ * twoPointLip L H / φ0 * ((κ - 1) * φ0 / (κ * twoPointLip L H)) =
+        κ - 1 := by
+    field_simp [hφ0.ne', hden.ne']
+  linarith
+
+/-- If the noise scale tends to 0, the Lip-fit restriction holds eventually. -/
+theorem eventually_noiseScaleFitsLip_of_tendsto_zero
+    (κ L H φ0 : ℝ) (t : ℕ → ℝ) (hκ : 1 < κ) (hφ0 : 0 < φ0)
+    (hLip : 0 < twoPointLip L H)
+    (ht : Tendsto t atTop (nhds 0)) :
+    ∀ᶠ k in atTop, noiseScaleFitsLip κ L H φ0 (t k) := by
+  have hbound : 0 < noiseScaleFitBound κ L H φ0 := by
+    dsimp [noiseScaleFitBound]
+    have hκpos : (0 : ℝ) < κ := lt_trans (by norm_num) hκ
+    exact div_pos (mul_pos (sub_pos.mpr hκ) hφ0) (mul_pos hκpos hLip)
+  have := Metric.tendsto_nhds.mp ht (noiseScaleFitBound κ L H φ0) hbound
+  filter_upwards [this] with k hk
+  have : |t k - 0| < noiseScaleFitBound κ L H φ0 := by simpa [Real.dist_eq] using hk
+  have ht' : t k < noiseScaleFitBound κ L H φ0 := by
+    have : |t k| < noiseScaleFitBound κ L H φ0 := by simpa using this
+    exact lt_of_le_of_lt (le_abs_self _) this
+  exact noiseScaleFitsLip_of_lt_bound κ L H φ0 (t k) hκ hφ0 hLip ht'
+
 /-- Strengthened beta-min leaving room for two-point Lip error. -/
 noncomputable def twoPointBetaMinThreshold (κ L H φ0 t : ℝ) : ℝ :=
   (κ + 1) * t + κ * twoPointLip L H / φ0 * t ^ 2

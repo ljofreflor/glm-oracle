@@ -86,6 +86,9 @@
 - `EmWeightTwoPointGaussian.emWeightConcentrationGoalInProb_twoPoint_iid`:
   `λ*_j=κ n t·φ(|βⱼ|)/φ(0)`, `λ̂ⱼ=κ n t·φ(|Zⱼ|)/φ(0)` with
   `φ=twoPointWeight L H q`, under `noiseScaleFitsLip` and strengthened βmin.
+- `noiseScaleFitsLip_of_lt_bound` /
+  `eventually_noiseScaleFitsLip_of_tendsto_zero`: `t→0` discharges the
+  Lip-fit hypothesis on typical `(n,p)` regimes.
 - Axiom audit: propext / Classical.choice / Quot.sound only.
 
 ### Newly closed (data-dependent EmWeight)
