@@ -73,6 +73,17 @@ inherit `emWeightConcentrationGoalInProb_twoPoint_iid` along the large-H
 certificate sequence; need local / tilted-variance control or a different
 feasibility embedding.
 
+## Tilted zero-envelope Lip for `H = 2A` certificates
+
+Tilted Lip `(q H / L)(H−L)²` beats Popoviciu only when `q H / L ≤ 1/4`
+(`tiltedLip_le_popoviciu_of_small_odds`). For `largeH = max(2A, …)` the
+`2A` branch dominates as `n t → ∞`, and
+`qLo = (L(A−L)/(H(H−A))) exp((H−L)r)` has
+`exp((H−L)r) ≳ exp(c n t²) → ∞`, so certificate odds explode and the
+zero-envelope tilted bound is *worse* than Popoviciu. Obstruction: need a
+feasibility embedding with controlled `q H / L`, or EmWeight via
+fixed-shape / scale-only maps (already inhabited), not raw large-H rates.
+
 ## Claiming oracle recovery from soft-threshold support equality alone
 
 Agreement of two soft-threshold supports is not selection consistency for
