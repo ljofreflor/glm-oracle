@@ -144,7 +144,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 ## Next proof obligations
 
 0. Prioritize RQ8: continuous/general-measure exact observed EM mono (Finset-support ELBO + truncated MixedMeasureEM variational mono closed; lift to general measures / infinite mixers); hyperparameter learning of intrinsic `(λ,c)` mixers. Do not treat post-M-step sparsification as the final algorithm.
-1. Extend `EmWeightConcentrationGoalInProb` from fixed-shape two-point weights to data-learned `(L,H,q)` (pilot-max collapse `learnHyper_eq_univ_of_pilotMax_le` closed; **large-H Popoviciu obstruction proved** — `eventually_not_noiseScaleFitsLip_mkCertificate_univ`; need local/tilted-variance EmWeight route).
+1. Extend `EmWeightConcentrationGoalInProb` from fixed-shape two-point weights to data-learned `(L,H,q)` (pilot-max collapse closed; **large-H Popoviciu obstruction proved**; LeanWiki tilted Var envelope `twoPointSizeBiasedVar_le_exp_gap` / `twoPointWeight_lipschitz_of_var_bound` closed — wire into certificate EmWeight next).
 1b. Couple GEM certificates to multi-step EM-iterate improvement budgets (first soft-threshold pilot→0 surplus closed via `improvementBudget_pilot_to_zero_*`; exogenous spike/univ via `…_spikeBudget'`).
 2. ~~Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation`~~ **done** for ECME estimated scales (`DataDrivenLearning`); prove true-scale consistency via stricter estimation (`learnedWeight_meets_true_of_stricter_scales` + active-scale concentration).
 3. ~~Inhabit `InactiveGaussianLawGoal`~~ **done** (`InactiveGaussianLawGoal_holds`).

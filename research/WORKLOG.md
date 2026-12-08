@@ -71,6 +71,13 @@
   (EBConsistencyGoal inhabited via empiricalBayesMarginal tag; learnHyper
   collapses to univ mixer on pilotMax; EmWeight two-point + ECME + GEM closed.)
 
+### Newly closed (tilted local variance / Lip infrastructure)
+- LeanWiki `twoPointSizeBiasedVar_le_tiltB_mul_gap_sq` /
+  `tiltB_div_sum_le_exp_gap` / `twoPointSizeBiasedVar_le_exp_gap` /
+  `twoPointWeight_lipschitz_of_var_bound`: Var ≤ π_H(H−L)² with
+  exponential high-rate tilt decay; mean-value Lip under a uniform Var bound.
+- Next: feed the envelope into large-H certificate EmWeight (bypass Popoviciu).
+
 ### Newly closed (first EM soft-threshold GEM surplus)
 - LeanWiki `softThresholdObj_pilot_gap_of_le(_nonneg|_ge_half)`.
 - `GemBudgetSeparation.improvementBudget_pilot_to_zero_eq` /
