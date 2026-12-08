@@ -52,7 +52,8 @@
   Independent inactive-max product: `inactive_max_lt_eq_one_sub_pow`,
   `tendsto_inactive_max_lt_of_lower_scale`,
   `tendsto_inactiveMax_lt_of_lower_scale` (via `inactiveMax`),
-  `tendsto_ev_ratio_le_one_sub_of_lower_scale` (ratio lower half).
+  `tendsto_ev_ratio_le_one_sub_of_lower_scale` (ratio lower half),
+  `tendsto_ev_ratio_ge_one_add_of_upper_scale` (ratio upper half).
 - `PriorFeasibility.certificate_induces_normalized_prior` /
   `admissible_nonempty_normalized`.
 - Numerical: orthogonal / Bregman identities to ~1e-13; expanded method
@@ -62,10 +63,8 @@
   this design — confirms sparsification need not improve oracle recovery.
 
 ### Still open
-- `GaussianMaxExtremeValueGoal` (`→ₚ 1`): iid lower-max CDF →0 closed;
-  remaining blocker is the full ratio sandwich
-  `ExtremeValueInProbability` (upper Chernoff + lower max) and
-  `exists_iid` inhabitation.
+- `GaussianMaxExtremeValueGoal` (`→ₚ 1`): ratio lower/upper halves closed;
+  remaining blocker is combining `|R−1|≥ε` and `exists_iid` inhabitation.
 - `EndogenousSeparationGoal` (statistical).
 - `ConcreteLearningRule` / `EmWeightConcentrationGoal` inhabited.
 - Inverse-prior data-driven learning; general-measure `w'=−Var`.

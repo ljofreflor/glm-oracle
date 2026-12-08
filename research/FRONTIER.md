@@ -60,7 +60,7 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Gaussian Chernoff tails | **proved** | `gaussianReal_ge_le_exp`, `gaussianReal_abs_ge_le_two_exp`, `gaussianReal_abs_ge_le_two_exp_of_inv_n` |
 | Inactive max union / upper envelope | **proved** | `inactive_max_tail_le_chernoff_union`, `inactive_max_tail_le_two_p_exp`, `tendsto_two_p_exp_of_scale` |
 | Gaussian density lower bound | **proved** | `gaussianReal_Icc_ge_mul_pdf`, `gaussianReal_ge_ge_mul_pdf`; lower-scale `p_exp_ge_pow_of_lower_scale` |
-| Lower EV product / `1−x≤e^{−x}` →ₚ packaging | partial | iid product CDF + `tendsto_inactiveMax_lt_of_lower_scale` + ratio lower-half `tendsto_ev_ratio_le_one_sub_of_lower_scale` **proved**; next: upper-half ratio + full `|R−1|≥ε` + `exists_iid` inhabitation |
+| Lower EV product / `1−x≤e^{−x}` →ₚ packaging | partial | iid product + ratio lower/upper halves **proved**; next: combine `|R−1|≥ε` into `ExtremeValueInProbability` + `exists_iid` inhabitation of `GaussianMaxExtremeValueGoal` |
 | Local active-branch `F_Z'=Var/n` | **proved** | `EmLocalStability.hasDerivAt_activeMagnitudeUpdate_twoPoint` |
 | Local contraction `Var<n` | **proved** (cert.) | `LocalContractionCertificate`; Popoviciu gap sufficient via `localContraction_of_popoviciu_gap` |
 
