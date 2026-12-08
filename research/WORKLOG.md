@@ -80,8 +80,8 @@
 - `activeTarget_lt_n_mul_activePilotMin_of_separation`.
 - `tendsto_prob_activePilotMin_gt_universal_iid` under eventual `βmin>2t`.
 - RQ8 continuous/general-measure observed EM; hyperparameter learning.
-  (Finite `(λ,c)` observed mono closed; LeanWiki EM now has `entropy₀` /
-  Finset-support likelihood comparison as continuous-limit bookkeeping.)
+  (Finite `(λ,c)` observed mono closed; LeanWiki EM Finset-support ELBO
+  `observedLogLik_ge_emQ_add_entropy₀_of_finset_support` closed.)
 
 ### Newly closed (shape-normalized two-point EmWeight)
 - `EmWeightTwoPointGaussian.emWeightConcentrationGoalInProb_twoPoint_iid`:
