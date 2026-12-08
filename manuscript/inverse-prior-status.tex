@@ -167,10 +167,19 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   Corollary: for fixed $M$, $P(nT\le M)\to 0$
   (\texttt{tendsto\_n\_mul\_T\_le\_of\_extremeValue}).
 
-  \item \textbf{Endogenous separation (deterministic).}
+  \item \textbf{Endogenous separation (packaging).}
   If $b$ separates inactive and active M-step magnitudes, hard-thresholding
-  recovers the support. Statistical separation remains open.
-  Lean: \texttt{EndogenousBetaMin.hardThreshold\_support\_eq\_of\_separation}.
+  recovers the support.
+  Bonferroni packaging: $P(A)\to1$ and $P(B)\to1$ imply $P(A\cap B)\to1$;
+  $\beta_{\min}$ plus uniform pilot error yields the active margin;
+  under a pathwise $\beta_{\min}$ margin, estimation events with probability
+  $\to1$ transfer to active-margin concentration.
+  Lean: \texttt{hardThreshold\_support\_eq\_of\_separation},
+  \texttt{tendsto\_prob\_inter\_of\_tendsto\_one\_measurable},
+  \texttt{active\_margin\_of\_betaMin\_estimation},
+  \texttt{tendsto\_prob\_active\_margin\_of\_estimation}.
+  Full statistical \texttt{EndogenousSeparationGoal} still requires inhabiting
+  the estimation-error and inactive-max events.
 
   \item \textbf{Intrinsic hard/soft M-step (RQ8 algebraic core).}
   For $f(b)=(a/2)(Z-b)^2+w|b|+g\,1_{\{b\neq 0\}}$ with $a>0$, $w,g\ge 0$,

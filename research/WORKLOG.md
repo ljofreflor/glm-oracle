@@ -65,7 +65,9 @@
 ### Still open
 - `EndogenousSeparationGoal` inhabited (needs uniform active estimation-error
   event with probability → 1, plus inactive-max ≤ `b̂` in probability).
-- `ConcreteLearningRule` / `EmWeightConcentrationGoal` inhabited.
+- `ConcreteLearningRule` inhabited; `EmWeightConcentrationGoal` reduced to
+  uniform weight-error concentration via
+  `emWeightConcentrationGoal_of_uniformError`.
 - Inverse-prior data-driven learning; general-measure `w'=−Var`.
 - RQ8 mixed-measure EM inequality and hyperparameter learning for `(w,g)`.
 

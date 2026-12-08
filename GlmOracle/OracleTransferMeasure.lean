@@ -123,6 +123,22 @@ def trueSupportEventRand {p : ℕ} (n : ℝ) (beta0 : Fin p → ℝ)
     (Z : Ω → Fin p → ℝ) (lamHat : Ω → Fin p → ℝ) : Set Ω :=
   {ω | ∀ j, orthogonalMap n (lamHat ω j) (Z ω j) = 0 ↔ beta0 j = 0}
 
+/-- Uniform weight-error event (random index; growing `p`). -/
+def uniformErrorEventRand {p : ℕ} (lamStar : Fin p → ℝ)
+    (lamHat : Ω → Fin p → ℝ) (Δ : ℝ) : Set Ω :=
+  {ω | ∀ j, |lamHat ω j - lamStar j| < Δ}
+
+/-- Pathwise: uniform error below every (random-pilot) selection margin
+⇒ admissible-region membership. -/
+theorem subset_admissibleRand_of_uniformError
+    {p : ℕ} (n : ℝ) (lamStar : Fin p → ℝ)
+    (Z : Ω → Fin p → ℝ) (lamHat : Ω → Fin p → ℝ) (Δ : ℝ)
+    (hmar : ∀ ω j, Δ ≤ selectionMargin n (lamStar j) (Z ω j)) :
+    uniformErrorEventRand lamStar lamHat Δ ⊆
+      admissibleEventRand n lamStar Z lamHat := by
+  intro ω hω j
+  exact lt_of_lt_of_le (hω j) (hmar ω j)
+
 /-- Reference soft-threshold support equals true support (random pilot). -/
 def referenceRecoversTrueSupport {p : ℕ} (n : ℝ) (lamStar beta0 : Fin p → ℝ)
     (Z : Ω → Fin p → ℝ) : Set Ω :=
@@ -176,6 +192,35 @@ def EmWeightConcentrationGoal
       (admissibleEventRand (exp.sampleSize n) (exp.lamStar n)
         (exp.Z n) (exp.lamHat n)))
     atTop (𝓝 1)
+
+/-- Reduce `EmWeightConcentrationGoal` to uniform weight-error concentration
+under a pathwise selection-margin lower bound and pathwise reference recovery.
+Inhabiting the error event for a concrete EM/EB experiment remains open. -/
+theorem emWeightConcentrationGoal_of_uniformError
+    {Ω : Type*} [MeasurableSpace Ω]
+    (exp : IndexedSoftThresholdExperiment Ω) (Δ : ℕ → ℝ)
+    (hn : ∀ n, 0 < exp.sampleSize n)
+    (hStar : ∀ n j, 0 ≤ exp.lamStar n j)
+    (hHat : ∀ n ω j, 0 ≤ exp.lamHat n ω j)
+    (href : ∀ n ω, ω ∈ referenceRecoversTrueSupport (exp.sampleSize n)
+        (exp.lamStar n) (exp.beta0 n) (exp.Z n))
+    (hmar : ∀ n ω j,
+      Δ n ≤ selectionMargin (exp.sampleSize n) (exp.lamStar n j) (exp.Z n ω j))
+    (herr : Tendsto (fun n => (exp.μ n).real
+        (uniformErrorEventRand (exp.lamStar n) (exp.lamHat n) (Δ n)))
+      atTop (𝓝 1)) :
+    EmWeightConcentrationGoal exp := by
+  refine ⟨hn, hStar, hHat, href, ?_⟩
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le herr tendsto_const_nhds ?_ ?_
+  · intro n
+    haveI : IsProbabilityMeasure (exp.μ n) := exp.isProb n
+    exact ENNReal.toReal_mono (measure_ne_top (exp.μ n) _)
+      (measure_mono (subset_admissibleRand_of_uniformError
+        (exp.sampleSize n) (exp.lamStar n) (exp.Z n) (exp.lamHat n) (Δ n)
+        (hmar n)))
+  · intro n
+    haveI : IsProbabilityMeasure (exp.μ n) := exp.isProb n
+    exact measureReal_le_one
 
 /-- From concentration + pathwise reference recovery: soft-threshold support
 equals the true support with probability → 1. -/
