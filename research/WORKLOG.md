@@ -63,13 +63,26 @@
   this design — confirms sparsification need not improve oracle recovery.
 
 ### Still open
-- Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; GEM budget
-  coupling with indexed separation.
-- Non-null / endogenous `EmWeightConcentrationGoalInProb`; active-B learning;
-  GEM budget coupling; general-measure `w'=−Var`.
-  (Null in-prob EmWeight + estimated-scale ECME rule closed.)
+- Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; in-prob GEM
+  budget coupling with indexed separation.
+- Endogenous `λ̂≠λ*` `EmWeightConcentrationGoalInProb`; active-B learning;
+  general-measure `w'=−Var`.
+  (Null + nonempty βmin in-prob EmWeight with `λ̂=λ*` closed; estimated-scale
+  ECME rule closed; det. GEM budget–separation coupling closed.)
 - RQ8 continuous/general-measure observed EM; hyperparameter learning.
   (Finite `(λ,c)` observed mono closed in LeanWiki `MixedMeasureEM`.)
+
+### Newly closed (nonempty EmWeight + GEM budget)
+- `EmWeightBetaMinGaussian.emWeightConcentrationGoalInProb_betaMin_iid`:
+  under eventual `βmin>(κ+1)t` and constant `λ̂=λ*=κ n t`,
+  `P(admissible ∩ reference recovers S)→1` on iid N(0,1/n) noise.
+- Deterministic certificates:
+  `referenceRecovers_noise_of_pilotError_betaMin`,
+  `admissible_of_pilotError_betaMin`.
+- `GemBudgetSeparation.monotoneDeletionCertificate_of_separation_budget`:
+  `ExactSupportSeparation` + budget ≥ `(n/2)·(#Sᶜ)·b²` ⇒ full inactive
+  deletion is a monotone GEM certificate.
+- Axiom audit: propext / Classical.choice / Quot.sound only.
 
 ### Newly closed (C9a / EndogenousSeparation packaging)
 - `tendsto_prob_inactive_control_of_noise_cutoff`.

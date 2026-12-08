@@ -231,10 +231,14 @@ Fan--Xue--Zou folded-concave vanishing derivatives do not apply verbatim to
 strictly positive Laplace-mixture weights.
 
 \section{Open}
-Extend \texttt{EmWeightConcentrationGoalInProb} beyond the null/perfect-weight
-case (\texttt{EmWeightNullGaussian.emWeightConcentrationGoalInProb\_null\_iid})
-to endogenous EM/EB weights with nonempty $S_n$; active-scale concentration;
-GEM budget coupling; full $(\beta,\theta)$ EM contractivity; Winkler extremes;
+Extend \texttt{EmWeightConcentrationGoalInProb} beyond perfect constant weights
+(\texttt{emWeightConcentrationGoalInProb\_null\_iid},
+\texttt{emWeightConcentrationGoalInProb\_betaMin\_iid} under
+$\beta_{\min}>(\kappa+1)t$) to endogenous EM/EB weights with $\widehat\lambda\ne\lambda^*$;
+active-scale concentration; in-probability GEM budget coupling
+(deterministic coupling closed:
+\texttt{GemBudgetSeparation.monotoneDeletionCertificate\_of\_separation\_budget});
+full $(\beta,\theta)$ EM contractivity; Winkler extremes;
 general-measure $w'=-\mathrm{Var}$; nonlinear GLM score gaps.
 
 \section{Numerical checks (executed)}

@@ -96,11 +96,13 @@ Deterministic core: `AdmissibleWeightRegion` preserves support without
 (`OracleTransferMeasure.tendsto_prob_supportEq_of_tendsto_prob_admissible`).
 Indexed packaging and true-support transfer are available via
 `IndexedSoftThresholdExperimentGrows` /
-`EmWeightConcentrationGoalInProb`. Null iid Gaussian inhabitation with
-perfect constant weights is **proved**
-(`emWeightConcentrationGoalInProb_null_iid`); endogenous EM/EB weights with
-nonempty `Sₙ` remain **open**. Pathwise `EmWeightConcentrationGoal` is
-over-strong for unbounded Gaussian pilots (P0 correction).
+`EmWeightConcentrationGoalInProb`. Null and nonempty-support iid Gaussian
+inhabitation with perfect constant weights (`λ̂=λ*`) are **proved**
+(`emWeightConcentrationGoalInProb_null_iid`;
+`emWeightConcentrationGoalInProb_betaMin_iid` under eventual
+`βmin>(κ+1)t`). Endogenous EM/EB weights with `λ̂≠λ*` remain **open**.
+Pathwise `EmWeightConcentrationGoal` is over-strong for unbounded Gaussian
+pilots (P0 correction).
 Soft-threshold support equality with an arbitrary reference is **not**
 oracle recovery of `Sₙ`. Fixed-`Z` algorithmic path closed by
 `EmIterateSupport.eventually_support_eq_of_emCoord_contraction`.
@@ -201,7 +203,7 @@ A statistically calibrated deletion threshold (Donoho–Johnstone / restricted-d
 
 In orthogonal Gaussian regression with known variance, let $t_n=\sigma\sqrt{2\log(2p_n/\delta_n)/n}$ and use total likelihood normalization. On the event $\max_j|Z_j-\beta_j^0|\le t_n$, if $\beta_{\min,n}>2t_n+\sigma^2\max_{j\in S_n}w_j^{(k)}/n$, all active M-step coefficients exceed $t_n$ and all inactive coefficients are at most $t_n$. If the full candidate deletion set also satisfies the common-E-step budget, exact support follows at that iteration.
 
-Status: **deterministic certificate + iid Gaussian statistical inhabitation proved** (`exactSupportSeparation_of_uniform_pilot_error`; `endogenousSeparationGoalIndexed_iid_of_betaMin_margin` under eventual `βmin>2tₙ`). Deletion-budget / GEM coupling and fixed-`Ω` packaging for non-product models remain open. The statistical threshold is not the true beta-min. No independence of learned weights and the data is required.
+Status: **deterministic certificate + iid Gaussian statistical inhabitation proved** (`exactSupportSeparation_of_uniform_pilot_error`; `endogenousSeparationGoalIndexed_iid_of_betaMin_margin` under eventual `βmin>2tₙ`). Deterministic deletion-budget / GEM coupling under separation is **proved** (`GemBudgetSeparation.monotoneDeletionCertificate_of_separation_budget`); in-probability coupling and fixed-`Ω` packaging for non-product models remain open. The statistical threshold is not the true beta-min. No independence of learned weights and the data is required.
 
 ### C9b. Weak and strong statistical selection
 
