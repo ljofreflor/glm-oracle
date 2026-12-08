@@ -176,3 +176,14 @@ Status: **analytical sufficient implication; formalization pending**. Prove the 
 Construct an actual data-driven thresholded EM/ECM and output rule (stopping index or converged estimator) satisfying $P(\widehat S_n=S_n)\to1$. Investigate summable failure bounds on a common probability space, which would imply eventual exact support almost surely by the first Borel–Cantelli lemma.
 
 Status: **open**. Control all error events, not only Gaussian noise. In particular, prove availability of the deletion budget and stability or justified stopping. A monotone stationary limit cannot evade the original-objective KKT obstruction. Contrast almost-sure statistical selection with finite support identification during iterations for fixed data. Compare against TISP, IHT, thresholded LASSO and exact Gaussian sequence recovery boundaries.
+
+
+## C10. Intrinsic hierarchical thresholding (priority)
+
+**Structural result to formalize:** the ordinary latent positive Laplace-rate augmentation with finite conditional means produces only weighted-L1 M-steps; changing its mixing distribution cannot introduce a positive hard-threshold gap into an orthogonal exact M-step.
+
+**Representation witness:** a proper mixed-measure conditional law proportional to $\exp[-\lambda|b|-c1_{\{b\ne0\}}]$ on $\delta_0+db$, with $\lambda>0,c\ge0$, has normalization $1+2e^{-c}/\lambda$. Mixing over $(\lambda,c)$ and taking the E-step over these common-support latent variables gives an exact auxiliary weighted-L1 plus weighted-L0 structure. In orthogonal Gaussian regression ($a=n/\sigma^2$), its threshold is $w/a+\sqrt{2g/a}$, with $w=E_k\lambda$ and $g=E_kc$. This L0 term is induced by the normalized new hierarchy, not an external post-M-step penalty. Status: analytical witness, Lean proof pending. Reference-measure dependence, integrability, finite maximizers, reactivation, and actual hyperparameter estimation need auditing.
+
+**Alternative continuous representation:** investigate the exact marginal coordinate threshold $\inf_{t>0}\{t/2+(\phi_\pi(t)-\phi_\pi(0))/(at)\}$ and positive-gap behavior, where $\phi_\pi=-\log p_\pi$ and $p_\pi(0)$ is finite and positive. Distinguish marginal coordinate/ECME maximization from the ordinary EM M-step.
+
+**Central open conjecture:** a proper hierarchy and well-posed data-driven learning/augmentation pair produces an intrinsic threshold between noise and signal, achieves support recovery in probability or almost surely (under appropriate sampling and summable failures), and retains active oracle asymptotic normality without CV or imposed sample-size-dependent tuning. No prior family or threshold function is prescribed as the solution. See RQ8 for details. Audit overlap with EMVS and Spike-and-Slab LASSO before claiming originality.
