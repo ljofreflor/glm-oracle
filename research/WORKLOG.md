@@ -96,6 +96,8 @@
   fully soft-thresholded-to-zero design yields a GEM certificate (cost 0).
 - `tendsto_prob_monotoneDeletion_iid_pilot_to_zero`: in-prob under iid
   inactive Gaussians with homogeneous `κ n t` weights (`1 < κ`).
+- `softThresholdMStep` / `improvementBudget_pilot_to_soft_nonneg`: general
+  (active+inactive) first soft-threshold EM surplus is nonnegative.
 
 ### Newly closed (large-H certificate Lip obstruction)
 - `EmWeightCertificateObstruction.mkCertificate_L_le_quarter_H` /

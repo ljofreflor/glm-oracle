@@ -209,6 +209,70 @@ theorem improvementBudget_pilot_to_zero_ge_half
     linarith [hleft, hright, hterm]
   linarith [hrew]
 
+/-- Soft-threshold M-step map with coordinate weights `w`. -/
+noncomputable def softThresholdMStep {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ)
+    (_hn : n ≠ 0) : Fin p → ℝ :=
+  fun j => softThreshold (w j / n) (Z j)
+
+/-- Scalar soft-threshold objective scaled to the orthogonal `n`-parametrization. -/
+theorem softThresholdObj_scaled_eq
+    (n y x w : ℝ) (hn : n ≠ 0) :
+    n * softThresholdObj (w / n) y x =
+      (n / 2) * (x - y) ^ 2 + w * |x| := by
+  unfold softThresholdObj
+  have : (y - x) ^ 2 = (x - y) ^ 2 := by ring
+  rw [this]
+  field_simp [hn]
+
+/-- Pilot→soft-threshold improvement budget is nonnegative (coordinatewise
+proximal optimality). -/
+theorem improvementBudget_pilot_to_soft_nonneg
+    {p : ℕ} (n : ℝ) (Z w : Fin p → ℝ) (hn : 0 < n)
+    (hw : ∀ j, 0 ≤ w j) :
+    let q := auxObj (orthogonalQuadratic n Z) w
+    let u := softThresholdMStep n Z w hn.ne'
+    0 ≤ improvementBudget q Z u := by
+  intro q u
+  have hn0 : n ≠ 0 := hn.ne'
+  have hterm : ∀ j,
+      softThresholdObj (w j / n) (Z j) (u j) ≤
+        softThresholdObj (w j / n) (Z j) (Z j) :=
+    fun j => by
+      dsimp [u, softThresholdMStep]
+      exact softThreshold_is_minimizer (w j / n) (Z j)
+        (div_nonneg (hw j) hn.le) (Z j)
+  have hsum :
+      ∑ j, n * softThresholdObj (w j / n) (Z j) (u j) ≤
+        ∑ j, n * softThresholdObj (w j / n) (Z j) (Z j) :=
+    sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hterm j) hn.le
+  have hqZ' :
+      q Z = ∑ j, ((n / 2) * (Z j - Z j) ^ 2 + w j * |Z j|) := by
+    dsimp [q, auxObj, weightedAbsObj, orthogonalQuadratic]
+    simp [sum_add_distrib, ← mul_sum]
+  have hqU' :
+      q u = ∑ j, ((n / 2) * (u j - Z j) ^ 2 + w j * |u j|) := by
+    dsimp [q, auxObj, weightedAbsObj, orthogonalQuadratic]
+    simp [sum_add_distrib, ← mul_sum]
+  have hZterm : ∀ j,
+      (n / 2) * (Z j - Z j) ^ 2 + w j * |Z j| =
+        n * softThresholdObj (w j / n) (Z j) (Z j) := by
+    intro j
+    simpa using (softThresholdObj_scaled_eq n (Z j) (Z j) (w j) hn0).symm
+  have hUterm : ∀ j,
+      (n / 2) * (u j - Z j) ^ 2 + w j * |u j| =
+        n * softThresholdObj (w j / n) (Z j) (u j) := by
+    intro j
+    have : (u j - Z j) ^ 2 = (Z j - u j) ^ 2 := by ring
+    simpa [this] using
+      (softThresholdObj_scaled_eq n (Z j) (u j) (w j) hn0).symm
+  have hqZ'' : q Z = ∑ j, n * softThresholdObj (w j / n) (Z j) (Z j) := by
+    rw [hqZ']; exact sum_congr rfl fun j _ => hZterm j
+  have hqU'' : q u = ∑ j, n * softThresholdObj (w j / n) (Z j) (u j) := by
+    rw [hqU']; exact sum_congr rfl fun j _ => hUterm j
+  dsimp [improvementBudget]
+  rw [hqZ'', hqU'']
+  linarith [hsum]
+
 /-- After a soft-threshold M-step that zeros every coordinate, the eligible
 inactive deletion cost about `u = 0` vanishes, so the pilot→0 surplus yields
 a trivial monotone GEM certificate (first EM iterate on a fully inactive
