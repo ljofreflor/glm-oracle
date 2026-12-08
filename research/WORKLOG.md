@@ -63,11 +63,12 @@
   this design — confirms sparsification need not improve oracle recovery.
 
 ### Still open
-- `GaussianMaxExtremeValueGoal` (`→ₚ 1`): ratio lower/upper halves closed;
-  remaining blocker is combining `|R−1|≥ε` and `exists_iid` inhabitation.
 - `EndogenousSeparationGoal` (statistical).
 - `ConcreteLearningRule` / `EmWeightConcentrationGoal` inhabited.
 - Inverse-prior data-driven learning; general-measure `w'=−Var`.
 
 ### Newly closed
 - `InactiveGaussianLawGoal_holds` / `BoundedWeightGaussianTailGoal_holds`.
+- `extremeValueInProbability_inactiveMax` + `GaussianMaxExtremeValueGoal_holds`
+  (`n T²/(2 log p) →ₚ 1` on canonical iid inactive Gaussians; axiom audit
+  `propext`/`Classical.choice`/`Quot.sound` only).
