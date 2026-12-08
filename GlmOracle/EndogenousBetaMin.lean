@@ -5,6 +5,7 @@ Authors: glm-oracle
 -/
 import LeanWikiLib.Optimization.GreedyCardinality
 import LeanWikiLib.Optimization.MonotoneThresholding
+import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 import Mathlib.Tactic
 
@@ -83,5 +84,102 @@ def EndogenousSeparationGoal
       {ω | ExactSupportSeparation (u n ω) (bHat n ω)
         {j : Fin (p n) | beta0 n j ≠ 0}})
     atTop (nhds (1 : ℝ))
+
+/-- Assemble exact support separation from inactive upper and active lower controls. -/
+theorem exactSupportSeparation_of_inactive_active
+    {p : ℕ} (u : Fin p → ℝ) (b : ℝ)
+    (S : Finset (Fin p)) (hb0 : 0 ≤ b)
+    (hinact : ∀ j ∉ S, |u j| ≤ b)
+    (hact : ∀ j ∈ S, b < |u j|) :
+    ExactSupportSeparation u b S :=
+  ⟨hb0, hinact, hact⟩
+
+/-- Bonferroni intersection under measurable events:
+`P(A)→1` and `P(B)→1` imply `P(A ∩ B)→1`. -/
+theorem tendsto_prob_inter_of_tendsto_one_measurable
+    {Ω : Type*} [MeasurableSpace Ω] (μ : ℕ → Measure Ω)
+    [∀ n, IsProbabilityMeasure (μ n)]
+    (A B : ℕ → Set Ω)
+    (hA_meas : ∀ n, MeasurableSet (A n))
+    (hB_meas : ∀ n, MeasurableSet (B n))
+    (hA : Tendsto (fun n => (μ n).real (A n)) atTop (nhds 1))
+    (hB : Tendsto (fun n => (μ n).real (B n)) atTop (nhds 1)) :
+    Tendsto (fun n => (μ n).real (A n ∩ B n)) atTop (nhds 1) := by
+  have hAc : Tendsto (fun n => (μ n).real (A n)ᶜ) atTop (nhds 0) := by
+    have heq : ∀ n, (μ n).real (A n)ᶜ = 1 - (μ n).real (A n) := by
+      intro n
+      have hsum := measureReal_compl (μ := μ n) (hA_meas n)
+      rw [probReal_univ] at hsum
+      linarith
+    exact (tendsto_congr heq).mpr (by simpa using hA.const_sub (1 : ℝ))
+  have hBc : Tendsto (fun n => (μ n).real (B n)ᶜ) atTop (nhds 0) := by
+    have heq : ∀ n, (μ n).real (B n)ᶜ = 1 - (μ n).real (B n) := by
+      intro n
+      have hsum := measureReal_compl (μ := μ n) (hB_meas n)
+      rw [probReal_univ] at hsum
+      linarith
+    exact (tendsto_congr heq).mpr (by simpa using hB.const_sub (1 : ℝ))
+  have hsum_c : Tendsto (fun n =>
+      (μ n).real (A n)ᶜ + (μ n).real (B n)ᶜ) atTop (nhds 0) := by
+    simpa using hAc.add hBc
+  have hunion_c : Tendsto (fun n =>
+      (μ n).real ((A n)ᶜ ∪ (B n)ᶜ)) atTop (nhds 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+      hsum_c (fun _ => measureReal_nonneg)
+      (fun n => measureReal_union_le _ _)
+  have hinter_c : Tendsto (fun n => (μ n).real (A n ∩ B n)ᶜ) atTop (nhds 0) := by
+    refine (tendsto_congr fun n => ?_).mpr hunion_c
+    simp
+  have hinter : ∀ n, (μ n).real (A n ∩ B n) =
+      1 - (μ n).real (A n ∩ B n)ᶜ := by
+    intro n
+    have hmeas : MeasurableSet (A n ∩ B n) := (hA_meas n).inter (hB_meas n)
+    have hsum := measureReal_compl (μ := μ n) hmeas
+    rw [probReal_univ] at hsum
+    linarith
+  exact (tendsto_congr hinter).mpr (by simpa using hinter_c.const_sub (1 : ℝ))
+
+/-- Statistical separation from inactive-control and active-margin events with
+probabilities → 1. Packaging step toward `EndogenousSeparationGoal`; constructing
+the active-margin event from beta-min remains open. -/
+theorem endogenousSeparation_of_inactive_active_events
+    {Ω : Type*} [MeasurableSpace Ω] (μ : ℕ → Measure Ω)
+    [∀ n, IsProbabilityMeasure (μ n)]
+    (p : ℕ → ℕ) (u : (n : ℕ) → Ω → Fin (p n) → ℝ)
+    (bHat : (n : ℕ) → Ω → ℝ)
+    (S : (n : ℕ) → Finset (Fin (p n)))
+    (hA_meas : ∀ n, MeasurableSet
+      {ω | 0 ≤ bHat n ω ∧ ∀ j ∉ S n, |u n ω j| ≤ bHat n ω})
+    (hB_meas : ∀ n, MeasurableSet
+      {ω | ∀ j ∈ S n, bHat n ω < |u n ω j|})
+    (hA : Tendsto (fun n => (μ n).real
+        {ω | 0 ≤ bHat n ω ∧ ∀ j ∉ S n, |u n ω j| ≤ bHat n ω})
+      atTop (nhds 1))
+    (hB : Tendsto (fun n => (μ n).real
+        {ω | ∀ j ∈ S n, bHat n ω < |u n ω j|})
+      atTop (nhds 1)) :
+    Tendsto (fun n => (μ n).real
+        {ω | ExactSupportSeparation (u n ω) (bHat n ω) (S n)})
+      atTop (nhds 1) := by
+  set A : ℕ → Set Ω := fun n =>
+    {ω | 0 ≤ bHat n ω ∧ ∀ j ∉ S n, |u n ω j| ≤ bHat n ω}
+  set B : ℕ → Set Ω := fun n =>
+    {ω | ∀ j ∈ S n, bHat n ω < |u n ω j|}
+  have hinter :=
+    tendsto_prob_inter_of_tendsto_one_measurable μ A B hA_meas hB_meas hA hB
+  have heq : ∀ n,
+      {ω | ExactSupportSeparation (u n ω) (bHat n ω) (S n)} = A n ∩ B n := by
+    intro n
+    ext ω
+    simp only [ExactSupportSeparation, A, B, Set.mem_inter_iff, Set.mem_ofPred_eq]
+    constructor
+    · intro h
+      exact ⟨⟨h.1, h.2.1⟩, h.2.2⟩
+    · intro h
+      exact ⟨h.1.1, h.1.2, h.2⟩
+  have heq' : ∀ n,
+      (μ n).real {ω | ExactSupportSeparation (u n ω) (bHat n ω) (S n)} =
+        (μ n).real (A n ∩ B n) := fun n => by rw [heq n]
+  exact (tendsto_congr heq').mpr hinter
 
 end GlmOracle.EndogenousBetaMin
