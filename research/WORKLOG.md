@@ -76,6 +76,9 @@
 - `tendsto_prob_inactive_control_of_noise_cutoff`.
 - `exactSupportSeparation_of_uniform_pilot_error` (βmin > 2t certificate).
 - `endogenousSeparationGoal_of_inactive_active` (assembles the Goal).
+- `tendsto_prob_exactSeparation_of_pilot_error` /
+  `endogenousSeparationGoal_of_pilot_error_threshold`
+  (statistical C9a under pilot-error concentration + eventual βmin margin).
 
 ### Newly closed (C9b Borel–Cantelli packaging)
 - LeanWiki `BorelCantelliSelection`: summable failures ⇒ a.e. eventual success

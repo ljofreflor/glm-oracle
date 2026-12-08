@@ -350,6 +350,78 @@ theorem exactSupportSeparation_of_uniform_pilot_error
     have herrj : |u j - beta0 j| ≤ t := herr j
     linarith
 
+/-- Under uniform pilot-error concentration at a deterministic threshold sequence
+and an eventual beta-min margin `2 tₙ < βmin`, exact support separation holds
+with probability → 1. This is the C9a statistical packaging once the
+estimation-error event is inhabited (e.g. via EV on centered Gaussians). -/
+theorem tendsto_prob_exactSeparation_of_pilot_error
+    {Ω : Type*} [MeasurableSpace Ω] (μ : ℕ → Measure Ω)
+    [∀ n, IsProbabilityMeasure (μ n)]
+    (p : ℕ → ℕ) (u : (n : ℕ) → Ω → Fin (p n) → ℝ)
+    (beta0 : (n : ℕ) → Fin (p n) → ℝ)
+    (S : (n : ℕ) → Finset (Fin (p n)))
+    (thresh : ℕ → ℝ) (hS : ∀ n, (S n).Nonempty)
+    (hthresh0 : ∀ n, 0 ≤ thresh n)
+    (hsupp : ∀ n j, j ∈ S n ↔ beta0 n j ≠ 0)
+    (hErr : Tendsto (fun n => (μ n).real
+        {ω | ∀ j, |u n ω j - beta0 n j| ≤ thresh n})
+      atTop (nhds 1))
+    (hmargin : ∀ᶠ n in atTop, 2 * thresh n < betaMin (beta0 n) (S n) (hS n)) :
+    Tendsto (fun n => (μ n).real
+        {ω | ExactSupportSeparation (u n ω) (thresh n) (S n)})
+      atTop (nhds 1) := by
+  have hsub :
+      ∀ᶠ n in atTop,
+        {ω | ∀ j, |u n ω j - beta0 n j| ≤ thresh n} ⊆
+          {ω | ExactSupportSeparation (u n ω) (thresh n) (S n)} := by
+    filter_upwards [hmargin] with n hm ω herr
+    exact exactSupportSeparation_of_uniform_pilot_error
+      (u n ω) (beta0 n) (thresh n) (S n) (hS n) (hthresh0 n) herr
+      (hsupp n) hm
+  -- Eventually P(Err) ≤ P(Sep) ≤ 1, with P(Err) → 1.
+  have hle :
+      ∀ᶠ n in atTop,
+        (μ n).real {ω | ∀ j, |u n ω j - beta0 n j| ≤ thresh n} ≤
+          (μ n).real {ω | ExactSupportSeparation (u n ω) (thresh n) (S n)} := by
+    filter_upwards [hsub] with n hs
+    exact measureReal_mono hs
+  have hSep_le_one : ∀ n,
+      (μ n).real {ω | ExactSupportSeparation (u n ω) (thresh n) (S n)} ≤ 1 := by
+    intro n
+    calc
+      (μ n).real _ ≤ (μ n).real Set.univ :=
+        measureReal_mono (Set.subset_univ _)
+      _ = 1 := by rw [probReal_univ]
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hErr tendsto_const_nhds hle
+    (Eventually.of_forall hSep_le_one)
+
+/-- Specialize: deterministic universal threshold as `b̂`, under pilot-error
+concentration and eventual `βmin > 2 tₙ`. -/
+theorem endogenousSeparationGoal_of_pilot_error_threshold
+    {Ω : Type*} [MeasurableSpace Ω] (μ : ℕ → Measure Ω)
+    (p : ℕ → ℕ) (u : (n : ℕ) → Ω → Fin (p n) → ℝ)
+    (beta0 : (n : ℕ) → Fin (p n) → ℝ)
+    (thresh : ℕ → ℝ)
+    (hprob : ∀ n, IsProbabilityMeasure (μ n))
+    (S : (n : ℕ) → Finset (Fin (p n)))
+    (hS : ∀ n, (S n).Nonempty)
+    (hS_eq : ∀ n, S n = ({j : Fin (p n) | beta0 n j ≠ 0} : Finset (Fin (p n))))
+    (hthresh0 : ∀ n, 0 ≤ thresh n)
+    (hsupp : ∀ n j, j ∈ S n ↔ beta0 n j ≠ 0)
+    (hErr : Tendsto (fun n => (μ n).real
+        {ω | ∀ j, |u n ω j - beta0 n j| ≤ thresh n})
+      atTop (nhds 1))
+    (hmargin : ∀ᶠ n in atTop, 2 * thresh n < betaMin (beta0 n) (S n) (hS n)) :
+    EndogenousSeparationGoal μ p u (fun n _ => thresh n) beta0 := by
+  refine ⟨hprob, ?_⟩
+  haveI : ∀ n, IsProbabilityMeasure (μ n) := hprob
+  have h :=
+    tendsto_prob_exactSeparation_of_pilot_error μ p u beta0 S thresh hS
+      hthresh0 hsupp hErr hmargin
+  refine (tendsto_congr fun n => ?_).mpr h
+  -- bHat is constant in ω; rewrite support
+  simp [hS_eq n, ExactSupportSeparation]
+
 /-- Assemble `EndogenousSeparationGoal` from inactive-control and active-margin
 concentration on the true support. -/
 theorem endogenousSeparationGoal_of_inactive_active
