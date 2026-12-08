@@ -105,6 +105,12 @@
 - Formal negative result: global Popoviciu cannot transfer EmWeight along
   `mkCertificate ∘ trueScalesUniversal` when `n t² → ∞`.
 
+### Newly closed (RQ8 continuous Dirac specialization)
+- LeanWiki `ContinuousMixedEM.finiteAtomicContinuousSpecialization_holds` /
+  `truncatedContinuousVariationalSpecialization_holds`: finite/truncated
+  atomic mixers are discharged specializations of the continuous problem.
+- General-measure integrability / posterior disintegration still open.
+
 ### Newly closed (RQ8 truncated E-step / Finset ELBO interface)
 - LeanWiki `MixedMeasureEM.elbo₀_mono_of_intrinsicHardSoft_mstep_finset_support`
   / `observedLogLik_ge_elbo₀_after_intrinsicHardSoft_finset_support` /

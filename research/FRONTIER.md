@@ -143,7 +143,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 
 ## Next proof obligations
 
-0. Prioritize RQ8: continuous/general-measure exact observed EM mono (Finset-support ELBO + truncated MixedMeasureEM variational mono closed; lift to general measures / infinite mixers); hyperparameter learning of intrinsic `(λ,c)` mixers. Do not treat post-M-step sparsification as the final algorithm.
+0. Prioritize RQ8: continuous/general-measure exact observed EM mono (Finset-support ELBO + truncated variational mono + Dirac specialization `ContinuousMixedEM.finiteAtomicContinuousSpecialization_holds` closed; general-measure integrability still open); hyperparameter learning of intrinsic `(λ,c)` mixers. Do not treat post-M-step sparsification as the final algorithm.
 1. Extend `EmWeightConcentrationGoalInProb` to data-learned mixers: **scale-learned fixed-shape inhabited** (`emWeightConcentrationGoalInProb_scaleLearned_iid`); large-H `(L,H,q)` still open (Popoviciu + tilted-zero obstructed for `H=2A`).
 1b. Couple GEM certificates to multi-step EM-iterate improvement budgets (first soft-threshold pilot→0 surplus closed via `improvementBudget_pilot_to_zero_*`; exogenous spike/univ via `…_spikeBudget'`).
 2. ~~Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation`~~ **done** for ECME estimated scales (`DataDrivenLearning`); prove true-scale consistency via stricter estimation (`learnedWeight_meets_true_of_stricter_scales` + active-scale concentration).
