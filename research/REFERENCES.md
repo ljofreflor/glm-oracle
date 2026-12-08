@@ -58,6 +58,18 @@ These sources have been bibliographically identified; their relevant full proofs
 
 Formalization order: Gaussian tail and maximum bounds; simultaneous finite-sample confidence events; deterministic threshold separation; Borel–Cantelli upgrade under summable failure probabilities; restricted-design error bounds; iterative contraction and safe deletion; local GLM extension. Reuse the existing EM/GEM, KKT and Bregman infrastructure. A threshold determined from the data requires uniform control or an explicit calibration argument; testing the same data repeatedly must not be treated as independent observations.
 
+## Intrinsic thresholding from hierarchical models (RQ8, priority audit)
+
+| Reference | Required comparison |
+| --- | --- |
+| Ročková & George (2014). EMVS: The EM Approach to Bayesian Variable Selection. [DOI](https://doi.org/10.1080/01621459.2013.869223) | Bayesian variable selection via EM, posterior modes, regularization paths; distinguish externally controlled spike variance from learned thresholds. |
+| Ročková & George (2014). Negotiating Multicollinearity with Spike-and-Slab Priors. [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC4239132/) | Continuous and point-mass spike EM variants; distinguish exact E-steps from mean-field approximations and audit support-changing latent variables. |
+| Ročková & George (2018). The Spike-and-Slab LASSO. [DOI](https://doi.org/10.1080/01621459.2016.1260469) | Intrinsic soft/hard threshold blend at marginal posterior modes (Thms 2.1–2.2); positive gaps, adaptive shrinkage and threshold calibration. Not automatically the standard weighted-L1 EM M-step. |
+| The Spike-and-Slab Lasso Generalized Linear Models for Prediction and Associated Genes Detection (2017). [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC5223525/) | EM coordinate descent for GLMs with conditional expected rates and learned inclusion probability. Compare actual M-step threshold and treatment of spike/slab scales. |
+| Zou & Li (2008). One-step Sparse Estimates in Nonconcave Penalized Likelihood Models. [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC2759727/) | Thm 3 EM–LLA representation under Laplace-transform assumptions; structural restrictions of the ordinary latent-rate augmentation. |
+
+Acquisition and formalization of these specific results are pending unless independently verified in LeanWiki. Audit the mixed dominating measure, normalization, latent support and objective before comparing exact threshold rules. The mixed-measure witness in RQ8 is not a novelty claim.
+
 ## Pending acquisition (LeanWiki `sources/pending.jsonl`)
 
 - Knight & Fu (2000). Asymptotics for lasso-type estimators. DOI 10.1214/aos/1015957397
