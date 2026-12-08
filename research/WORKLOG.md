@@ -94,6 +94,8 @@
   improvement budget is ≥ `(1/2) Σ wⱼ|Zⱼ|`.
 - `monotoneDeletionCertificate_of_pilot_to_zero`: first EM iterate on a
   fully soft-thresholded-to-zero design yields a GEM certificate (cost 0).
+- `tendsto_prob_monotoneDeletion_iid_pilot_to_zero`: in-prob under iid
+  inactive Gaussians with homogeneous `κ n t` weights (`1 < κ`).
 
 ### Newly closed (large-H certificate Lip obstruction)
 - `EmWeightCertificateObstruction.mkCertificate_L_le_quarter_H` /

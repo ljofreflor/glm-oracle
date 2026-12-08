@@ -6,6 +6,7 @@ Authors: glm-oracle
 import GlmOracle.GemBudgetSeparation
 import GlmOracle.EndogenousSeparationGaussian
 import GlmOracle.DataDrivenScales
+import GlmOracle.DataDrivenLearning
 import Mathlib.Tactic
 
 /-!
@@ -23,11 +24,15 @@ Thus, with a pathwise budget lower bound of that form,
 namespace GlmOracle.GemBudgetSeparationGaussian
 
 open GlmOracle.GemBudgetSeparation
+open GlmOracle.MonotoneThresholdEM
 open GlmOracle.EndogenousBetaMin
 open GlmOracle.EndogenousSeparationGaussian
 open GlmOracle.DataDrivenScales
+open GlmOracle.DataDrivenLearning
 open LeanWikiLib.Optimization.SparsityBudget
+open LeanWikiLib.Optimization.BregmanDeletion
 open LeanWikiLib.Probability.GaussianMax
+open Finset
 open MeasureTheory Filter Topology Real Finset
 
 /-- Inactive-complement cardinality is at most `p`. -/
@@ -327,5 +332,116 @@ theorem tendsto_prob_monotoneDeletion_iid_spikeBudget'
   tendsto_prob_monotoneDeletion_iid_spikeBudget n p δ hδ hn hp2 hp_top
     beta0 S hS hS_eq hsupp hmargin fun k ω hsep =>
       ne_zero_of_separation_nonempty _ _ _ (hS k) hsep
+
+/-! ## First soft-threshold EM iterate (null / fully inactive design) -/
+
+/-- Homogeneous soft-threshold weight `κ n t`. -/
+noncomputable def univWeight {p : ℕ} (n : ℕ) (κ t : ℝ) : Fin p → ℝ :=
+  fun _ => κ * (n : ℝ) * t
+
+/-- On the universal pilot-error event with `1 < κ`, every coordinate satisfies
+`|ωⱼ| ≤ t < κ t = wⱼ/n`, so the soft-threshold M-step is identically zero and
+the pilot→0 GEM certificate applies. -/
+theorem monotoneDeletionCertificate_univWeight_of_pilotError
+    (n p : ℕ) (δ κ : ℝ) [NeZero p]
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ)
+    (ω : Fin p → ℝ)
+    (herr : ∀ j, |ω j| ≤ universalNoiseScale n p δ) :
+    let t := universalNoiseScale n p δ
+    let w := univWeight (p := p) n κ t
+    let q := auxObj (orthogonalQuadratic (n : ℝ) ω) w
+    let S : Finset (Fin p) := ∅
+    monotoneDeletionCertificate (n : ℝ) (fun _ => (0 : ℝ)) ω
+      (eligibleInactive ω t S) q := by
+  intro t w q S
+  have ht : 0 < t := universalNoiseScale_pos n p δ hn hδ
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hκpos : (0 : ℝ) < κ := lt_trans (by norm_num) hκ
+  have hw : ∀ j, 0 ≤ w j := fun j => by
+    dsimp [w, univWeight]; positivity
+  have hle : ∀ j, |ω j| ≤ w j / n := by
+    intro j
+    have hwdiv : w j / n = κ * t := by
+      dsimp [w, univWeight]
+      field_simp [hn0.ne']
+    have hκt : t ≤ κ * t := by
+      have : (1 : ℝ) ≤ κ := le_of_lt hκ
+      nlinarith [ht.le]
+    exact (herr j).trans (by simpa [hwdiv] using hκt)
+  have hsep : ExactSupportSeparation ω t S := by
+    refine ⟨ht.le, ?_, ?_⟩
+    · intro j _hj; exact herr j
+    · intro j hj
+      have : j ∈ (∅ : Finset (Fin p)) := by simpa [S] using hj
+      exact absurd this (by simp)
+  exact monotoneDeletionCertificate_of_pilot_to_zero (n : ℝ) ω w t S
+    hn0 hw hle hsep
+
+/-- In-probability: first soft-threshold EM iterate yields a GEM certificate
+under iid inactive Gaussians and homogeneous universal weights. -/
+theorem tendsto_prob_monotoneDeletion_iid_pilot_to_zero
+    (n p : ℕ → ℕ) (δ κ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop) :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          let t := universalNoiseScale (n k) (p k) δ
+          let w := univWeight (p := p k) (n k) κ t
+          let q := auxObj (orthogonalQuadratic (n k : ℝ) ω) w
+          monotoneDeletionCertificate (n k : ℝ) (fun _ => (0 : ℝ)) ω
+            (eligibleInactive ω t (∅ : Finset (Fin (p k)))) q})
+      atTop (nhds (1 : ℝ)) := by
+  have hδ' : (-1 : ℝ) < δ := by linarith
+  have hErr :=
+    tendsto_prob_forall_abs_le_universal_iid n p δ hδ hn hp2 hp_top
+  have hsub :
+      ∀ᶠ k in atTop,
+        {ω : Fin (p k) → ℝ |
+            ∀ j, |ω j| ≤ universalNoiseScale (n k) (p k) δ} ⊆
+          {ω : Fin (p k) → ℝ |
+            let t := universalNoiseScale (n k) (p k) δ
+            let w := univWeight (p := p k) (n k) κ t
+            let q := auxObj (orthogonalQuadratic (n k : ℝ) ω) w
+            monotoneDeletionCertificate (n k : ℝ) (fun _ => (0 : ℝ)) ω
+              (eligibleInactive ω t (∅ : Finset (Fin (p k)))) q} := by
+    filter_upwards with k ω herr
+    exact monotoneDeletionCertificate_univWeight_of_pilotError
+      (n k) (p k) δ κ (hn k) hδ' hκ ω herr
+  have hle :
+      ∀ᶠ k in atTop,
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+            {ω | ∀ j, |ω j| ≤ universalNoiseScale (n k) (p k) δ} ≤
+          (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+            {ω |
+              let t := universalNoiseScale (n k) (p k) δ
+              let w := univWeight (p := p k) (n k) κ t
+              let q := auxObj (orthogonalQuadratic (n k : ℝ) ω) w
+              monotoneDeletionCertificate (n k : ℝ) (fun _ => (0 : ℝ)) ω
+                (eligibleInactive ω t (∅ : Finset (Fin (p k)))) q} := by
+    filter_upwards [hsub] with k hs
+    haveI : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    exact measureReal_mono hs
+  have hle1 : ∀ k,
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω |
+            let t := universalNoiseScale (n k) (p k) δ
+            let w := univWeight (p := p k) (n k) κ t
+            let q := auxObj (orthogonalQuadratic (n k : ℝ) ω) w
+            monotoneDeletionCertificate (n k : ℝ) (fun _ => (0 : ℝ)) ω
+              (eligibleInactive ω t (∅ : Finset (Fin (p k)))) q} ≤ 1 := by
+    intro k
+    haveI : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    calc
+      _ ≤ (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real Set.univ :=
+        measureReal_mono (Set.subset_univ _)
+      _ = 1 := by rw [probReal_univ]
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hErr tendsto_const_nhds hle
+    (Eventually.of_forall hle1)
 
 end GlmOracle.GemBudgetSeparationGaussian
