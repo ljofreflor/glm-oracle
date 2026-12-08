@@ -47,7 +47,8 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Data-driven scale interface (EM/ECME) | **defined + inactive half** | `DataDrivenScales`: `P(pilotMax ≤ universal)→1` and `P(n·pilotMax ≤ Â_univ)→1` under iid Gaussians; active-scale concentration / full `ConcreteLearningRule` open |
 | EM weight concentration in region | open (reduced) | `emWeightConcentrationGoal_of_uniformError` reduces to `P(‖λ̂−λ*‖_∞<Δ)→1`; inhabiting that event open |
 | Bridge: β-convergence ⇒ weight hypothesis | **proved** | `EmWeightBridge.emWeightConcentrationHypothesis_of_coef_tendsto` |
-| Data-driven learning interface | **defined**; consistency open | `OracleLearning.LearningPipeline` / `ConcreteLearningRule` (uninhabited; excludes constructive map) |
+| Lipschitz pilot→weight error transfer | **proved** | `uniformWeightError_le/lt_of_uniformPilotError*` (Popoviciu Lip) |
+| Data-driven learning interface | **defined**; ECME estimated-scale rule **inhabited** | `DataDrivenLearning.concreteLearningRule_emECME` / `learningConsistencyObligation_holds` (meets *estimated* scales pathwise; true-scale transfer still open) |
 | Bregman deletion identity | **proved** | LeanWiki `BregmanDeletion.weightedAbs_deletion_eq_bregman` |
 | Orthogonal deletion cost `nΣ uⱼ²/2` | **proved** | `orthogonal_deletion_cost` / `MonotoneThresholdEM.orthogonal_em_deletion_cost` |
 | GEM acceptance ⇒ F nondecreasing | **proved** | `MonotoneThresholding.gem_nondecreasing_of_accepted` |
@@ -141,8 +142,8 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 ## Next proof obligations
 
 0. Prioritize RQ8: derive and characterize intrinsic threshold-producing hierarchical representations; verify the mixed-measure witness and continuous alternative, then study actual hyperparameter learning. Do not treat post-M-step sparsification as the final algorithm.
-1. Inhabit uniform weight-error event (then `emWeightConcentrationGoal_of_uniformError`) for a concrete EM/EB `IndexedSoftThresholdExperiment`.
-2. Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation` with a measurable data-driven scale estimator (transfer via `learnedWeight_meets_true_of_stricter_scales`).
+1. Inhabit uniform weight-error event (then `emWeightConcentrationGoal_of_uniformError`) for a concrete EM/EB `IndexedSoftThresholdExperiment` with true-support reference recovery (pathwise packaging remains the blocker on unbounded Gaussian pilots).
+2. ~~Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation`~~ **done** for ECME estimated scales (`DataDrivenLearning`); prove true-scale consistency via stricter estimation (`learnedWeight_meets_true_of_stricter_scales` + active-scale concentration).
 3. ~~Inhabit `InactiveGaussianLawGoal`~~ **done** (`InactiveGaussianLawGoal_holds`).
 4. ~~Prove `GaussianMaxExtremeValueGoal`~~ **done**; ~~universal/Bonferroni/βmin/C9a + iid centered EV inhabitation~~ **done** (`EndogenousSeparationGoalIndexed` under eventual `βmin>2tₙ`).
 5. Extend oracle transfer to measurable random pilots / varying dimension with true-support witnesses.

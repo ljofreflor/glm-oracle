@@ -93,6 +93,37 @@ theorem emWeightConcentrationHypothesis_of_coef_tendsto
   exact tendsto_weightOfCoef_of_tendsto_coef L H q hL hLH hq
     (fun k => β k j) (βStar j) (hβ j)
 
+/-- Deterministic Lipschitz transfer: uniform pilot/magnitude error
+`≤ ε` implies uniform two-point weight error `≤ ((H−L)²/4)·ε`. -/
+theorem uniformWeightError_le_of_uniformPilotError
+    {p : ℕ} (L H q : ℝ) (tStar tHat : Fin p → ℝ) (ε : ℝ)
+    (hL : 0 < L) (hLH : L < H) (hq : 0 < q)
+    (hε : ∀ j, |tHat j - tStar j| ≤ ε) :
+    ∀ j, |twoPointWeight L H q (tHat j) - twoPointWeight L H q (tStar j)| ≤
+      ((H - L) ^ 2 / 4) * ε := by
+  intro j
+  have hlip :=
+    twoPointWeight_lipschitz L H q hL hLH hq (tHat j) (tStar j)
+  have hK : 0 ≤ (H - L) ^ 2 / 4 := by positivity
+  exact le_trans hlip (mul_le_mul_of_nonneg_left (hε j) hK)
+
+/-- If the pilot error is below `Δ / Lip` (with `Lip = (H−L)²/4 > 0`),
+the uniform weight error is strictly below `Δ`. -/
+theorem uniformWeightError_lt_of_uniformPilotError_div
+    {p : ℕ} (L H q : ℝ) (tStar tHat : Fin p → ℝ) (Δ : ℝ)
+    (hL : 0 < L) (hLH : L < H) (hq : 0 < q)
+    (hLip : 0 < (H - L) ^ 2 / 4) (_hΔ : 0 < Δ)
+    (hε : ∀ j, |tHat j - tStar j| < Δ / ((H - L) ^ 2 / 4)) :
+    ∀ j, |twoPointWeight L H q (tHat j) - twoPointWeight L H q (tStar j)| < Δ := by
+  intro j
+  have hlip :=
+    twoPointWeight_lipschitz L H q hL hLH hq (tHat j) (tStar j)
+  have hmul :
+      ((H - L) ^ 2 / 4) * |tHat j - tStar j| < Δ := by
+    have := mul_lt_mul_of_pos_left (hε j) hLip
+    rwa [mul_div_cancel₀ _ hLip.ne'] at this
+  exact lt_of_le_of_lt hlip hmul
+
 /-- Corollary: support transfer under coefficient convergence to a
 positive-margin two-point weight. -/
 theorem eventually_support_eq_of_coef_tendsto

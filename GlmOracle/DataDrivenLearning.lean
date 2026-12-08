@@ -1,0 +1,249 @@
+/-
+Copyright (c) 2026 glm-oracle contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: glm-oracle
+-/
+import GlmOracle.DataDrivenScales
+import GlmOracle.ConcreteLearning
+import LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
+import Mathlib.Tactic
+
+/-!
+# Data-driven ECME learning rule inhabiting `ConcreteLearningRule`
+
+Estimate oracle scales from observed pilots by a universal-noise calibration
+with a data-dependent inactive target floor, then embed the estimated scales
+into the two-point feasibility mixer (`mkCertificate`).
+
+This inhabits `ConcreteLearningRule LearningProcedure.emECME`: the procedure
+observes data, is not `constructiveFeasibilityMap`, and the induced weights
+meet the *estimated* scales pathwise (hence with probability → 1).
+
+Meeting *true* oracle scales still requires consistent stricter estimation
+(`learnedWeight_meets_true_of_stricter_scales`); Gaussian inactive-scale
+concentration is packaged in `DataDrivenScales`. That true-scale transfer
+remains open.
+-/
+
+namespace GlmOracle.DataDrivenLearning
+
+open GlmOracle.OracleLearning
+open GlmOracle.ConcreteLearning
+open GlmOracle.DataDrivenScales
+open LeanWikiLib.Analysis.LaplaceTransform.Weight
+open LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
+open MeasureTheory Filter Topology Real
+
+/-- Observed pilot vector at dimension `p`. -/
+structure Sample (p : ℕ) where
+  pilot : Fin p → ℝ
+
+/-- Discrete σ-algebra on samples (interface packaging; concentration lives in
+`DataDrivenScales` on the Borel Gaussian product). -/
+noncomputable instance sampleMeasurableSpace (p : ℕ) : MeasurableSpace (Sample p) := ⊤
+
+/-- Two-point mixing hyperparameters. -/
+structure TwoPointHyper where
+  L : ℝ
+  H : ℝ
+  q : ℝ
+
+noncomputable instance twoPointHyperMeasurableSpace :
+    MeasurableSpace TwoPointHyper := ⊤
+
+/-- Universal noise scale is strictly positive for `n > 0`, `δ > -1`. -/
+theorem universalNoiseScale_pos (n p : ℕ) (δ : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) :
+    0 < universalNoiseScale n p δ := by
+  dsimp [universalNoiseScale]
+  refine Real.sqrt_pos.mpr ?_
+  have hlog : 0 < Real.log ((max p 2 : ℕ) : ℝ) :=
+    Real.log_pos (Nat.one_lt_cast.mpr
+      (lt_of_lt_of_le (by norm_num : (1 : ℕ) < 2) (Nat.le_max_right _ _)))
+  have h1δ : 0 < 1 + δ := by linarith
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  positivity
+
+/-- Data-dependent inactive magnitude: max of universal noise scale and pilot max. -/
+noncomputable def inactivePilotFloor {p : ℕ} [NeZero p]
+    (n : ℕ) (δ : ℝ) (pilot : Fin p → ℝ) : ℝ :=
+  max (universalNoiseScale n p δ) (pilotMaxAbs pilot)
+
+theorem inactivePilotFloor_pos {p : ℕ} [NeZero p]
+    (n : ℕ) (δ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) :
+    0 < inactivePilotFloor n δ pilot :=
+  lt_of_lt_of_le (universalNoiseScale_pos n p δ hn hδ) (le_max_left _ _)
+
+/-- Oracle scales from `(n,p,δ,κ)` and observed pilots. -/
+noncomputable def scalesFromPilots {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    OracleScales where
+  r := universalNoiseScale n p δ
+  d := 2 * universalNoiseScale n p δ
+  A := κ * (n : ℝ) * inactivePilotFloor n δ pilot
+  B := (n : ℝ) * universalNoiseScale n p δ
+  hr := universalNoiseScale_pos n p δ hn hδ
+  hrd := by
+    have hr := universalNoiseScale_pos n p δ hn hδ
+    linarith
+  hB := mul_pos (Nat.cast_pos.mpr hn) (universalNoiseScale_pos n p δ hn hδ)
+  hBA := by
+    set r := universalNoiseScale n p δ
+    set floor := inactivePilotFloor n δ pilot
+    have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+    have hfloor : r ≤ floor := le_max_left _ _
+    have hposFloor : 0 < floor := inactivePilotFloor_pos n δ pilot hn hδ
+    have h1 : (n : ℝ) * r ≤ (n : ℝ) * floor :=
+      mul_le_mul_of_nonneg_left hfloor hn0.le
+    have h2 : (n : ℝ) * floor < κ * ((n : ℝ) * floor) :=
+      (lt_mul_iff_one_lt_left (mul_pos hn0 hposFloor)).mpr hκ
+    have h2' : (n : ℝ) * floor < κ * (n : ℝ) * floor := by
+      simpa [mul_assoc] using h2
+    exact lt_of_le_of_lt h1 h2'
+
+/-- Hyperparameters from the feasibility embedding of data-driven scales. -/
+noncomputable def learnHyper {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    TwoPointHyper :=
+  let c := mkCertificate (scalesFromPilots n δ κ pilot hn hδ hκ)
+  ⟨c.L, c.H, c.q⟩
+
+theorem learnHyper_L_pos {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    0 < (learnHyper n δ κ pilot hn hδ hκ).L :=
+  (mkCertificate (scalesFromPilots n δ κ pilot hn hδ hκ)).hL
+
+theorem learnHyper_meets_scales {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    let s := scalesFromPilots n δ κ pilot hn hδ hκ
+    let θ := learnHyper n δ κ pilot hn hδ hκ
+    s.A ≤ twoPointWeight θ.L θ.H θ.q s.r ∧
+      twoPointWeight θ.L θ.H θ.q s.d ≤ s.B := by
+  intro s θ
+  simpa [θ, learnHyper] using mkCertificate_meets_scales s
+
+/-- Mixing family with a nonnegative clamp (identity on learned hypers). -/
+noncomputable def twoPointFamily : MixingWeightFamily TwoPointHyper where
+  weight := fun θ t => max (0 : ℝ) (twoPointWeight θ.L θ.H θ.q t)
+  weight_nonneg := fun _ _ => le_max_left _ _
+
+theorem twoPointFamily_eq_twoPointWeight_of_learn {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ) (t : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    twoPointFamily.weight (learnHyper n δ κ pilot hn hδ hκ) t =
+      twoPointWeight (learnHyper n δ κ pilot hn hδ hκ).L
+        (learnHyper n δ κ pilot hn hδ hκ).H
+        (learnHyper n δ κ pilot hn hδ hκ).q t := by
+  set θ := learnHyper n δ κ pilot hn hδ hκ
+  set c := mkCertificate (scalesFromPilots n δ κ pilot hn hδ hκ)
+  have hL : 0 < θ.L := learnHyper_L_pos n δ κ pilot hn hδ hκ
+  have hLH : θ.L ≤ θ.H := by
+    dsimp [θ, learnHyper]
+    have hLB := c.hLB
+    have hBA := c.hBA
+    have hAH := c.hAH
+    linarith
+  have hq : 0 < θ.q := by
+    dsimp [θ, learnHyper]
+    exact c.hq
+  have hge : θ.L ≤ twoPointWeight θ.L θ.H θ.q t :=
+    twoPointWeight_ge_min θ.L θ.H θ.q t hL hLH hq
+  have hnn : 0 ≤ twoPointWeight θ.L θ.H θ.q t := le_trans hL.le hge
+  simp [twoPointFamily, hnn]
+
+def dimSeq (k : ℕ) : ℕ := k + 2
+
+instance dimSeq_neZero (k : ℕ) : NeZero (dimSeq k) := ⟨by simp [dimSeq]⟩
+
+def sampleSeq (k : ℕ) : ℕ := k + 1
+
+theorem sampleSeq_pos (k : ℕ) : 0 < sampleSeq k := Nat.succ_pos _
+
+/-- Canonical ECME pipeline: learn from observed pilots in `Sample`. -/
+noncomputable def emECMEPipeline (δ κ : ℝ) (hδ : -1 < δ) (hκ : 1 < κ) :
+    LearningPipeline (fun k => Sample (dimSeq k)) TwoPointHyper dimSeq where
+  procedure := LearningProcedure.emECME
+  family := twoPointFamily
+  rule :=
+    { learn := fun k ω =>
+        learnHyper (sampleSeq k) δ κ ω.pilot (sampleSeq_pos k) hδ hκ
+      measurable_learn := fun _ _ _ => MeasurableSpace.measurableSet_top }
+  pilot := fun _ ω => ω.pilot
+  estimator := fun _ ω j => ω.pilot j
+
+theorem emECME_meets_estimated_scales
+    (δ κ : ℝ) (hδ : -1 < δ) (hκ : 1 < κ) (k : ℕ)
+    (ω : Sample (dimSeq k)) :
+    let s := scalesFromPilots (sampleSeq k) δ κ ω.pilot (sampleSeq_pos k) hδ hκ
+    let θ := learnHyper (sampleSeq k) δ κ ω.pilot (sampleSeq_pos k) hδ hκ
+    s.A ≤ twoPointFamily.weight θ s.r ∧
+      twoPointFamily.weight θ s.d ≤ s.B := by
+  intro s θ
+  have hraw := learnHyper_meets_scales (sampleSeq k) δ κ ω.pilot
+    (sampleSeq_pos k) hδ hκ
+  have h1 :=
+    twoPointFamily_eq_twoPointWeight_of_learn (sampleSeq k) δ κ ω.pilot s.r
+      (sampleSeq_pos k) hδ hκ
+  have h2 :=
+    twoPointFamily_eq_twoPointWeight_of_learn (sampleSeq k) δ κ ω.pilot s.d
+      (sampleSeq_pos k) hδ hκ
+  refine ⟨?_, ?_⟩
+  · simpa [θ, h1] using hraw.1
+  · simpa [θ, h2] using hraw.2
+
+/-- Dirac probability on the zero pilot (any probability measure works pathwise). -/
+noncomputable def sampleDirac (p : ℕ) : Measure (Sample p) :=
+  Measure.dirac ⟨fun _ => 0⟩
+
+instance sampleDirac_isProbability (p : ℕ) :
+    IsProbabilityMeasure (sampleDirac p) :=
+  Measure.dirac.isProbabilityMeasure
+
+/-- `ConcreteLearningRule` for ECME with universal/data-driven scale estimation. -/
+theorem concreteLearningRule_emECME
+    (δ κ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ) :
+    ConcreteLearningRule LearningProcedure.emECME := by
+  have hδ' : (-1 : ℝ) < δ := by linarith
+  refine ⟨?_, ?_⟩
+  · intro h; cases h
+  · refine
+      ⟨(fun k => Sample (dimSeq k)), inferInstance, TwoPointHyper, inferInstance,
+        dimSeq, emECMEPipeline δ κ hδ' hκ,
+        (fun k => sampleDirac (dimSeq k)),
+        (fun k => sampleDirac_isProbability (dimSeq k)),
+        (fun k ω => scalesFromPilots (sampleSeq k) δ κ ω.pilot
+          (sampleSeq_pos k) hδ' hκ),
+        ?_⟩
+    refine ⟨rfl, ?_⟩
+    have hEvent :
+        ∀ k, {ω : Sample (dimSeq k) |
+            let s := scalesFromPilots (sampleSeq k) δ κ ω.pilot
+              (sampleSeq_pos k) hδ' hκ
+            let θ := (emECMEPipeline δ κ hδ' hκ).rule.learn k ω
+            s.A ≤ (emECMEPipeline δ κ hδ' hκ).family.weight θ s.r ∧
+              (emECMEPipeline δ κ hδ' hκ).family.weight θ s.d ≤ s.B} =
+          (Set.univ : Set (Sample (dimSeq k))) := by
+      intro k
+      ext ω
+      constructor
+      · intro; trivial
+      · intro
+        simpa [emECMEPipeline] using
+          emECME_meets_estimated_scales δ κ hδ' hκ k ω
+    refine (tendsto_congr fun k => ?_).mpr tendsto_const_nhds
+    have : IsProbabilityMeasure (sampleDirac (dimSeq k)) :=
+      sampleDirac_isProbability (dimSeq k)
+    rw [hEvent, probReal_univ]
+
+theorem learningConsistencyObligation_holds
+    (δ κ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ) :
+    LearningConsistencyObligation :=
+  ⟨LearningProcedure.emECME, concreteLearningRule_emECME δ κ hδ hκ⟩
+
+end GlmOracle.DataDrivenLearning

@@ -65,14 +65,10 @@
 ### Still open
 - Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; GEM budget
   coupling with indexed separation.
-- `ConcreteLearningRule` inhabited; scale-transfer lemma
-  `learnedWeight_meets_true_of_stricter_scales` reduces it to consistent
-  stricter scale estimation; `EmWeightConcentrationGoal` reduced to uniform
-  weight-error concentration.
-- Active-scale concentration for `DataDrivenScales`; full `ConcreteLearningRule`;
-  general-measure `w'=−Var`.
-  (Inactive half: `tendsto_prob_pilotMaxAbs_le_universal_iid`,
-  `tendsto_prob_inactiveTarget_ge_n_pilotMax_iid` closed.)
+- True-scale consistency for ECME (estimated-scale `ConcreteLearningRule` inhabited);
+  active-scale concentration; `EmWeightConcentrationGoal` on a concrete experiment.
+- General-measure `w'=−Var`.
+  (Inactive half + Lip weight-error transfer closed.)
 - RQ8 continuous/general-measure observed EM; hyperparameter learning.
   (Finite `(λ,c)` observed mono closed in LeanWiki `MixedMeasureEM`.)
 
@@ -91,6 +87,12 @@
 ### Newly closed (C9b Borel–Cantelli packaging)
 - LeanWiki `BorelCantelliSelection`: summable failures ⇒ a.e. eventual success
   (`ae_eventually_mem_success`); concrete summability open.
+
+### Newly closed (ConcreteLearningRule / ECME estimated scales)
+- `DataDrivenLearning.scalesFromPilots` (universal + pilot-max floor).
+- `concreteLearningRule_emECME`, `learningConsistencyObligation_holds`
+  (meets estimated scales pathwise; not true-oracle transfer).
+- `EmWeightBridge.uniformWeightError_le/lt_of_uniformPilotError*`.
 
 ### Newly closed (DataDrivenScales inactive concentration)
 - `pilotMaxAbs_le_iff` / match to LeanWiki `inactiveMax`.

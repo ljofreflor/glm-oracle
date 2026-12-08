@@ -7,8 +7,9 @@ There exist a proper family $\mathcal P=\{\pi_\theta\}$ on positive Laplace rate
 Status: **open for the prior–learning pair**. A finite-sample feasibility subproblem is resolved:
 `PriorFeasibility.admissible_nonempty` proves that for every `0 < r < d` and
 `0 < B < A` there is a two-point probability measure with `w(r) ≥ A` and
-`w(d) ≤ B`. The learning-rule half (`T` with `π̂ₙ` oracle-compatible w.p.→1)
-remains **open**. Gamma is benchmark only.
+`w(d) ≤ B`. An ECME data-driven rule meeting *estimated* scales is inhabited
+(`DataDrivenLearning.concreteLearningRule_emECME`); compatibility with *true*
+oracle scales w.p.→1 remains **open**. Gamma is benchmark only.
 
 ## C1a. Finite-sample inverse feasibility (proved)
 
