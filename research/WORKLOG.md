@@ -66,6 +66,13 @@
 - `EndogenousSeparationGoal` (statistical).
 - `ConcreteLearningRule` / `EmWeightConcentrationGoal` inhabited.
 - Inverse-prior data-driven learning; general-measure `w'=−Var`.
+- RQ8 mixed-measure EM inequality and hyperparameter learning for `(w,g)`.
+
+### Newly closed (RQ8 algebraic core)
+- Orthogonal mixed L1+L0 M-step: `f(0)−f(u)=(a/2)u²−g` and
+  `|Z|>w/a+√(2g/a)` characterization
+  (`LeanWikiLib.Optimization.IntrinsicThreshold`,
+  `GlmOracle.IntrinsicThresholdMStep`).
 
 ### Newly closed
 - `InactiveGaussianLawGoal_holds` / `BoundedWeightGaussianTailGoal_holds`.

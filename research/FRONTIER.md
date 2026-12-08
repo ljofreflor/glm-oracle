@@ -94,7 +94,7 @@ Axiom audits (key theorems): `propext`, `Classical.choice`, `Quot.sound` only.
 | Maximum-cardinality cheapest-first deletion (orthogonal) | **proved** (`MaxCardinalityGreedyGoal_holds`) |
 | Sufficient improvement, summability, asymptotic exactness | **proved** (`eta_sum_G_le_telescope`, `summableImprovement_of_telescope`) |
 | Approximate M-step fixed-point transfer | **proved** (`isWeightedAbsMin_of_tendsto_approx`) |
-| Bounded-weight stationary obstruction (deterministic) | **proved**; Gaussian law packaging open |
+| Bounded-weight stationary obstruction (deterministic) | **proved**; Gaussian law + EV null-recovery **proved** |
 | Local tilted-variance contraction | **proved** (certificate); learned-hyperparameter coupling open |
 | Statistical beta-min separation / reactivation | deterministic certificate **proved**; statistical goal open |
 | Monotonicity-only stagnation / η=0 analysis | open |
@@ -108,7 +108,7 @@ New literature acquisition queue in `REFERENCES.md`: Donoho–Johnstone and Dono
 
 | Target | Status |
 | --- | --- |
-| Gaussian union bound and sharper universal-threshold tail bound | Chernoff + Finset union + upper envelope **proved**; density lower bound **proved**; full EV `→ₚ1` open (product packaging) |
+| Gaussian union bound and sharper universal-threshold tail bound | Chernoff + Finset union + upper/lower envelopes **proved**; full EV `→ₚ1` **proved** (`GaussianMaxExtremeValueGoal_holds`) |
 | Simultaneous noise / endogenous active bias / beta-min separation | open |
 | Statistically eligible deletion sets + actual GEM budget | open |
 | Measurable stopping/output rule and probability of reaching correct support | open |
@@ -124,7 +124,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 | --- | --- |
 | Ordinary conditional Laplace-rate augmentation yields weighted-L1 only | analytical, formalize exact scope |
 | Normalized mixed-measure latent (rate, activation cost) witness and genuine EM inequality | analytical, pending Lean |
-| Exact orthogonal intrinsic hard/soft M-step, ties and reactivation | analytical, pending Lean |
+| Exact orthogonal intrinsic hard/soft M-step, ties and reactivation | **algebraic M-step proved** (`IntrinsicThreshold.soft_beats_zero_iff_abs_threshold`); EM inequality / learning open |
 | Mixed-reference MAP semantics and comparison with integrated model probabilities | open |
 | Continuous marginal scalar threshold, positive gap and ECME monotonicity | analytical threshold formula; characterization open |
 | Data-driven learning of intrinsic threshold and shrinkage rates, finite optima | open |

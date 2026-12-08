@@ -172,6 +172,14 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   recovers the support. Statistical separation remains open.
   Lean: \texttt{EndogenousBetaMin.hardThreshold\_support\_eq\_of\_separation}.
 
+  \item \textbf{Intrinsic hard/soft M-step (RQ8 algebraic core).}
+  For $f(b)=(a/2)(Z-b)^2+w|b|+g\,1_{\{b\neq 0\}}$ with $a>0$, $w,g\ge 0$,
+  the soft-threshold candidate $u=S(Z;w/a)$ satisfies
+  $f(0)-f(u)=(a/2)u^2-g$ when $u\neq 0$, hence preferring $u$ is equivalent to
+  $|Z|>w/a+\sqrt{2g/a}$. No prior family is prescribed: $(w,g)$ are arbitrary
+  nonnegative E-step weights.
+  Lean: \texttt{IntrinsicThreshold.soft\_beats\_zero\_iff\_abs\_threshold}.
+
   \item \textbf{Finite-mixer Lipschitz / prior restriction.}
   Discrete Laplace-rate mixers satisfy
   $|w(t_1)-w(t_2)|\le ((H-L)^2/4)|t_1-t_2|$ via $w'=-\mathrm{Var}$ and Popoviciu.
