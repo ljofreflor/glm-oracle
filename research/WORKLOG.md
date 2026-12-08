@@ -51,7 +51,8 @@
   `tendsto_inactive_max_lower_envelope` (under uniform `(1-α)^p` bound).
   Independent inactive-max product: `inactive_max_lt_eq_one_sub_pow`,
   `tendsto_inactive_max_lt_of_lower_scale`,
-  `tendsto_inactiveMax_lt_of_lower_scale` (via `inactiveMax`).
+  `tendsto_inactiveMax_lt_of_lower_scale` (via `inactiveMax`),
+  `tendsto_ev_ratio_le_one_sub_of_lower_scale` (ratio lower half).
 - `PriorFeasibility.certificate_induces_normalized_prior` /
   `admissible_nonempty_normalized`.
 - Numerical: orthogonal / Bregman identities to ~1e-13; expanded method
