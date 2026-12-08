@@ -69,7 +69,10 @@
   `learnedWeight_meets_true_of_stricter_scales` reduces it to consistent
   stricter scale estimation; `EmWeightConcentrationGoal` reduced to uniform
   weight-error concentration.
-- Concentration of `DataDrivenScales` estimators; general-measure `w'=−Var`.
+- Active-scale concentration for `DataDrivenScales`; full `ConcreteLearningRule`;
+  general-measure `w'=−Var`.
+  (Inactive half: `tendsto_prob_pilotMaxAbs_le_universal_iid`,
+  `tendsto_prob_inactiveTarget_ge_n_pilotMax_iid` closed.)
 - RQ8 continuous/general-measure observed EM; hyperparameter learning.
   (Finite `(λ,c)` observed mono closed in LeanWiki `MixedMeasureEM`.)
 
@@ -88,6 +91,12 @@
 ### Newly closed (C9b Borel–Cantelli packaging)
 - LeanWiki `BorelCantelliSelection`: summable failures ⇒ a.e. eventual success
   (`ae_eventually_mem_success`); concrete summability open.
+
+### Newly closed (DataDrivenScales inactive concentration)
+- `pilotMaxAbs_le_iff` / match to LeanWiki `inactiveMax`.
+- `inactiveTarget_ge_n_mul_pilotMax` (κ≥1 algebraic envelope).
+- `tendsto_prob_pilotMaxAbs_le_universal_iid`.
+- `tendsto_prob_inactiveTarget_ge_n_pilotMax_iid`.
 
 ### Newly closed (RQ8 mixed-measure witness, algebraic)
 - `mixedNorm = 1 + 2 e^{-c}/lam` and positivity

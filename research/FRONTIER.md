@@ -44,7 +44,7 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Finite-mixer Popoviciu / Var identity | **proved** | `popoviciu_var_le_quarter_gap`; `finiteSizeBiasedVar_eq_prob_form` / `_nonneg` / `_le_quarter_gap'` |
 | Concrete scales → two-point certificate | **proved** | `ConcreteLearning.mkCertificate` / `learnedWeight_meets_*` (feasibility map, **not** EB) |
 | Stricter estimated scales ⇒ true targets | **proved** | `learnedWeight_meets_true_of_stricter_scales` (reduces learning to scale estimation) |
-| Data-driven scale interface (EM/ECME) | **defined** | `DataDrivenScales` (≠ constructive map); concentration open |
+| Data-driven scale interface (EM/ECME) | **defined + inactive half** | `DataDrivenScales`: `P(pilotMax ≤ universal)→1` and `P(n·pilotMax ≤ Â_univ)→1` under iid Gaussians; active-scale concentration / full `ConcreteLearningRule` open |
 | EM weight concentration in region | open (reduced) | `emWeightConcentrationGoal_of_uniformError` reduces to `P(‖λ̂−λ*‖_∞<Δ)→1`; inhabiting that event open |
 | Bridge: β-convergence ⇒ weight hypothesis | **proved** | `EmWeightBridge.emWeightConcentrationHypothesis_of_coef_tendsto` |
 | Data-driven learning interface | **defined**; consistency open | `OracleLearning.LearningPipeline` / `ConcreteLearningRule` (uninhabited; excludes constructive map) |
