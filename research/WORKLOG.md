@@ -101,6 +101,9 @@
 - `monotoneDeletionCertificate_of_separation_softThreshold`: under separation
   and inactive weight floor `b ≤ w/n`, the soft-threshold M-step is a GEM
   certificate (inactive coordinates already zero).
+- `tendsto_prob_monotoneDeletion_iid_softThreshold`: in-prob sandwich from
+  `endogenousSeparationGoalIndexed_iid_of_betaMin_margin` under homogeneous
+  `κ n t` weights (`1 < κ`); axioms propext/choice/Quot.sound only.
 
 ### Newly closed (large-H certificate Lip obstruction)
 - `EmWeightCertificateObstruction.mkCertificate_L_le_quarter_H` /

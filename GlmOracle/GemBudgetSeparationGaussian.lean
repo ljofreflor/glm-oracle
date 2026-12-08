@@ -444,4 +444,113 @@ theorem tendsto_prob_monotoneDeletion_iid_pilot_to_zero
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hErr tendsto_const_nhds hle
     (Eventually.of_forall hle1)
 
+/-- In-probability GEM certificate for the soft-threshold M-step under
+eventual `βmin > 2 t` and homogeneous weights `κ n t` with `1 < κ`. -/
+theorem tendsto_prob_monotoneDeletion_iid_softThreshold
+    (n p : ℕ → ℕ) (δ κ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (beta0 : (k : ℕ) → Fin (p k) → ℝ)
+    (S : (k : ℕ) → Finset (Fin (p k)))
+    (hS : ∀ k, (S k).Nonempty)
+    (hS_eq : ∀ k,
+      S k = ({j : Fin (p k) | beta0 k j ≠ 0} : Finset (Fin (p k))))
+    (hsupp : ∀ k j, j ∈ S k ↔ beta0 k j ≠ 0)
+    (hmargin : ∀ᶠ k in atTop,
+      2 * universalThresh n p δ k < betaMin (beta0 k) (S k) (hS k)) :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          let Z := fun j => beta0 k j + ω j
+          let t := universalNoiseScale (n k) (p k) δ
+          let w := univWeight (p := p k) (n k) κ t
+          let q := auxObj (orthogonalQuadratic (n k : ℝ) Z) w
+          let u := softThresholdMStep (n k : ℝ) Z w (Nat.cast_ne_zero.mpr (hn k).ne')
+          monotoneDeletionCertificate (n k : ℝ) u Z
+            (eligibleInactive u (universalThresh n p δ k) (S k)) q})
+      atTop (nhds (1 : ℝ)) := by
+  have hδ' : (-1 : ℝ) < δ := by linarith
+  have hSep :=
+    endogenousSeparationGoalIndexed_iid_of_betaMin_margin n p δ hδ hn hp2
+      hp_top beta0 S hS hS_eq hsupp hmargin
+  obtain ⟨_, hTendSep⟩ := hSep
+  have hsub : ∀ k,
+      {ω : Fin (p k) → ℝ |
+          ExactSupportSeparation (fun j => beta0 k j + ω j)
+            (universalThresh n p δ k) (S k)} ⊆
+        {ω |
+          let Z := fun j => beta0 k j + ω j
+          let t := universalNoiseScale (n k) (p k) δ
+          let w := univWeight (p := p k) (n k) κ t
+          let q := auxObj (orthogonalQuadratic (n k : ℝ) Z) w
+          let u := softThresholdMStep (n k : ℝ) Z w
+            (Nat.cast_ne_zero.mpr (hn k).ne')
+          monotoneDeletionCertificate (n k : ℝ) u Z
+            (eligibleInactive u (universalThresh n p δ k) (S k)) q} := by
+    intro k ω hsepω
+    have ht_eq : universalThresh n p δ k =
+        universalNoiseScale (n k) (p k) δ := by
+      simp [universalThresh, universalNoiseScale]
+    set Z := fun j : Fin (p k) => beta0 k j + ω j
+    set t := universalNoiseScale (n k) (p k) δ
+    set w := univWeight (p := p k) (n k) κ t
+    have hn0 : (0 : ℝ) < n k := Nat.cast_pos.mpr (hn k)
+    have htpos : 0 < t := universalNoiseScale_pos (n k) (p k) δ (hn k) hδ'
+    have hw : ∀ j, 0 ≤ w j := fun j => by dsimp [w, univWeight]; positivity
+    have hsep' : ExactSupportSeparation Z t (S k) := by
+      simpa [Z, t, ht_eq] using hsepω
+    have hwb : ∀ j, j ∉ S k → t ≤ w j / n k := by
+      intro j _hj
+      have hwdiv : w j / n k = κ * t := by
+        dsimp [w, univWeight]
+        field_simp [hn0.ne']
+      have hκt : t ≤ κ * t := by
+        have : (1 : ℝ) ≤ κ := le_of_lt hκ
+        nlinarith [htpos.le]
+      simpa [hwdiv] using hκt
+    exact monotoneDeletionCertificate_of_separation_softThreshold
+      (n k : ℝ) Z w t (S k) hn0 hw hsep' hwb
+  have hle : ∀ k,
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω | ExactSupportSeparation (fun j => beta0 k j + ω j)
+            (universalThresh n p δ k) (S k)} ≤
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω |
+            let Z := fun j => beta0 k j + ω j
+            let t := universalNoiseScale (n k) (p k) δ
+            let w := univWeight (p := p k) (n k) κ t
+            let q := auxObj (orthogonalQuadratic (n k : ℝ) Z) w
+            let u := softThresholdMStep (n k : ℝ) Z w
+              (Nat.cast_ne_zero.mpr (hn k).ne')
+            monotoneDeletionCertificate (n k : ℝ) u Z
+              (eligibleInactive u (universalThresh n p δ k) (S k)) q} :=
+    fun k => measureReal_mono (hsub k)
+  have hle1 : ∀ k,
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω |
+            let Z := fun j => beta0 k j + ω j
+            let t := universalNoiseScale (n k) (p k) δ
+            let w := univWeight (p := p k) (n k) κ t
+            let q := auxObj (orthogonalQuadratic (n k : ℝ) Z) w
+            let u := softThresholdMStep (n k : ℝ) Z w
+              (Nat.cast_ne_zero.mpr (hn k).ne')
+            monotoneDeletionCertificate (n k : ℝ) u Z
+              (eligibleInactive u (universalThresh n p δ k) (S k)) q} ≤ 1 := by
+    intro k
+    haveI : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    exact measureReal_le_one
+  have hTendSep' :
+      Tendsto (fun k =>
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω | ExactSupportSeparation (fun j => beta0 k j + ω j)
+            (universalThresh n p δ k) (S k)})
+        atTop (nhds 1) := by
+    refine (tendsto_congr fun k => ?_).mp hTendSep
+    simp [hS_eq k, ExactSupportSeparation]
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le hTendSep' tendsto_const_nhds
+    hle hle1
+
 end GlmOracle.GemBudgetSeparationGaussian
