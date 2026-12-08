@@ -169,7 +169,8 @@ $$
 Status: **partial**. Deterministic inactive pilot bound and thresholded-limit
 inheritance **proved**
 (`BoundedWeightImpossibility.exact_support_requires_inactive_pilots_le`).
-Gaussian product-law packaging (`InactiveGaussianLawGoal`) **open**.
+Gaussian product-law packaging (`InactiveGaussianLawGoal_holds`) **proved**
+under independent inactive `N(0,1/n)` laws (`HasLaw` + `iIndepFun`).
 Executed homogeneous-weight sims show monotone GEM can over-delete;
 post-convergence thresholding / adaptive LASSO can fare better on that
 design. Separate intermediate recovery, stopped estimators, post-processed

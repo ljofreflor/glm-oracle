@@ -55,10 +55,12 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Approximate M-step closedness | **proved** | `ApproximateArgmin.isWeightedAbsMin_of_tendsto_approx` |
 | Endogenous separation ⇒ support | **proved** (det.) | `EndogenousBetaMin.hardThreshold_support_eq_of_separation` |
 | Bounded-weight inactive pilot bound | **proved** | `BoundedWeightImpossibility.exact_support_requires_inactive_pilots_le` |
-| Bounded-weight Gaussian tail / law | open | `InactiveGaussianLawGoal` / `BoundedWeightGaussianTailGoal` (product packaging proved; Gaussian `HasLaw` open) |
-| GaussianMax `→ₚ1` interface | **defined**; EV open | `ExtremeValueInProbability`, `GaussianMaxExtremeValueGoal`; ratio sandwich `extremeValueRatio_mem_Icc_of_bounds` |
-| Gaussian Chernoff tails | **proved** | `gaussianReal_ge_le_exp`, `gaussianReal_abs_ge_le_two_exp` |
-| Inactive max union bound | **proved** | `inactive_max_tail_le_chernoff_union` (coordinate tails → max) |
+| Bounded-weight Gaussian tail / law | **proved** | `InactiveGaussianLawGoal_holds` / `BoundedWeightGaussianTailGoal_holds` under `HasLaw`+`iIndepFun`; pathwise subset, product factorization, abs-le↔`inactivePilotFactor` scaling |
+| GaussianMax `→ₚ1` interface | **defined**; upper half **proved**; lower packaging open | `ExtremeValueInProbability`, `GaussianMaxExtremeValueGoal`; ratio sandwich `extremeValueRatio_mem_Icc_of_bounds` |
+| Gaussian Chernoff tails | **proved** | `gaussianReal_ge_le_exp`, `gaussianReal_abs_ge_le_two_exp`, `gaussianReal_abs_ge_le_two_exp_of_inv_n` |
+| Inactive max union / upper envelope | **proved** | `inactive_max_tail_le_chernoff_union`, `inactive_max_tail_le_two_p_exp`, `tendsto_two_p_exp_of_scale` |
+| Gaussian density lower bound | **proved** | `gaussianReal_Icc_ge_mul_pdf`, `gaussianReal_ge_ge_mul_pdf`; lower-scale `p_exp_ge_pow_of_lower_scale` |
+| Lower EV product / `1−x≤e^{−x}` →ₚ packaging | partial | density rewrite + `tendsto_rpow_div_exp_sqrt_log` **proved**; next: assemble indep inactive-max lower envelope →₀ then full `ExtremeValueInProbability` |
 | Local active-branch `F_Z'=Var/n` | **proved** | `EmLocalStability.hasDerivAt_activeMagnitudeUpdate_twoPoint` |
 | Local contraction `Var<n` | **proved** (cert.) | `LocalContractionCertificate`; Popoviciu gap sufficient via `localContraction_of_popoviciu_gap` |
 
@@ -106,7 +108,7 @@ New literature acquisition queue in `REFERENCES.md`: Donoho–Johnstone and Dono
 
 | Target | Status |
 | --- | --- |
-| Gaussian union bound and sharper universal-threshold tail bound | Chernoff + Finset union **proved**; full EV `→ₚ1` open |
+| Gaussian union bound and sharper universal-threshold tail bound | Chernoff + Finset union + upper envelope **proved**; density lower bound **proved**; full EV `→ₚ1` open (product packaging) |
 | Simultaneous noise / endogenous active bias / beta-min separation | open |
 | Statistically eligible deletion sets + actual GEM budget | open |
 | Measurable stopping/output rule and probability of reaching correct support | open |
@@ -134,7 +136,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 0. Prioritize RQ8: derive and characterize intrinsic threshold-producing hierarchical representations; verify the mixed-measure witness and continuous alternative, then study actual hyperparameter learning. Do not treat post-M-step sparsification as the final algorithm.
 1. Inhabit `EmWeightConcentrationGoal` for a concrete EM/EB `IndexedSoftThresholdExperiment`.
 2. Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation` with a measurable data-driven `T` (not the constructive feasibility map).
-3. Inhabit `InactiveGaussianLawGoal` from independent inactive `N(0,1/n)` laws.
+3. ~~Inhabit `InactiveGaussianLawGoal`~~ **done** (`InactiveGaussianLawGoal_holds`).
 4. Prove `GaussianMaxExtremeValueGoal` (`nT²/(2 log p)→ₚ1`); probabilistic `EndogenousSeparationGoal`.
 5. Extend oracle transfer to measurable random pilots / varying dimension with true-support witnesses.
 6. Full hierarchical EM contractivity in learned `(β, θ)`; Winkler extremes; general-measure `w'=−Var`; nonlinear GLM score gaps.

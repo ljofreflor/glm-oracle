@@ -16,9 +16,32 @@
 - `GaussianMax`: `ExtremeValueInProbability`, `stdNormalCdf`,
   `extremeValueRatio_of_exactEV`, `extremeValueRatio_mem_Icc_of_bounds`,
   Chernoff tails `gaussianReal_ge_le_exp` /
-  `gaussianReal_abs_ge_le_two_exp` (axioms: propext/choice/Quot.sound).
-- `BoundedWeightImpossibility.InactiveGaussianLawGoal` packaging;
-  `selection_prob_le_of_productBound`.
+  `gaussianReal_abs_ge_le_two_exp` /
+  `gaussianReal_abs_ge_le_two_exp_of_inv_n`,
+  Finset union `inactive_max_tail_le_chernoff_union` /
+  `inactive_max_tail_le_two_p_exp`,
+  upper envelope `two_p_exp_le_pow_of_scale` /
+  `tendsto_two_p_exp_of_scale` /
+  `tendsto_inactive_max_upper_envelope`,
+  density lower bounds `gaussianPDFReal_antitoneOn_Ici` /
+  `gaussianReal_Icc_ge_mul_pdf` / `gaussianReal_ge_ge_mul_pdf`,
+  lower-scale algebra `p_exp_ge_pow_of_lower_scale`
+  (axioms: propext/choice/Quot.sound only).
+- `BoundedWeightImpossibility`: corrected `InactiveGaussianLawGoal` to
+  include `HasLaw` + `iIndepFun` (was incorrectly ∀ arbitrary `Z`);
+  `selection_prob_le_of_productBound`;
+  pathwise `softThresholdSupportEq_subset_inactive_pilots`;
+  independence factorization `inactive_pilots_measure_eq_prod` /
+  `inactive_pilots_measure_eq_pow`; `hasLaw_inactive_abs_le`.
+  Lower-EV helpers: `one_sub_pow_le_exp`, `max_cdf_le_exp_of_product`.
+  CDF identities: `stdNormalCdf_neg`,
+  `stdNormal_abs_le_eq_inactivePilotFactor`,
+  `gaussianReal_invN_abs_le_eq_inactivePilotFactor`.
+  Lower density rewrite: `invN_width_sq_expansion`,
+  `invN_density_prefactor`, `gaussianReal_invN_ge_ge_density`,
+  `GaussianMaxLowerDensityRewriteGoal_holds`.
+  Lower asymptotics: `tendsto_half_delta_mul_sub_sqrt`,
+  `tendsto_rpow_div_exp_sqrt_log`.
 - `PriorFeasibility.certificate_induces_normalized_prior` /
   `admissible_nonempty_normalized`.
 - Numerical: orthogonal / Bregman identities to ~1e-13; expanded method
@@ -28,8 +51,11 @@
   this design — confirms sparsification need not improve oracle recovery.
 
 ### Still open
-- `GaussianMaxExtremeValueGoal` (`→ₚ 1`).
-- `InactiveGaussianLawGoal` inhabited from `HasLaw` + independence.
+- `GaussianMaxExtremeValueGoal` (`→ₚ 1`): upper half closed; need product /
+  `1−x≤e^{−x}` packaging of density lower bound under independence.
 - `EndogenousSeparationGoal` (statistical).
 - `ConcreteLearningRule` / `EmWeightConcentrationGoal` inhabited.
 - Inverse-prior data-driven learning; general-measure `w'=−Var`.
+
+### Newly closed
+- `InactiveGaussianLawGoal_holds` / `BoundedWeightGaussianTailGoal_holds`.
