@@ -143,7 +143,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 
 ## Next proof obligations
 
-0. Prioritize RQ8: derive and characterize intrinsic threshold-producing hierarchical representations; verify the mixed-measure witness and continuous alternative, then study actual hyperparameter learning. Do not treat post-M-step sparsification as the final algorithm.
+0. Prioritize RQ8: continuous/general-measure observed EM mono (LeanWiki now has `entropy₀` + Finset-restricted ℓ comparison); hyperparameter learning of intrinsic `(λ,c)` mixers. Do not treat post-M-step sparsification as the final algorithm.
 1. Extend `EmWeightConcentrationGoalInProb` from fixed-shape two-point weights to data-learned `(L,H,q)` / ECME scale mixers.
 1b. Couple GEM certificates to EM-iterate improvement budgets (exogenous spike/univ surplus inhabited via `…_spikeBudget'`).
 2. ~~Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation`~~ **done** for ECME estimated scales (`DataDrivenLearning`); prove true-scale consistency via stricter estimation (`learnedWeight_meets_true_of_stricter_scales` + active-scale concentration).
