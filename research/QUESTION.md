@@ -2,7 +2,9 @@
 
 ## Primary research problem
 
-Under what conditions on a hierarchical prior family, its data-driven hyperparameter estimation procedure, the design matrix, and the initialization does an EM-based coefficient-specific LASSO estimator in a generalized linear model satisfy the oracle properties **without cross-validation or externally prescribed sample-size-dependent hyperparameters**?
+Can we derive and learn a proper hierarchical prior over coefficient-specific LASSO rates such that the resulting EM/ECM estimator in a generalized linear model is well posed, converges to an oracle-compatible solution, and satisfies selection consistency and efficient active-coefficient asymptotic normality **without cross-validation or externally prescribed sample-size-dependent regularization hyperparameters**?
+
+A complementary algorithmic question is whether adaptive coefficient deletion, accepted only when it preserves monotonicity of the original EM objective, enlarges the region of successful support recovery or improves convergence to oracle-compatible solutions. This is a distinct estimator/algorithmic track, not a replacement for the inverse prior learning problem.
 
 The prior family is fixed, but its shared hyperparameters are unknown and must be estimated from the data. The effective prior may therefore change with sample size through its estimated hyperparameters. Derive this behavior from the estimation procedure; do not assume the desired oracle rates as a substitute for proving them.
 
@@ -10,9 +12,34 @@ The prior family is fixed, but its shared hyperparameters are unknown and must b
 
 Do not assume a Gamma or any other named family. Find a proper prior family $\mathcal P=\{\pi_\theta:\theta\in\Theta\}$ and a well-posed data-driven learning rule $T$ such that $\widehat\theta_n=T(X_n,Y_n)$ produces oracle-compatible weights under explicitly stated design and likelihood regularity. Determine whether the class of such pairs $(\mathcal P,T)$ is nonempty, characterize it where possible, and construct at least one example or establish an impossibility theorem.
 
-Work backward from sufficient (and, when justified, necessary) statistical conditions to the induced weight functions and then to admissible probability measures. For a positive rate mixture, define $m_\theta(t)=\int\lambda e^{-t\lambda}\,d\pi_\theta(\lambda)$; when differentiable and positive, $w(t;\theta)=-(\log m_\theta)'(t)$. Investigate inverse construction via complete monotonicity and Laplace representation. A representing measure $\mu_\theta$ for a candidate function must admit recovery of a proper prior on positive rates: no mass at zero and $0<\int_{(0,\infty)}\lambda^{-1}\,d\mu_\theta<\infty$. Audit the relevant boundary and moment assumptions, including the behavior of weights at zero. Prove that the actual learning rule achieves the required stochastic conditions; do not encode desired rates into the rule and present them as learned.
+Work backward from sufficient (and, when justified, necessary) statistical conditions to constraints on Laplace transforms and admissible probability measures. Both the prior and its induced weight function are outputs of the inverse problem, not prescribed functional forms. Characterize the admissible class before introducing an optimization criterion. For a positive rate mixture, define $m_\theta(t)=\int\lambda e^{-t\lambda}\,d\pi_\theta(\lambda)$; when differentiable and positive, $w(t;\theta)=-(\log m_\theta)'(t)$. Investigate inverse construction via complete monotonicity and Laplace representation. A representing measure $\mu_\theta$ for a candidate function must admit recovery of a proper prior on positive rates: no mass at zero and $0<\int_{(0,\infty)}\lambda^{-1}\,d\mu_\theta<\infty$. Audit the relevant boundary and moment assumptions, including the behavior of weights at zero. Prove that the actual learning rule achieves the required stochastic conditions; do not encode desired rates into the rule and present them as learned.
 
 Distinguish regularity of the prior-induced penalty and estimation procedure from regularity of the likelihood/design: a prior does not in general make an unidentifiable design identifiable. Study joint conditions and state which assumptions are imposed on the design versus derived from the prior and learning rule.
+
+## RQ1. Inverse prior characterization and statistical learning
+
+For a proper probability measure $\pi$ on $(0,\infty)$, let
+
+$
+L_\pi(t)=\int e^{-t\lambda}\,\pi(d\lambda),\qquad
+w_\pi(t)=-L_\pi''(t)/L_\pi'(t),\quad t>0.
+$
+
+The ratio is the EM conditional mean of the latent rate, not an independently chosen penalty. Study the boundary $t=0$ separately, allowing infinite moments only with a mathematically meaningful update.
+
+For $0<r<d$ and $0<B<A$, characterize the admissible set
+
+$
+\mathcal A(r,d,A,B)=
+\left\{\pi:\int\lambda(\lambda-A)e^{-r\lambda}\,d\pi\ge0,\ 
+\int\lambda(\lambda-B)e^{-d\lambda}\,d\pi\le0\right\},
+$
+
+where $\pi$ ranges over proper probability measures on positive rates. These constraints are equivalent to $w_\pi(r)\ge A$ and $w_\pi(d)\le B$. Study convexity, extreme points, weak closure, compactness, and asymptotic constraints using complete monotonicity, generalized moment geometry and, when justified, Tauberian theory. Do not assume that all admissible negative log densities are Bernstein functions.
+
+**Current formalized core:** the two-point feasibility witness `PriorFeasibility.admissible_nonempty` establishes that these finite-sample weight inequalities are simultaneously attainable for any such scales. It does not establish that a data-driven rule learns the scales or the corresponding measure, that extrema are attained in general, or that the full EM is oracle.
+
+The main open question is whether an actual measurable learning rule, defined on observed data and linked to a proper prior family and its objective, reaches an oracle-compatible region with probability tending to one. Compare joint marginal MAP, empirical Bayes marginal likelihood, nonparametric mixture MLE and hierarchical learning. Explicitly address boundary degeneracy, normalizing constants, misspecification under fixed sparse true coefficients and identifiability of shared hyperparameters. Sample size and design information may be used transparently; a prescribed oracle tuning sequence is a benchmark, not an automatically learned solution.
 
 ## Candidate hierarchical model
 
@@ -56,11 +83,11 @@ $$
 
 Study sufficient and, where possible, necessary joint conditions on the prior family, the data-driven hyperparameter estimator and the design. For nonstandard designs, explicitly define the information-dependent scaling and the corresponding oracle benchmark. Distinguish these properties from oracle inequalities, exact finite-sample oracle recovery and algorithmic convergence.
 
-## Diverging dimensionality and hyperparameter information
+## RQ2. Diverging dimensionality and hyperparameter information
 
 Let $p_n$ be the number of predictors, $n$ the sample size, and $s_n$ the true support size. Initially take fixed $s_n=s$ with $p_n\to\infty$. Study separately: fixed $p$; $p_n=o(\sqrt n)$; $p_n$ comparable to $\sqrt n$; $\sqrt{n\log p_n}\ll p_n\ll n$; $p_n$ comparable to $n$; $p_n\gg n$; non-polynomial growth. Distinguish upper bounds $p_n=o(n^\alpha)$ from exact rates $p_n\asymp n^\alpha$.
 
-**Candidate learning window (hypothesis, not theorem):** $\sqrt{n\log p_n}\ll p_n\ll n$, i.e. $\tfrac12<\alpha<1$ under $p_n\asymp n^\alpha$. Determine whether lower/upper dimensionality bounds arise from the actual hyperparameter learning procedure.
+**Candidate learning window (hypothesis, not theorem):** $\sqrt{n\log p_n}\ll p_n\ll n$, i.e. $\tfrac12<\alpha<1$ under $p_n\asymp n^\alpha$. Determine whether lower/upper dimensionality bounds arise from the actual hyperparameter learning procedure. A growing dimension can supply more coefficient-level information but also creates a larger maximal noise score. In particular, a large learned component rate does not guarantee large effective weights when mixture responsibilities vanish. Distinguish a diverging upper support endpoint from divergence of moments or actual escape of probability mass.
 
 For total log-likelihood normalization, investigate candidate sufficient weight conditions
 $$
@@ -70,6 +97,66 @@ $$
 derived from $(\mathcal P,T)$, not imposed externally. Do not assume these rates are universally necessary.
 
 Investigate whether increasing $p_n$ supplies information about shared hyperparameters / the mixing distribution, distinguishing information about individual $\beta_j$, individual $\lambda_j$, shared $\theta$, mixture assignments, and the mixing law. Do not treat estimated coefficients as i.i.d. draws from the prior.
+
+## RQ3. Endogenous weights, beta-min and oracle transfer
+
+Can the weighted-LASSO theory be transferred to the actual endogenous weights of a convergent EM without assuming that they are independent of the data or converge to deterministic constants?
+
+Let $B_n(w)$ be the set of minimizers of the total negative log-likelihood plus $\sum_jw_j|\beta_j|$. Under finite limiting weights, continuity and exact M-steps, a convergent EM has a frozen-weight representation at its limit; the currently verified result is scalar/separable. Establish the multivariate version and its approximate-M-step extension. Distinguish pathwise freezing from statistical concentration and exogeneity.
+
+Study the true minimum signal $\beta_{\min,n}=\min_{j\in S_n}|\beta^0_{n,j}|$ and strict active/inactive KKT margins. In the orthogonal Gaussian case with unit variance, $B_n(w)_j=\operatorname{SoftThreshold}(Z_{n,j},w_j/n)$, and absence of false negatives follows if $\beta_{\min,n}>\max_{j\in S_n}(w_j/n+|Z_{n,j}-\beta^0_{n,j}|)$. This deterministic implication does not require independence.
+
+For random pilots, random weights and possibly growing dimension, prove uniform support stability and asymptotic normality on simultaneous high-probability events. Connect the reference support explicitly to $S_n$ and the weights to the actual EM/EB algorithm. A region around an arbitrary reference weight is not itself an oracle certificate. The statistical index $n$ and iteration index $k$ must remain separate.
+
+For a common decreasing weight function and least-squares initialization, investigate the sharp beta-min boundary using the maximum inactive Gaussian pilot, whose proposed scale for fixed support and $p_n\to\infty$ is $\sqrt{2\log p_n/n}$. Derive necessary and sufficient conditions, including the effects of initialization, correlation and support growth. Do not assume the Gaussian extreme-value limit before proving or citing it with its hypotheses.
+
+## RQ4. Monotone endogenous sparsification within EM
+
+Can small coefficients be set exactly to zero during selected EM iterations without changing the original marginal objective or introducing an additional sparsity penalty?
+
+Use the same E-step reference distribution throughout the acceptance comparison. For the coefficient block with other parameters held fixed, write the negative auxiliary objective as
+
+$
+q_k(\beta)=f_n(\beta)+\sum_j w_j^{(k)}|\beta_j|,\qquad
+u_k\in\arg\min_\beta q_k(\beta),\qquad
+G_k=q_k(\beta^{(k)})-q_k(u_k).
+$
+
+For a candidate deletion set $J$, let $P_Ju_k$ be obtained by setting its coordinates to zero. Accept deletion only if
+
+$
+q_k(P_Ju_k)-q_k(u_k)\le G_k.
+$
+
+Otherwise use an admissible smaller deletion set or the ordinary M-step. This sufficient GEM acceptance test preserves the original marginal objective under the usual EM inequality; it is not a claim that every marginal-objective-increasing deletion must pass the test. Allow all coordinates to reactivate in future M-steps. In a joint ECM update, check the relevant improvements against the same E-step auxiliary function.
+
+For an exact weighted-LASSO minimizer and a differentiable convex loss, the candidate general deletion-cost identity is
+
+$
+q_k(P_Ju_k)-q_k(u_k)=D_{f_n}(P_Ju_k,u_k),
+\quad
+D_f(v,u)=f(v)-f(u)-\langle\nabla f(u),v-u\rangle.
+$
+
+In orthogonal unit-variance Gaussian regression the cost reduces to $n\sum_{j\in J}|u_{k,j}|^2/2$; for a general Gaussian design it is $\|X_Ju_{k,J}\|^2/2$. Prove these identities from KKT, extend to convex GLM losses, and derive computationally tractable deletion certificates.
+
+In the equal-norm orthogonal case, derive an endogenous magnitude cutoff by maximizing the number of nonzero candidate coordinates removed subject to the available budget. Study ties, empty sets, unequal column norms and nonorthogonal designs. The deletion cutoff is not the true unknown beta-min: prove a statistical separation property instead of identifying the two by definition. The rule must not use the true support or coefficients.
+
+**Open algorithmic questions:** Does monotonicity-only acceptance stagnate? Does the trajectory reach a better basin, improve support recovery or reduce iterations? Is a positive sufficient-improvement fraction $\eta\in(0,1]$ needed? Analyze the stronger budget $(1-\eta)G_k$ as a convergence safeguard, not a new statistical penalty, alongside the original monotonicity-only choice $\eta=0$.
+
+## RQ5. Convergence, local dynamics and inherited obstructions
+
+For a bounded-above marginal objective and a positive uniform sufficient-improvement fraction, investigate summability of the M-step gains and deletion costs, vanishing optimization error, stationarity of accumulation points and convergence of iterates. These are distinct conclusions. With local curvature, vanishing Bregman deletion cost may imply vanishing distance from an exact M-step; in rank-deficient designs it need not control coefficient distance.
+
+Derive local contraction of the orthogonal magnitude map $t\mapsto[|Z|-w_\pi(t)/n]_+$ from the tilted variance identity $w_\pi'(t)=-\operatorname{Var}_t(\lambda)$ on positive differentiable branches, and strict inactive KKT slack near zero. The finite-mixer Popoviciu rate-gap bound is only a sufficient global certificate. It can be too restrictive for oracle-scale penalties. Analyze local neighborhoods and the full coupled learned-hyperparameter map separately; the existing fixed-mixer contractions do not prove joint EM convergence.
+
+Determine whether the monotone thresholded algorithm can converge to a stationary point with true support. A stationary weighted-LASSO limit with finite weights still obeys the original KKT conditions. If all weights are bounded by $M_n$, then exact support recovery in the orthogonal Gaussian setting requires $\max_{j\notin S_n}n|Z_{n,j}|\le M_n$. A modified trajectory alone cannot bypass that stationary-point obstruction. Analyze intermediate iterates, data-driven stopping rules, final post-processing and full convergence as distinct outputs. A positive result for a stopped or thresholded estimator must not be attributed to the original converged EM.
+
+## RQ6. Finite-sample recovery regions and reproducible evidence
+
+Characterize the probability of exact support recovery jointly in sample size, dimension, sparsity, beta-min, design, noise, prior, learning rule and stopping criterion. Investigate why the recovery region may expand and then deteriorate as $n$ increases (e.g. bounded effective weights versus the score scale), and whether a different learned prior extends the favorable region indefinitely.
+
+Compare ordinary EM, monotonicity-only thresholded GEM, sufficient-improvement GEM, final thresholding and adaptive LASSO on identical datasets. Include true oracle fits only as simulation benchmarks. Record objective and auxiliary gains, deletion costs, reactivation, KKT residuals, learned weights, active bias and exact support recovery. Treat empirical results as evidence, not asymptotic proofs; do not report unexecuted experiments.
 
 ## Central proof obligations
 
@@ -83,8 +170,10 @@ Investigate whether increasing $p_n$ supplies information about shared hyperpara
    $$
    These are candidate sufficient weight conditions under regular fixed-$p$ design, not a universal necessary characterization. They must be consequences of the learning rule for a positive result.
 4. Prove a weighted-LASSO oracle theorem under explicit design and likelihood assumptions, using a restricted estimator and KKT witness if useful. Start with scalar and orthogonal Gaussian models, then nonorthogonal fixed-$p$ designs and regular GLMs. Address the design geometry and residual information. Increasing-$p$ regimes are separate extensions.
-5. Establish whether oracle behavior extends beyond one step to finite iterations, stationary points, and global optima. Monotonicity of EM alone does not establish these results.
-6. Investigate impossibility results for fixed proper priors and for particular hyperparameter estimation procedures, and seek counterexamples. Keep known sufficient rates for externally specified priors as benchmarks, not as the solution to automatic estimation.
+5. Establish whether oracle behavior extends beyond one step to finite iterations, stationary points, and global optima. Derive local stability and sufficient-improvement results for monotone adaptive deletion; monotonicity alone does not establish stationarity or convergence.
+6. Investigate impossibility results for fixed proper priors, bounded weights, mixture responsibilities and particular hyperparameter estimation procedures, and seek counterexamples. Keep known sufficient rates for externally specified priors as benchmarks, not as the solution to automatic estimation.
+7. Replace vacuous learning markers with explicit estimator/model interfaces and measurable events, including random pilots and growing dimensions; prove the actual learning and oracle guarantees rather than existential statements disconnected from the data.
+8. Verify the orthogonal and general Bregman deletion identities, endogenous threshold selection, GEM monotonicity, summability and approximate fixed-point equivalence. Determine which conclusions remain valid for the original monotonicity-only algorithm.
 
 ## Gamma mixing prior: optional benchmark and counterexample (not a preferred family)
 
@@ -138,10 +227,12 @@ The scientific question is whether suitable **estimated** hyperparameters satisf
 - Griffin–Brown, Bayesian Hyper-Lassos; Leng–Tran–Nott, Bayesian Adaptive Lasso; Johnson–Lin–Zeng, penalized estimating functions: assess overlap with automatic hyperparameter learning and oracle theory before claiming novelty.
 - Current project Lean records `GlmOracle.gammaOracleWeight_eq` for $w(t)=(\alpha+1)/(\eta+t)$, its log-penalty correspondence, and related Gamma/NEG oracle lemmas; audit the pinned LeanWiki dependency and declarations before relying on them. See research/FRONTIER.md for the recorded status.
 - Huang–Ma–Zhang (2008), Zou–Zhang (2009), Fan–Lv (2011), Fan–Peng (2004): diverging-$p$ adaptive / nonconcave oracle templates, partial orthogonality, NP-dimensionality — regime markers in LeanWiki; full source theorems pending.
+- Zhang (2015), Zhang–Li, Winkler, Bertsimas–Popescu and Lindsay: Bernstein/tauberian tools, generalized moment geometry and mixture likelihood learning. Distinguish source theorems from formalized fragments and prescribed rates from learned rates.
+- Fan–Xue–Zou, Hjort–Pollard, Bickel–Ritov–Tsybakov, Dempster–Laird–Rubin, Wu, Zhou and van de Geer–Bühlmann–Zhou: support stability, beta-min, GEM and thresholded LASSO. Audit whether monotone sparsification is already known before making originality claims.
 - Use LeanWiki for verified dependencies; see research/FRONTIER.md and research/REFERENCES.md. Inverse prior design and existence/characterization of admissible prior–learning-rule pairs are primary research directions. Fixed-prior impossibility and named-family examples provide supporting results. Diverging dimensionality is a separate extension track.
 
 ## Deliverables
 
 Produce precise mathematical statements, reusable Lean proofs, verified counterexamples, reproducible experiments and a manuscript. Document the exact estimator, hyperparameter learning rule, assumptions, and unresolved proof obligations.
 
-This specification states research targets and analytical observations, not formally verified theorems or established novelty.
+This specification distinguishes the formalized cores recorded in `FRONTIER.md` from analytical candidate results and open research questions. It does not assert that a learned-prior oracle theorem or novelty has been established.
