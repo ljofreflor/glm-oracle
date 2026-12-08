@@ -74,3 +74,5 @@
   `propext`/`Classical.choice`/`Quot.sound` only).
 - `tendsto_n_mul_T_le_of_extremeValue`: under EV + `p→∞`, fixed `M` satisfies
   `P(n T ≤ M) → 0` (probabilistic bounded-weight obstruction).
+- `tendsto_null_softThreshold_of_extremeValue`: null soft-threshold recovery
+  under weights `≤ M` has probability → 0 under EV.
