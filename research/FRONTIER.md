@@ -44,13 +44,13 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Finite-mixer Popoviciu / Var identity | **proved** | `popoviciu_var_le_quarter_gap`; `finiteSizeBiasedVar_eq_prob_form` / `_nonneg` / `_le_quarter_gap'` |
 | Concrete scales → two-point certificate | **proved** | `ConcreteLearning.mkCertificate` / `learnedWeight_meets_*` (feasibility map, **not** EB) |
 | Stricter estimated scales ⇒ true targets | **proved** | `learnedWeight_meets_true_of_stricter_scales` (reduces learning to scale estimation) |
-| Data-driven scale interface (EM/ECME) | **defined + inactive half** | `DataDrivenScales`: `P(pilotMax ≤ universal)→1` and `P(n·pilotMax ≤ Â_univ)→1` under iid Gaussians; active-scale concentration / full `ConcreteLearningRule` open |
+| Data-driven scale interface (EM/ECME) | **inactive + active-pilot halves**; learned B̂ open | `P(pilotMax≤t)→1`, `P(n·pilotMax≤Â)→1`, `P(t<activePilotMin)→1` under βmin; `ConcreteLearningRule` ECME inhabited; signal-dependent B̂ learning open |
 | EM weight concentration in region | **in-prob null/βmin/misspec/pilot-inflated/two-point inhabited**; learned `(L,H,q)` open | `…_null_iid` / `_betaMin_iid` / `_misspec_iid` / `_dataDep_iid` / `_twoPoint_iid` (shape-normalized `φ=twoPointWeight`); pathwise goal over-strong for Gaussians (P0 fix) |
 | GEM deletion budget under separation | **proved** (det. + in-prob under pathwise univ budget) | `monotoneDeletionCertificate_of_separation_budget(_univ)`; `tendsto_prob_monotoneDeletion_iid_of_betaMin_budget` |
 | Bridge: β-convergence ⇒ weight hypothesis | **proved** | `EmWeightBridge.emWeightConcentrationHypothesis_of_coef_tendsto` |
 | Lipschitz pilot→weight error transfer | **proved** | `uniformWeightError_le/lt_of_uniformPilotError*` (Popoviciu Lip) |
 | Data-driven learning interface | **defined**; ECME estimated-scale rule **inhabited** | `DataDrivenLearning.concreteLearningRule_emECME` / `learningConsistencyObligation_holds` |
-| Universal true-scale transfer (inactive κ₀≤κ) | **proved** (pathwise) | `learnedWeight_meets_trueUniversal`; signal-dependent / active-B learning still open |
+| Universal true-scale transfer (inactive κ₀≤κ) | **proved** (pathwise) | `learnedWeight_meets_trueUniversal`; active-pilot envelope `tendsto_prob_activePilotMin_gt_universal_iid`; signal-dependent B̂ estimator still open |
 | Bregman deletion identity | **proved** | LeanWiki `BregmanDeletion.weightedAbs_deletion_eq_bregman` |
 | Orthogonal deletion cost `nΣ uⱼ²/2` | **proved** | `orthogonal_deletion_cost` / `MonotoneThresholdEM.orthogonal_em_deletion_cost` |
 | GEM acceptance ⇒ F nondecreasing | **proved** | `MonotoneThresholding.gem_nondecreasing_of_accepted` |

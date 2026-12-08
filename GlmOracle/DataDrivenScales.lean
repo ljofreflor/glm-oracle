@@ -5,6 +5,8 @@ Authors: glm-oracle
 -/
 import GlmOracle.OracleLearning
 import GlmOracle.ConcreteLearning
+import GlmOracle.EndogenousBetaMin
+import GlmOracle.EndogenousSeparationGaussian
 import LeanWikiLib.Probability.GaussianMax
 import Mathlib.Tactic
 
@@ -25,6 +27,8 @@ namespace GlmOracle.DataDrivenScales
 
 open GlmOracle.OracleLearning
 open GlmOracle.ConcreteLearning
+open GlmOracle.EndogenousBetaMin
+open GlmOracle.EndogenousSeparationGaussian
 open LeanWikiLib.Probability.GaussianMax
 open MeasureTheory Filter Topology Real Finset
 
@@ -157,5 +161,113 @@ theorem tendsto_prob_inactiveTarget_ge_n_pilotMax_iid
     have : IsProbabilityMeasure (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
       iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
     exact measureReal_le_one
+
+/-! ## Active-pilot lower envelope (signal-dependent B interface) -/
+
+/-- Minimum absolute pilot on the true support. -/
+noncomputable def activePilotMin {p : ℕ} (u : Fin p → ℝ)
+    (S : Finset (Fin p)) (hS : S.Nonempty) : ℝ :=
+  S.inf' hS fun j => |u j|
+
+/-- Candidate active weight upper bound `B = n · t`. -/
+noncomputable def activeTargetFromUniversal (n p : ℕ) (δ : ℝ) : ℝ :=
+  (n : ℝ) * universalNoiseScale n p δ
+
+theorem activeTargetFromUniversal_nonneg (n p : ℕ) (δ : ℝ) :
+    0 ≤ activeTargetFromUniversal n p δ :=
+  mul_nonneg (Nat.cast_nonneg _) (universalNoiseScale_nonneg n p δ)
+
+/-- Under exact support separation at threshold `b`, every active pilot
+exceeds `b`, so the active-pilot minimum does too. -/
+theorem activePilotMin_gt_of_separation {p : ℕ}
+    (u : Fin p → ℝ) (b : ℝ) (S : Finset (Fin p)) (hS : S.Nonempty)
+    (hsep : ExactSupportSeparation u b S) :
+    b < activePilotMin u S hS := by
+  obtain ⟨_, _, hact⟩ := hsep
+  exact (Finset.lt_inf'_iff hS).mpr fun j hj => hact j hj
+
+/-- Pathwise: separation at the universal threshold ⇒ active pilots clear
+`t`, so `n · activePilotMin > B_univ = n · t`. -/
+theorem activeTarget_lt_n_mul_activePilotMin_of_separation
+    (n p : ℕ) (δ : ℝ) [NeZero p]
+    (u : Fin p → ℝ) (S : Finset (Fin p)) (hS : S.Nonempty)
+    (hn : 0 < n)
+    (hsep : ExactSupportSeparation u (universalNoiseScale n p δ) S) :
+    activeTargetFromUniversal n p δ < (n : ℝ) * activePilotMin u S hS := by
+  set t := universalNoiseScale n p δ
+  have ht := activePilotMin_gt_of_separation u t S hS hsep
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have : (n : ℝ) * t < (n : ℝ) * activePilotMin u S hS :=
+    mul_lt_mul_of_pos_left ht hn0
+  simpa [activeTargetFromUniversal, t] using this
+
+/-- Iid Gaussians: under eventual `βmin > 2 t`, the active-pilot minimum
+clears the universal threshold (hence `n·activePilotMin > B_univ`) with
+probability → 1. -/
+theorem tendsto_prob_activePilotMin_gt_universal_iid
+    (n p : ℕ → ℕ) (δ : ℝ) (hδ : 0 < δ)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (beta0 : (k : ℕ) → Fin (p k) → ℝ)
+    (S : (k : ℕ) → Finset (Fin (p k)))
+    (hS : ∀ k, (S k).Nonempty)
+    (hS_eq : ∀ k,
+      S k = ({j : Fin (p k) | beta0 k j ≠ 0} : Finset (Fin (p k))))
+    (hsupp : ∀ k j, j ∈ S k ↔ beta0 k j ≠ 0)
+    (hmargin : ∀ᶠ k in atTop,
+      2 * universalThresh n p δ k < betaMin (beta0 k) (S k) (hS k)) :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          universalNoiseScale (n k) (p k) δ <
+            activePilotMin (fun j => beta0 k j + ω j) (S k) (hS k)})
+      atTop (nhds 1) := by
+  have hSep :=
+    endogenousSeparationGoalIndexed_iid_of_betaMin_margin n p δ hδ hn hp2
+      hp_top beta0 S hS hS_eq hsupp hmargin
+  obtain ⟨_, hTendSep⟩ := hSep
+  have hsub : ∀ k,
+      {ω : Fin (p k) → ℝ |
+          ExactSupportSeparation (fun j => beta0 k j + ω j)
+            (universalThresh n p δ k) (S k)} ⊆
+        {ω |
+          universalNoiseScale (n k) (p k) δ <
+            activePilotMin (fun j => beta0 k j + ω j) (S k) (hS k)} := by
+    intro k ω hsep
+    have ht_eq : universalThresh n p δ k = universalNoiseScale (n k) (p k) δ := by
+      simp [universalThresh, universalNoiseScale]
+    simpa [ht_eq] using
+      activePilotMin_gt_of_separation (fun j => beta0 k j + ω j)
+        (universalThresh n p δ k) (S k) (hS k) hsep
+  have hle : ∀ k,
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω | ExactSupportSeparation (fun j => beta0 k j + ω j)
+            (universalThresh n p δ k) (S k)} ≤
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω |
+            universalNoiseScale (n k) (p k) δ <
+              activePilotMin (fun j => beta0 k j + ω j) (S k) (hS k)} :=
+    fun k => measureReal_mono (hsub k)
+  have hle1 : ∀ k,
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω |
+            universalNoiseScale (n k) (p k) δ <
+              activePilotMin (fun j => beta0 k j + ω j) (S k) (hS k)} ≤ 1 := by
+    intro k
+    haveI : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    exact measureReal_le_one
+  have hTendSep' :
+      Tendsto (fun k =>
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+          {ω | ExactSupportSeparation (fun j => beta0 k j + ω j)
+            (universalThresh n p δ k) (S k)})
+        atTop (nhds 1) := by
+    refine (tendsto_congr fun k => ?_).mp hTendSep
+    simp [hS_eq k, ExactSupportSeparation]
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le hTendSep' tendsto_const_nhds
+    hle hle1
 
 end GlmOracle.DataDrivenScales

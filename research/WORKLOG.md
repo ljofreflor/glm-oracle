@@ -65,10 +65,15 @@
 ### Still open
 - Fixed-`Ω` `EndogenousSeparationGoal` for non-product models; endogenous
   (iteration-dependent) GEM budgets beyond exogenous univ lower bounds.
-- Learned `(L,H,q)` / ECME-mixer `EmWeightConcentrationGoalInProb`; active-B
-  learning; general-measure `w'=−Var`.
-  (Null + βmin + misspec + pilot-inflated + shape-normalized two-point EmWeight
-  closed; estimated-scale ECME rule closed; det. + in-prob GEM coupling closed.)
+- Learned `(L,H,q)` / ECME-mixer `EmWeightConcentrationGoalInProb`;
+  signal-dependent B̂ estimator; general-measure `w'=−Var`.
+  (Null + βmin + misspec + pilot-inflated + two-point EmWeight closed;
+  active-pilot min concentration closed; ECME rule + GEM coupling closed.)
+
+### Newly closed (active-pilot envelope)
+- `activePilotMin` / `activePilotMin_gt_of_separation`.
+- `activeTarget_lt_n_mul_activePilotMin_of_separation`.
+- `tendsto_prob_activePilotMin_gt_universal_iid` under eventual `βmin>2t`.
 - RQ8 continuous/general-measure observed EM; hyperparameter learning.
   (Finite `(λ,c)` observed mono closed in LeanWiki `MixedMeasureEM`.)
 
