@@ -6,6 +6,7 @@ Authors: glm-oracle
 import GlmOracle.ConcreteLearning
 import GlmOracle.DataDrivenLearning
 import GlmOracle.EmWeightTwoPointGaussian
+import LeanWikiLib.Analysis.LaplaceTransform.PriorSensitivity
 import Mathlib.Tactic
 
 /-!
@@ -34,6 +35,7 @@ open GlmOracle.OracleLearning
 open GlmOracle.PriorFeasibility
 open LeanWikiLib.Analysis.LaplaceTransform.Weight
 open LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
+open LeanWikiLib.Analysis.LaplaceTransform.PriorSensitivity
 open Filter Topology Real
 
 /-- Certificate rates satisfy `L ≤ H/4` (from `H ≥ 2A > 2B = 4L`). -/
@@ -210,5 +212,40 @@ theorem eventually_not_noiseScaleFitsLip_mkCertificate_univ
   refine eventually_atTop.mpr ⟨K, fun k hk => ?_⟩
   exact not_noiseScaleFitsLip_mkCertificate_univ_of_bound
     (n k) (p k) δ κ (hn k) hδ' hκ (hK k hk)
+
+/-! ## Tilted alternative to Popoviciu for certificate mixers
+
+The effective Lip from `twoPointWeight_diff_le_exp_gap_at_zero` is
+`(q H / L)(H−L)²`, which improves on Popoviciu `(H−L)²/4` precisely when
+`q H / L < 1/4`. Whether the large-H feasibility `q` meets that threshold is
+the remaining EmWeight gate.
+-/
+
+/-- Effective tilted Lip constant at the zero-envelope. -/
+noncomputable def tiltedLip (L H q : ℝ) : ℝ :=
+  (q * H / L) * (H - L) ^ 2
+
+theorem tiltedLip_le_popoviciu_of_small_odds
+    (L H q : ℝ) (_hL : 0 < L) (_hLH : L < H) (_hq : 0 < q)
+    (hsmall : q * H / L ≤ 1 / 4) :
+    tiltedLip L H q ≤ twoPointLip L H := by
+  dsimp [tiltedLip, twoPointLip]
+  have hgap : 0 ≤ (H - L) ^ 2 := sq_nonneg _
+  have : q * H / L * (H - L) ^ 2 ≤ (1 / 4) * (H - L) ^ 2 :=
+    mul_le_mul_of_nonneg_right hsmall hgap
+  convert this using 1
+  ring
+
+/-- Certificate weight increment on `[0, τ]` under the tilted envelope. -/
+theorem mkCertificate_weight_diff_le_tilted
+    (scales : OracleScales) (τ : ℝ) (hτ : 0 ≤ τ) :
+    let c := mkCertificate scales
+    |twoPointWeight c.L c.H c.q τ - twoPointWeight c.L c.H c.q 0| ≤
+      tiltedLip c.L c.H c.q * τ := by
+  intro c
+  have hL : 0 < c.L := c.hL
+  have hLH : c.L < c.H := lt_trans c.hLB (lt_trans scales.hBA c.hAH)
+  simpa [tiltedLip] using
+    twoPointWeight_diff_le_exp_gap_at_zero c.L c.H c.q τ hL hLH c.hq hτ
 
 end GlmOracle.EmWeightCertificateObstruction

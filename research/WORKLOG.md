@@ -74,9 +74,12 @@
 ### Newly closed (tilted local variance / Lip infrastructure)
 - LeanWiki `twoPointSizeBiasedVar_le_tiltB_mul_gap_sq` /
   `tiltB_div_sum_le_exp_gap` / `twoPointSizeBiasedVar_le_exp_gap` /
-  `twoPointWeight_lipschitz_of_var_bound`: Var ≤ π_H(H−L)² with
-  exponential high-rate tilt decay; mean-value Lip under a uniform Var bound.
-- Next: feed the envelope into large-H certificate EmWeight (bypass Popoviciu).
+  `twoPointWeight_lipschitz_of_var_bound` /
+  `twoPointWeight_diff_le_exp_gap_at_zero`.
+- `EmWeightCertificateObstruction.tiltedLip` /
+  `tiltedLip_le_popoviciu_of_small_odds` /
+  `mkCertificate_weight_diff_le_tilted`: tilted Lip beats Popoviciu when
+  `q H / L ≤ 1/4`; remaining gate is certificate odds small enough.
 
 ### Newly closed (first EM soft-threshold GEM surplus)
 - LeanWiki `softThresholdObj_pilot_gap_of_le(_nonneg|_ge_half)`.
