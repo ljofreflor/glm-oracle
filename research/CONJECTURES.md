@@ -4,7 +4,7 @@
 
 There exist a proper family $\mathcal P=\{\pi_\theta\}$ on positive Laplace rates and a well-posed data-driven rule $T$ such that, under explicit design and GLM regularity, the induced total-likelihood weights satisfy selection consistency and active-coefficient oracle normality without CV or externally prescribed $n$-dependent hyperparameters.
 
-Status: **partially resolved**. Finite-sample admissible weight class nonempty:
+Status: **open for the prior–learning pair**. A finite-sample feasibility subproblem is resolved:
 `PriorFeasibility.admissible_nonempty` proves that for every `0 < r < d` and
 `0 < B < A` there is a two-point probability measure with `w(r) ≥ A` and
 `w(d) ≤ B`. The learning-rule half (`T` with `π̂ₙ` oracle-compatible w.p.→1)
@@ -17,13 +17,13 @@ For all `0 < r < d` and `0 < B < A < ∞`, the set
 
 Status: **proved** (`GlmOracle.PriorFeasibility.admissible_nonempty`).
 
-## C1b. Mass escape under diverging inactive targets (proved, two-point + finite)
+## C1b. Divergence of upper support endpoints (proved, two-point + finite)
 
 Along any sequence of two-point certificates, `Aₙ → ∞` forces `Hₙ → ∞`.
 Finite discrete mixers satisfy `w ≤ max rate` (`FiniteMixer.finiteWeight_le_max`).
 
 Status: **proved** (`PriorAsymptotics.tendsto_highRate_of_tendsto_inactiveTarget`;
-`finiteWeight_le_max`). General-measure ess-sup version open.
+`finiteWeight_le_max`). General-measure ess-sup version open. This does not establish lack of tightness, divergence of any particular moment, or escape of a positive amount of mass.
 
 ## C1c. Extreme points of `𝒜` (open)
 
@@ -32,9 +32,7 @@ cardinality ≤ 3 (Winkler). Status: **open** (PDF pending).
 
 ## C1d. NPMLE learning rule (open)
 
-Under orthogonal Gaussian–Laplace margins, Lindsay NPMLE of `π` has finite
-support ≤ number of distinct coefficient-level observations and is a candidate
-`T`. Consistency for oracle scales is **open**.
+Under orthogonal Gaussian–Laplace margins, investigate whether a mixing MLE exists on finite positive rates and, under the relevant Lindsay hypotheses, admits a finite-support representative with at most the number of distinct coefficient-level observations. This is a candidate `T`, not a proved learning rule. Boundary attainment at infinite rates, misspecification, and consistency for oracle scales are **open**.
 
 ## C2. Candidate dimensionality learning window
 
@@ -95,9 +93,7 @@ Deterministic core: `AdmissibleWeightRegion` preserves support without
 **Probabilistic packaging proved:**
 `P(region)→1 ⇒ P(support eq)→1`
 (`OracleTransferMeasure.tendsto_prob_supportEq_of_tendsto_prob_admissible`).
-Inhabiting high-prob membership for EM/EB remains **open**
-(`EmWeightConcentrationGoal`). Fixed-`Z` algorithmic path closed by
-`EmIterateSupport.eventually_support_eq_of_emCoord_contraction`.
+The current probability theorem has fixed dimension and deterministic reference pilot; it transfers equality with a reference support, not necessarily the true support. Extend to random pilots, measurable data-dependent weights, varying dimension and a reference whose support is proved correct. Replace the existential `EmWeightConcentrationGoal` with a model- and algorithm-linked proposition. High-probability membership for an actual EM/EB rule remains **open**. Fixed-`Z` algorithmic path closed by `EmIterateSupport.eventually_support_eq_of_emCoord_contraction`.
 
 ### C6e. Hierarchical EM local contractivity (partial)
 
@@ -106,7 +102,7 @@ Fixed-pilot orthogonal coordinate map is Lipschitz with constant
 convergence of iterates (`EmContractivity.tendsto_emCoord_iterate`).
 ECM lag coupling `(β,t)` (weight at pilot `t`) is Lipschitz / contractive
 with constant `(H−L)²/(2n)` (`EmCouple`). Full learned `(β,θ)` with
-`θ=(L,H,q)` remains **open**.
+`θ=(L,H,q)` remains **open**. The global Lipschitz bound is sufficient only; it can conflict with oracle-scale rate gaps. Local contraction using tilted variance and inactive KKT slack is an open extension.
 
 ### C6f. Prior sensitivity from `w' = −Var` (proved, two-point)
 
@@ -115,4 +111,51 @@ stays inside margin `Δ` when `((H−L)²/4)ε < Δ`, equivalently
 `|H−L| < 2√(Δ/ε)` (`rate_gap_lt_of_stability_budget`).
 Status: **proved** (two-point Lipschitz; finite-mixer
 `FiniteWeightDeriv.finiteWeight_lipschitz` via Popoviciu).
-General (non-finite) measure `w'=−Var` still open.
+The rate-gap budget is a sufficient certificate, not a necessary prior restriction. General (non-finite) measure `w'=−Var` still open.
+
+
+## C7. Monotone endogenous sparsification (new, open formalization track)
+
+### C7a. Exact deletion cost and generalized EM acceptance
+
+Let $q_k=f_n+\sum_jw_j^{(k)}|\beta_j|$ be the negative auxiliary objective for the coefficient block, $u_k$ an exact minimizer, and $G_k=q_k(\beta^{(k)})-q_k(u_k)$. Let $P_J$ set coordinates in $J$ to zero.
+
+Candidate identity for differentiable convex $f_n$:
+
+$$
+q_k(P_Ju_k)-q_k(u_k)=D_{f_n}(P_Ju_k,u_k).
+$$
+
+This gives the acceptance budget $D_{f_n}(P_Ju_k,u_k)\le G_k$, sufficient for GEM monotonicity of the original marginal objective with a common E-step reference. In orthogonal Gaussian regression the cost is $n\sum_{j\in J}|u_{k,j}|^2/2$. In general Gaussian regression it is $\|X_Ju_{k,J}\|^2/2$.
+
+Status: **analytical candidate results; Lean verification pending**. No extra L0 penalty or permanent coordinate exclusion.
+
+### C7b. Maximum-cardinality deletion and endogenous cutoff
+
+For orthogonal equal-norm columns, deleting the cheapest nonzero coordinates (in increasing absolute magnitude) yields a maximum-cardinality feasible deletion set under the budget. Resolve ties and distinguish a subset rule from a pure scalar threshold. In nonorthogonal designs, cross terms can invalidate the greedy solution.
+
+Status: **open formalization**. The cutoff is determined by the auxiliary objective, not by the unknown true beta-min.
+
+### C7c. Sufficient improvement and asymptotic exactness
+
+If $F_n$ is bounded above and every accepted update preserves a fraction $\eta>0$ of the full M-step gain, investigate $\sum_kG_k<\infty$, vanishing deletion cost, vanishing optimization error and stationary accumulation points. Under curvature, study the distance from the exact M-step. With convergence and suitable continuity, establish frozen-weight fixed-point equivalence for approximate M-steps.
+
+Status: **open**. Analyze $\eta=0$ separately; monotonicity alone does not guarantee stationarity. Full-iterate convergence and global optimality require additional arguments.
+
+### C7d. Statistical effect and inherited impossibility
+
+Can thresholded GEM enlarge the basin of oracle-compatible solutions or improve finite-sample support recovery? If it converges to an original-objective stationary point, the original KKT constraints still apply. Under orthogonal unit-variance Gaussian design, a deterministic weight bound $M_n$ gives the candidate bound
+
+$$
+P(\widehat S_n=S_n)\le[2\Phi(M_n/\sqrt n)-1]^{p_n-s_n}.
+$$
+
+Status: **open formalization and experiments**. Separate intermediate recovery, stopped estimators, post-processed estimators and converged stationary solutions.
+
+## C8. Beta-min, local stability and finite-sample recovery region
+
+Investigate the detection boundary when rates are endogenous, including uniform pilot error, random KKT margins and local tilted variance. For the thresholded update, exact selection at an iteration requires a cutoff separating inactive and active magnitudes, with enough improvement budget to delete the inactive set. Study whether that property follows from an actual learning and thresholding rule, rather than from access to the true support.
+
+Characterize recovery probability across $(n,p_n,s_n,\beta_{\min,n})$, design, noise, prior, learning algorithm and stopping criterion. Test whether monotone sparsification enlarges the region of reliable support recovery or only changes the trajectory. Compare with fixed-weight impossibility and the one-step mixture responsibility obstruction.
+
+Status: **open**. Support recovery and efficient active-coefficient normality must be established separately. Empirical evidence is not an asymptotic theorem.
