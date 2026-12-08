@@ -130,7 +130,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 | Target | Status |
 | --- | --- |
 | Ordinary conditional Laplace-rate augmentation yields weighted-L1 only | **proved** (`g=0` ⇒ intrinsic = soft; `intrinsicHardSoft_eq_softCandidate_of_g_zero`) |
-| Normalized mixed-measure latent (rate, activation cost) witness and genuine EM inequality | **norm + auxiliary-Q M-step proved** (`mixedNorm`, `isMaxOn_auxiliary_of_intrinsicHardSoft`); **rate-only observed-data EM mono proved** (`MixedMeasureEM.observedLogLik_mono_of_softCandidate_mstep`); general `(λ,c)` observed mono open |
+| Normalized mixed-measure latent (rate, activation cost) witness and genuine EM inequality | **norm + auxiliary-Q M-step proved** (`mixedNorm`, `isMaxOn_auxiliary_of_intrinsicHardSoft`); **finite `(λ,c)` observed-data EM mono proved** (`MixedMeasureEM.observedLogLik_mono_of_intrinsicHardSoft_mstep`); continuous/general-measure EM open |
 | Exact orthogonal intrinsic hard/soft M-step, ties and reactivation | **global M-step optimality proved** (`isMinOn_intrinsicHardSoft`); ties/reactivation + learning open |
 | Mixed-reference MAP semantics and comparison with integrated model probabilities | open |
 | Continuous marginal scalar threshold, positive gap and ECME monotonicity | analytical threshold formula; characterization open |

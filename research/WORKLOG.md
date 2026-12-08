@@ -70,8 +70,8 @@
   stricter scale estimation; `EmWeightConcentrationGoal` reduced to uniform
   weight-error concentration.
 - Concentration of `DataDrivenScales` estimators; general-measure `w'=−Var`.
-- RQ8 general `(λ,c)` observed-likelihood EM mono; hyperparameter learning.
-  (Rate-only `c≡0` observed mono closed in LeanWiki `MixedMeasureEM`.)
+- RQ8 continuous/general-measure observed EM; hyperparameter learning.
+  (Finite `(λ,c)` observed mono closed in LeanWiki `MixedMeasureEM`.)
 
 ### Newly closed (C9a / EndogenousSeparation packaging)
 - `tendsto_prob_inactive_control_of_noise_cutoff`.
@@ -97,6 +97,8 @@
   hard/soft (`isMaxOn_auxiliary_of_intrinsicHardSoft`).
 - Rate-only finite mixer observed-likelihood mono after soft M-step
   (`MixedMeasureEM.observedLogLik_mono_of_softCandidate_mstep`).
+- General finite `(λ,c)` observed-likelihood mono after intrinsic hard/soft
+  (`MixedMeasureEM.observedLogLik_mono_of_intrinsicHardSoft_mstep`).
 
 ### Newly closed (EndogenousSeparation packaging)
 - Bonferroni: `tendsto_prob_inter_of_tendsto_one_measurable` and
