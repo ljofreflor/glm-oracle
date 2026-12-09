@@ -96,4 +96,61 @@ theorem emCoupleTwoPoint_is_contraction
   ⟨(H - L) ^ 2 / (2 * n), by positivity, hcontr,
     fun s s' => emCoupleTwoPoint_lipschitz n L H q Z hn hL hLH hq s s'⟩
 
+/-- At fixed state, changing mixer hypers moves the ECM image by at most
+`(2/n)·|Δw|` in the product metric (soft-threshold Lip + absolute-value 1-Lip). -/
+theorem emCoupleTwoPoint_fixedState_prodAbs_le
+    (n L H q L' H' q' Z : ℝ) (hn : 0 < n) (s : ℝ × ℝ)
+    (hw : 0 ≤ twoPointWeight L H q s.2)
+    (hw' : 0 ≤ twoPointWeight L' H' q' s.2) :
+    prodAbs (emCoupleTwoPoint n L H q Z s) (emCoupleTwoPoint n L' H' q' Z s) ≤
+      (2 / n) *
+        |twoPointWeight L H q s.2 - twoPointWeight L' H' q' s.2| := by
+  set w := twoPointWeight L H q s.2
+  set w' := twoPointWeight L' H' q' s.2
+  set β := orthogonalMap n w Z
+  set β' := orthogonalMap n w' Z
+  have hβ : |β - β'| ≤ |w - w'| / n :=
+    orthogonalMap_lipschitz n w w' Z hn hw hw'
+  have ht : |(|β| - |β'|)| ≤ |β - β'| := abs_abs_sub_abs_le_abs_sub _ _
+  have hprod :
+      prodAbs (emCoupleTwoPoint n L H q Z s) (emCoupleTwoPoint n L' H' q' Z s) =
+        |β - β'| + |(|β| - |β'|)| := by
+    simp [emCoupleTwoPoint, prodAbs, β, β', w, w']
+  calc
+    prodAbs (emCoupleTwoPoint n L H q Z s) (emCoupleTwoPoint n L' H' q' Z s)
+        = |β - β'| + |(|β| - |β'|)| := hprod
+    _ ≤ |β - β'| + |β - β'| := add_le_add le_rfl ht
+    _ = 2 * |β - β'| := by ring
+    _ ≤ 2 * (|w - w'| / n) := mul_le_mul_of_nonneg_left hβ (by norm_num)
+    _ = (2 / n) * |w - w'| := by field_simp [hn.ne']
+
+theorem prodAbs_nonneg (s s' : ℝ × ℝ) : 0 ≤ prodAbs s s' :=
+  add_nonneg (abs_nonneg _) (abs_nonneg _)
+
+/-- Geometric decay of product distance under a global Lip bound in `prodAbs`. -/
+theorem prodAbs_iterate_le
+    (F : ℝ × ℝ → ℝ × ℝ) (K : ℝ) (hK : 0 ≤ K)
+    (hLip : ∀ s s', prodAbs (F s) (F s') ≤ K * prodAbs s s')
+    (s s' : ℝ × ℝ) (k : ℕ) :
+    prodAbs (F^[k] s) (F^[k] s') ≤ K ^ k * prodAbs s s' := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    calc
+      prodAbs (F (F^[k] s)) (F (F^[k] s')) ≤ K * prodAbs (F^[k] s) (F^[k] s') :=
+        hLip _ _
+      _ ≤ K * (K ^ k * prodAbs s s') :=
+        mul_le_mul_of_nonneg_left ih hK
+      _ = K ^ (k + 1) * prodAbs s s' := by ring
+
+/-- One-step move along iterates decays geometrically. -/
+theorem prodAbs_succ_iterate_le
+    (F : ℝ × ℝ → ℝ × ℝ) (K : ℝ) (hK : 0 ≤ K)
+    (hLip : ∀ s s', prodAbs (F s) (F s') ≤ K * prodAbs s s')
+    (s : ℝ × ℝ) (k : ℕ) :
+    prodAbs (F^[k + 1] s) (F^[k] s) ≤ K ^ k * prodAbs (F s) s := by
+  simpa [Function.iterate_succ_apply] using
+    prodAbs_iterate_le F K hK hLip (F s) s k
+
 end GlmOracle.EmCouple

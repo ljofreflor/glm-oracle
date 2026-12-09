@@ -3,7 +3,7 @@
 \title{Inverse prior design for hierarchical LASSO rates\\
 \large Status note (verified Lean results)}
 \author{glm-oracle research}
-\date{8 December 2026}
+\date{9 December 2026}
 
 \begin{document}
 \maketitle
@@ -227,8 +227,21 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   (\texttt{MixedMeasureEM.observedLogLik\_mono\_of\_intrinsicHardSoft\_mstep});
   truncated Finset-support variational mono is proved
   (\texttt{variational\_mono\_of\_intrinsicHardSoft\_finset\_support}).
-  Continuous/general-measure exact observed mono and hyperparameter learning
-  remain open.
+  Compact-support continuous observed EM mono is closed
+  (\texttt{observedLogLikCont\_mono\_of\_intrinsicHardSoft\_of\_isCompact\_support}),
+  via continuous ELBO, Q-mono, and the variational inequality
+  $\ell\ge Q+H$ (Gibbs/KL). Integrability-based general-measure packaging is
+  closed
+  (\texttt{observedLogLikCont\_ge\_emQ\_add\_entropy},
+  \texttt{observedLogLikCont\_mono\_of\_intrinsicHardSoft});
+  Laplace positivity from a positive-measure compact plus integrable kernel is
+  closed
+  (\texttt{laplaceMassCont\_pos\_of\_pos\_measure\_compact}).
+  Exponential-moment domination and kernel integrability are proved
+  (\texttt{exp\_completeLogMixedCont\_le},
+  \texttt{integrable\_exp\_completeLogMixedCont\_of\_exp\_moments}).
+  Remaining: discharge those moments for concrete mixers, and hyperparameter
+  learning of intrinsic $(\lambda,c)$ mixers.
 
   \item \textbf{Finite-mixer Lipschitz / prior restriction.}
   Discrete Laplace-rate mixers satisfy
@@ -239,6 +252,8 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   Joint map $(\beta,t)\mapsto(B(w(t)),|B(w(t))|)$ is Lipschitz with constant
   $(H-L)^2/(2n)$ in the product absolute metric.
   Lean: \texttt{EmCouple.emCoupleTwoPoint\_lipschitz}.
+  Adaptive near-gap couple contracts on $\mathrm{pilotMax}\le t$:
+  \texttt{emCoupleAdaptiveNearGapMap\_is\_contraction\_of\_pilotMax\_bound}.
 \end{enumerate}
 
 \section{Literature audit}
@@ -257,7 +272,13 @@ the $H{=}2A$ branch because $q_{\mathrm{Lo}}$ explodes).
 Scale-learned fixed-shape EmWeight is inhabited
 (\texttt{emWeightConcentrationGoalInProb\_scaleLearned\_iid});
 \texttt{learnHyper\_eq\_univ\_of\_pilotMax\_le} and
-\texttt{ebConsistencyGoal\_holds} closed; NPMLE open.
+\texttt{ebConsistencyGoal\_holds} closed;
+near-gap NPMLE packaging inhabited
+(\texttt{concreteLearningRule\_nonparametricMLE\_nearGap},
+\texttt{learnNearGapCertificate\_meets\_estimated\_scales});
+in-probability meeting of true universal scales under iid null pilots closed
+(\texttt{tendsto\_prob\_learnNearGapCertificate\_meets\_trueUniversal\_iid});
+full NPMLE consistency for arbitrary mixing distributions still open.
 Signal-dependent $\widehat B$ closed
 (\texttt{estimatedActiveTarget},
 \texttt{learnedWeight\_meets\_true\_of\_scalesFromPilotsActive};
@@ -267,24 +288,37 @@ First soft-threshold pilot$\to$0 / softThreshold-under-separation GEM surplus
 closed (including frozen-weight multi-iterate, inactive-monotone weight refresh,
 endogenous EmWeight $w(|\beta|)$ one-step couple, and one-step learned
 $(L,H,q)$ / near-gap couple via \texttt{EmWeightLearnedGemCouple};
-frozen-$\theta$ learned ECM Lip/contraction via \texttt{EmCoupleLearned});
+frozen-$\theta$ learned ECM Lip/contraction via \texttt{EmCoupleLearned};
+adaptive near-gap ECM couple contracts on the event $\mathrm{pilotMax}\le t$
+(\texttt{emCoupleAdaptiveNearGapMap\_is\_contraction\_of\_pilotMax\_bound})
+and, under a uniform inactive-target window with Lip coefficient $<1$,
+(\texttt{emCoupleAdaptiveNearGapMap\_is\_contraction\_of\_A\_window\_uniform});
 controlled-odds tilted EmWeight inhabited under $qH/L\le 1/4$;
 near-gap EmWeight closed in probability
 (\texttt{mkNearGapCertificate}, \texttt{\ldots\_nearGap\_iid}).
-Finite/weighted-Dirac continuous EM mono closed
-(\texttt{observedLogLikCont\_mono\_of\_finiteAtomMeasure},
-\texttt{observedLogLikCont\_weighted\_mono\_of\_intrinsicHardSoft};
-E-step means as coordinate integrals);
-compact positive Laplace-kernel integral closed
-(\texttt{integral\_exp\_completeLogMixedCont\_pos\_of\_isCompact}).
+Finite/weighted-Dirac and compact-support continuous EM mono closed;
+exponential-moment Laplace-kernel integrability closed
+(\texttt{integrable\_exp\_completeLogMixedCont\_of\_exp\_moments});
+finite-Dirac concrete discharge closed
+(\texttt{integrable\_exp\_completeLogMixedCont\_finiteAtomMeasure}).
 Near-gap Lindsay packaging closed
 (\texttt{learnNearGapCertificate\_lindsay});
 frozen-$\theta$ near-gap ECM contraction criterion closed
 (\texttt{emCoupleLearnNearGapMap\_is\_contraction\_of\_scaleGap}).
+Adaptive joint-$(\beta,\theta)$ seeds closed: pilot$\to$gap Lip
+(\texttt{learnNearGapHyper\_gap\_lipschitz}), adaptive triangle
+(\texttt{emCoupleAdaptiveNearGapMap\_prodAbs\_triangle}),
+and fixed-$L$ weight/odds/high-rate hypersensitivity
+(\texttt{twoPointWeight\_abs\_sub\_le},
+\texttt{twoPointRho\_abs\_sub\_le\_of\_q},
+\texttt{twoPointRho\_abs\_sub\_le\_of\_H}).
 Still open: large-$H$ \texttt{mkCertificate} EmWeight;
-general-measure continuous EM posterior mono; NPMLE consistency;
-joint adaptive $(\beta,\theta)$ contractivity; Winkler extremes;
-general-measure $w'=-\mathrm{Var}$; nonlinear GLM score gaps.
+Lebesgue on $\{\lambda>0\}$ with unrestricted $c\to-\infty$
+(half-strips $[\varepsilon,\infty)\times[c_0,\infty)$ closed);
+full NPMLE consistency beyond near-gap/universal scales;
+window-free multi-step joint $(\beta,\theta)$ Lip/contraction;
+Winkler extremes; general-measure $w'=-\mathrm{Var}$;
+nonlinear GLM score gaps.
 
 \section{Numerical checks (executed)}
 Orthogonal deletion identity and general-design Bregman identity hold to

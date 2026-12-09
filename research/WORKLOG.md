@@ -1,28 +1,343 @@
 # glm-oracle worklog
 
-## 2026-12-09 — compact positive kernel integral + near-gap Lindsay/ECM
+## 2026-12-09 — adaptive ECM iterate decay + ∀-pairs A-window contraction
 
-### Verified (lean-wiki)
-- Fixed `integral_exp_completeLogMixedCont_pos_of_isCompact`
-  (`setIntegral_mono_on` / `setIntegral_const`; no `sorry`).
-- Prior continuous bridge still holds:
-  `continuousOn_*` / compact integrability /
-  `observedLogLikCont_mono_of_finiteAtomMeasure` /
-  weighted-Dirac mono + E-step means as integrals
+### Verified (glm-oracle / EmCouple + EmCoupleLearned; `lake build :olean` OK)
+- `prodAbs_nonneg` / `prodAbs_iterate_le` / `prodAbs_succ_iterate_le`
+- `emCoupleAdaptiveNearGapMap_is_contraction_of_A_window_uniform_forall`
+  (uniform majorant `K₀<1` on `{0≤t≤T}`)
+- `emCoupleAdaptiveNearGapMap_iterate_prodAbs_le`
+- Axiom audit: `propext` / `Classical.choice` / `Quot.sound`
+
+### Still open
+- Explicit majorant discharge from `(A₀,Amax,T,C,n)`;
+  window-free joint Lip; Banach fixed-point packaging in `prodAbs`.
+
+## 2026-12-09 — half-strip Lebesgue for arbitrary finite `c`-floor
+
+### Verified (lean-wiki / ContinuousMixedEM; `lake env lean` OK)
+- `integrable_exp_moment_volume_halfStrip_ge`
+- `isSigmaCompact_halfStrip_ge`
+- `integrable_exp_completeLogMixedCont_volume_halfStrip_ge`
+- `integrable_exp_moment_volume_halfStrip_of_ge_zero` (specialization)
+- Still open: full half-plane with unrestricted `c → −∞` (moment explodes when `b ≠ 0`)
+
+## 2026-12-09 — NPMLE true-universal meeting in prob + A-window contraction
+
+### Verified (glm-oracle / EmpiricalBayesLearning; `lake env lean` OK)
+- `tendsto_prob_learnNearGapCertificate_meets_trueUniversal_iid`
+  (pilotMax event ⊆ MeetsScales(trueUniversal) + measure mono +
+  `tendsto_prob_pilotMaxAbs_le_universal_iid`)
+- `tendsto_prob_learnNearGapCertificate_meets_trueUniversal_iid_of_nonneg_delta`
+  (discharges `hu` via `universal_nearGap_Br_of_nonneg_delta`)
+
+### Verified (glm-oracle / EmCoupleLearned; `lake env lean` OK)
+- `emCoupleAdaptiveNearGapMap_is_contraction_of_A_window_uniform`
+  (strict contraction packaging when uniform A-window Lip coeff `< 1`)
+
+### Still open
+- Full nonparametric NPMLE consistency beyond near-gap / universal scales;
+  window-free joint Lip; Banach iterates for adaptive couple;
+  Winkler PDF; full half-plane Lebesgue.
+
+## 2026-12-09 — `b=0` finite moments + Mathlib Carathéodory moment-image
+
+### Verified (lean-wiki / ContinuousMixedEM; `lake build` OK)
+- `exp_moment_eq_one_of_b_eq_zero` / `integrable_exp_moment_of_b_eq_zero`
+- `integrable_exp_completeLogMixedCont_of_b_eq_zero` /
+  `_of_b_eq_zero_compact`
+- Axiom audit: `propext` / `Classical.choice` / `Quot.sound`
+
+### Verified (lean-wiki / GeneralizedMomentSets; `lake build` OK)
+- `exists_finset_card_le_finrank_succ_of_mem_convexHull` (Mathlib Carathéodory)
+- `exists_finset_card_le_three_of_mem_convexHull_R2` (`finrank ℝ×ℝ = 2`)
+- `winklerPackage_two_constraints_le_three`
+
+### Verified (glm-oracle / EmpiricalBayesLearning; `lake env lean` OK)
+- `lindsay_aligned_with_momentImage_caratheodory_R2`
+- `exists_momentImage_finset_card_le_three`
+
+### Still open
+- Full Winkler extreme-point theorem (PDF pending);
+  NPMLE consistency; window-free joint Lip; full half-plane Lebesgue.
+
+## 2026-12-09 — uniform A-window `Cq` for adaptive ECM
+
+### Verified (glm-oracle / EmCoupleLearned; `lake env lean` OK)
+- `learnNearGapHyper_q_lipschitz_of_pilotMax_lip_uniform`
+  (pair-free odds Lip via `KhiU = …(2·nearGapH Amax − B)…`)
+- `emCoupleAdaptiveNearGapMap_prodAbs_le_of_A_window_uniform`
+  (discharges `|Δq|` into `of_Hq_pilotLip` with fixed `Cq`)
+
+### Still open
+- Window-free global joint Lip (no A₀/Amax hypothesis);
+  NPMLE; Winkler; unbounded `{λ>0}` moments.
+
+## 2026-12-09 — σ-compact continuous EM packaging (lean-wiki)
+
+### Verified (lean-wiki / ContinuousMixedEM; `lake env lean` OK)
+- `continuous_exp_moment` / `integrableOn_exp_moment_of_isCompact`
+- `integrable_exp_moment_of_isCompact_support`
+- `measure_lamPos_compl_eq_zero_of_subset_support`
+- `integrable_exp_completeLogMixedCont_of_isSigmaCompact_support`
+- `integrable_exp_completeLogMixedCont_of_isCompact_support_finite`
+- `isCompact_Icc_prod_subset_lamPos` /
+  `integrable_exp_completeLogMixedCont_of_rectangle`
+- `isSigmaCompact_lamPos` /
+  `integrable_exp_completeLogMixedCont_of_lamPos_support`
+- `integrableOn_exp_neg_mul_Ici` / `isSigmaCompact_halfStrip`
+- `integrable_exp_moment_volume_halfStrip` /
+  `integrable_exp_completeLogMixedCont_volume_halfStrip`
+  (`b ≠ 0`, Lebesgue on `[ε,∞)×[0,∞)`)
+
+### Still open
+- Full half-plane Lebesgue (unrestricted `c`); NPMLE consistency;
+  full Winkler; window-free joint adaptive Lip.
+
+## 2026-12-09 — learnNearGapHyper `q` Lip → adaptive ECM window
+
+### Verified (glm-oracle / EmCoupleLearned; `lake env lean` OK; axioms: propext/Classical.choice/Quot.sound)
+- `learnNearGapHyper_q_abs_sub_le_of_A_bound` (certificate odds via pilot scales)
+- `learnNearGapHyper_q_abs_sub_le_of_pilotMax` (compose with `scalesFromPilots_A_lipschitz`)
+- `learnNearGapHyper_q_lipschitz_of_pilotMax_lip` (state Lip under pilot-max Lip + A-window)
+- `emCoupleAdaptiveNearGapMap_prodAbs_le_of_A_window` (discharges `|Δq|` into adaptive ECM Lip)
+
+### Still open
+- Global (window-free) joint Lip; NPMLE; Winkler; σ-compact EM; large-H EmWeight.
+
+## 2026-12-09 — near-gap `q` local Lipschitz in inactive target
+
+### Verified (glm-oracle / PriorFeasibility; `lake env lean` OK)
+- `qLo_nearGapH_eq*` / `qHi_nearGapH_eq`
+- `mkNearGapCertificate_q_eq` / `mkNearGapCertificate_q_abs_sub_le`
+- Factor Lip: `nearGapQLoRational/Exp_abs_sub_le`, `nearGapQHiRational/Exp_*`
+- Product Lip: `qLo_nearGapH_abs_sub_le`, `qHi_nearGapH_abs_sub_le`
+- Certificate odds: `mkNearGapCertificate_q_abs_sub_le_of_A_bound`
+  (`|Δq| ≤ ((Klo+Khi)/2)·|ΔA|` on `A₀ ≤ A,A' ≤ Amax`)
+
+### Closed downstream
+- PilotMax / state transfer and adaptive ECM window packaging (see entry above).
+
+## 2026-12-09 — wire `|Δw|` into adaptive ECM Lip off pilot-max
+
+### Verified (lean-wiki / Weight)
+- `twoPointWeight_abs_sub_le_of_H` (fixed-`q`, `t≥0`)
+- `twoPointWeight_abs_sub_le_of_q` (fixed-`H`)
+- `twoPointWeight_abs_sub_le_of_H_q` (triangle in `(H,q)` at fixed `L`)
+- Axiom audit (Weight): `propext` / `Classical.choice` / `Quot.sound` only.
+
+### Verified (glm-oracle / EmCoupleLearned; `lake env lean` OK)
+- `learnNearGapHyper_H_lipschitz_of_pilotMax_lip`
+- `learnNearGapHyper_weight_abs_sub_le` (`L` pilot-invariant)
+- `emCoupleAdaptiveNearGapMap_prodAbs_le_of_weightBound`
+- `learnNearGapHyper_weight_abs_sub_le_of_pilotLip`
+- `emCoupleAdaptiveNearGapMap_prodAbs_le_of_Hq_pilotLip`
+  (joint Lip under pilot-max Lip + `|Δq|` Lip + `t≥0`)
+- `emCoupleAdaptiveNearGapMap_prodAbs_le_of_same_q_pilotLip`
+
+### Still open
+- Full `lake build` blocked by disk/OOM on this machine; use sequential
+  `lake env lean` until free space recovers.
+- NPMLE consistency; Winkler; σ-compact EM; large-H EmWeight;
+  window-free global joint Lip.
+
+## 2026-12-09 — goal evidence snapshot (partial audit)
+
+### Present in tree (spot-checked)
+- Thms I–VIII cores / Bregman / GEM / greedy / GaussianMax EV: Lean decls present
+  (`EmArgminClosed`, `orthogonalMap_lipschitz`, `BetaMin`, `OracleTransfer*`,
+  `BregmanDeletion`, `MaxCardinalityGreedyGoal_holds`,
+  `GaussianMaxExtremeValueGoal_holds`, …).
+- P0: no `sorry` / vacuous `True` learning predicates in GlmOracle Lean (grep).
+- Sims executed: `experiments/results_monotone_threshold_em.json`; manuscript §Numerical.
+- HEADs beyond baselines: lean-wiki `48d62d2`, glm-oracle `c0c9c02`
+  (vs `7b31a61` / `b7255ff`).
+
+### Not closed (blocks goal completion)
+- Full inverse-prior learning ⇒ oracle properties (NPMLE consistency; Winkler PDF).
+- Joint adaptive `(β,θ)` contraction off `pilotMax≤t` (ρ-in-`H` at `t>0` still open).
+- Large-H EmWeight; σ-compact non-atomic continuous EM; GLM score gaps.
+
+## 2026-12-09 — two-point ρ Lipschitz in odds q and in H
+
+### Verified (lean-wiki / Weight)
+- `abs_exp_sub_le` (`|e^x−e^y| ≤ e^{max}·|x−y|`)
+- `twoPointRho_abs_sub_le_of_q` / `_of_nonneg_t`
+- `twoPointRho_abs_sub_le_of_H_at_zero`
+- `twoPointRho_abs_sub_le_of_H` (`t≥0`: explicit Lip constant in `H`)
+- Axiom audit: `propext` / `Classical.choice` / `Quot.sound` only.
+
+### Still open
+- Wire `|Δw|` bound into adaptive ECM contraction off pilot-max.
+
+## 2026-12-09 — two-point weight ΔH/Δρ decomposition
+
+### Verified (lean-wiki / Weight)
+- `twoPointRho_nonneg` / `twoPointRho_le_one`
+- `twoPointWeight_abs_sub_le`
+  (`|Δw| ≤ |ΔH| + max(H−L,H'−L)·|Δρ|` at fixed `L`)
+- Compiles; feeds EmCouple adaptive triangle `|Δw|` term.
+
+### Still open
+- Lipschitz control of `|Δρ|` in `(H,q)`; close joint adaptive contraction.
+
+## 2026-12-09 — adaptive ECM triangle seed (joint Lip)
+
+### Verified (glm-oracle / EmCouple + EmCoupleLearned)
+- `emCoupleTwoPoint_fixedState_prodAbs_le` (`(2/n)·|Δw|` at fixed state)
+- `learnNearGapHyper_gap_lipschitz_of_pilotMax_lip` (state Lip via pilotMax Lip)
+- `emCoupleAdaptiveNearGapMap_prodAbs_triangle`
+  (same-θ ECM Lip + fixed-state hypersensitity; weight-diff control open)
+- Axiom audit: `propext` / `Classical.choice` / `Quot.sound` only.
+
+### Still open
+- Bound `|Δ twoPointWeight|` under near-gap hypers changes; close joint
+  adaptive contraction off pilot-max; NPMLE; Winkler; σ-compact mixers.
+
+## 2026-12-09 — pilot Lipschitz of near-gap hypers + finite Dirac EM moments
+
+### Verified (glm-oracle)
+- `DataDrivenLearning.inactivePilotFloor_lipschitz`
+- `DataDrivenLearning.scalesFromPilots_A_lipschitz`
+- `EmCoupleLearned.learnNearGapHyper_L_eq` / `_L_eq_of_pilots`
+- `EmCoupleLearned.learnNearGapHyper_H_eq` / `_H_lipschitz`
+- `EmCoupleLearned.learnNearGapHyper_gap_lipschitz`
+  (`|Δ(H−L)| ≤ κ n |Δ pilotMax|`; seed for joint adaptive `(β,θ)` Lip)
+- Axiom audit: `propext` / `Classical.choice` / `Quot.sound` only.
+
+### Verified (lean-wiki / ContinuousMixedEM)
+- `finiteAtomMeasure_eq_sum_dirac`
+- `integrable_exp_moment_finiteAtomMeasure`
+- `integrable_exp_completeLogMixedCont_finiteAtomMeasure`
+  (concrete finite-Dirac mixer exponential-moment discharge)
+
+### Still open
+- Full multi-step joint `(β,θ)` Lip/contraction off the pilot-max event;
+  NPMLE consistency beyond Lindsay packaging; Winkler PDF;
+  σ-compact continuous mixers beyond finite Diracs; large-H EmWeight.
+
+## 2026-12-09 — near-gap NPMLE packaging / meets estimated scales
+
+### Verified (glm-oracle / EmpiricalBayesLearning)
+- `learnNearGapCertificate_meets_estimated_scales`
+- `universal_nt_sq_eq` / `universal_nearGap_Br_of_nonneg_delta`
+- `npmleNearGapPipeline` +
+  `concreteLearningRule_nonparametricMLE_nearGap`
+  (data-driven near-gap finite-support rule tagged `nonparametricMLE`;
+  pathwise meets estimated scales; full NPMLE consistency still open)
+- `ebConsistencyObligation_holds_nearGap` (`Or.inr` packaging)
+- Axiom audit: `propext` / `Classical.choice` / `Quot.sound` only.
+- P0 scan: no `sorry` / vacuous `True` learning predicates in GlmOracle Lean.
+
+### Still open
+- Full NPMLE consistency / recovery of oracle-admissible class;
+  Winkler; concrete continuous-EM mixer moments; joint `(β,θ)` off
+  pilot-max.
+
+## 2026-12-09 — exponential-moment continuous Laplace integrability
+
+### Verified (lean-wiki / ContinuousMixedEM)
+- `exp_completeLogMixedCont_le` / `_le_mul` (`mixedNorm ≥ 1` ⇒ kernel ≤
+  pure exponential decay)
+- `integrable_exp_completeLogMixedCont_of_exp_moments` (support in
+  `{λ>0}` + integrable `e^{-λ|b|-c·1_{b≠0}}` ⇒ integrable Laplace kernel)
+- Axiom audit: `propext` / `Classical.choice` / `Quot.sound` only.
+
+### Still open
+- Discharge exponential moments for concrete mixers; NPMLE; Winkler;
+  multi-step joint `(β,θ)` off the pilot-max event.
+
+## 2026-12-09 — adaptive near-gap ECM couple (pilotMax event)
+
+### Verified (glm-oracle / EmCoupleLearned)
+- `emCoupleAdaptiveNearGapMap` (state-dependent pilot readout → learn θ → ECM)
+- `emCoupleAdaptiveNearGapMap_eq_frozen_of_constPilot`
+- `learnNearGapHyper_eq_of_pilotMax_le` (hypers collapse on `pilotMax ≤ t`)
+- `emCoupleAdaptiveNearGapMap_is_contraction_of_pilotMax_bound`
+  (adaptive map contracts when all readouts obey the pilot-max bound and the
+  universal scale-gap criterion holds)
+- Axiom audit: `propext` / `Classical.choice` / `Quot.sound` only.
+
+### Still open
+- Multi-step joint `(β,θ)` outside the pilot-max event; full exponential-moment
+  continuous EM; NPMLE; Winkler.
+
+## 2026-12-09 — general-measure EM packaging (integrability hyps)
+
+### Verified (lean-wiki / ContinuousMixedEM)
+- `integral_posteriorDensityCont_eq_one` (from `Z>0` alone)
+- `observedLogLikCont_eq_emQ_add_entropy_posterior` (integrable ρ, ρ·f)
+- `observedLogLikCont_ge_emQ_add_entropy` (Gibbs/KL; no compact support)
+- `meanLamCont_posterior_nonneg` / `meanCCont_posterior_nonneg` (a.e. signs)
+- `observedLogLikCont_mono_of_intrinsicHardSoft` (packages ELBO + Q-mono +
+  variational under Laplace positivity + integrability + a.e. signs)
+- `laplaceMassCont_pos_of_pos_measure_compact` (positive-measure compact
+  `K ⊆ lamPos` + integrable kernel ⇒ `Z>0`)
+- Compact-support theorems now specialize the general forms.
+- Axiom audit: `propext` / `Classical.choice` / `Quot.sound` only.
+
+### Still open
+- Full exponential-moment / σ-compact integrability discharge; NPMLE
+  consistency; Winkler; joint adaptive `(β,θ)`.
+
+## 2026-12-09 — compact-support variational `ℓ≥Q+H` + observed EM mono
+
+### Verified (lean-wiki / ContinuousMixedEM)
+- `observedLogLikCont_ge_emQ_add_entropy_of_isCompact_support`
+  (Gibbs/KL via `log x ≤ x−1`; arbitrary continuous strictly positive
+  probability density on compact support)
+- `observedLogLikCont_mono_of_intrinsicHardSoft_of_isCompact_support`
+  (ELBO equality at posterior + Q-mono + variational inequality at
+  updated coefficient with frozen E-step density)
+- Axiom audit: `propext` / `Classical.choice` / `Quot.sound` only.
+- `lake build LeanWikiLib.Analysis.LaplaceTransform.ContinuousMixedEM` OK.
+
+### Still open
+- General-measure posterior disintegration beyond compact support;
+  NPMLE consistency beyond Lindsay packaging; Winkler; joint adaptive
+  `(β,θ)`.
+
+## 2026-12-09 — continuous Q-gap / Q-mono + mean nonnegativity
+
+### Verified (lean-wiki / ContinuousMixedEM)
+- `completeLogMixedCont_sub_eq_neg_intrinsicObj_sub`
+- `integral_density_mul_intrinsicObj`
+- `emQCont_sub_eq_neg_intrinsic_sub`
+- `emQCont_le_intrinsicHardSoft`
+- `emQCont_le_intrinsicHardSoft_posterior_of_isCompact_support`
+- `meanLamCont_posterior_nonneg_of_isCompact_support` /
+  `meanCCont_posterior_nonneg_of_isCompact_support`
+- Prior: compact-support well-definedness + posterior ELBO identity
+  (axioms: propext / Classical.choice / Quot.sound).
+
+### Still open (superseded by next entry)
+- Continuous variational inequality `ℓ ≥ Q+H` (Gibbs/KL) then
+  compact-support observed mono; general-measure disintegration;
+  NPMLE consistency; Winkler; joint adaptive `(β,θ)`.
+
+## 2026-12-09 — compact-support well-definedness + continuous ELBO
+
+### Verified (lean-wiki / ContinuousMixedEM)
+- `integral_exp_completeLogMixedCont_pos_of_isCompact`
+- `integrable_exp_completeLogMixedCont_of_isCompact_support` /
+  `integral_exp_completeLogMixedCont_pos_of_isCompact_support`
+- ELBO scaffolding: `laplaceMassCont` / `posteriorDensityCont` /
+  `emQCont` / `entropyCont`
+- `integral_posteriorDensityCont_eq_one_of_isCompact_support` /
+  `observedLogLikCont_eq_emQ_add_entropy_posterior_of_isCompact_support`
+- Continuous means / gap: `meanLamCont` / `meanCCont` /
+  `completeLogMixedCont_sub`
   (axioms: propext / Classical.choice / Quot.sound).
 
 ### Verified (glm-oracle)
-- `EmCoupleLearned`: near-gap gap identity, Lip, contraction,
-  `emCoupleLearnNearGapMap_is_contraction_of_scaleGap`,
-  learnHyper pilot-max specialization (same axiom audit).
-- `EmpiricalBayesLearning.learnNearGapCertificate` /
-  `learnNearGapCertificate_lindsay` (+ existing
-  `learnHyperCertificate_lindsay` / `_meets_estimated_scales`).
+- `EmCoupleLearned.emCoupleLearnNearGapMap_is_contraction_of_scaleGap`
+- `EmpiricalBayesLearning.learnNearGapCertificate_lindsay`
+  (same axiom audit).
 
 ### Still open
-- General-measure continuous EM posterior mono; NPMLE consistency
-  (existence/recovery beyond Lindsay packaging); Winkler extreme support;
-  joint adaptive `(β,θ)` trajectories.
+- Continuous `emQCont` mono under intrinsic hard/soft;
+  general-measure posterior disintegration; NPMLE consistency beyond
+  Lindsay packaging; Winkler extreme support; joint adaptive `(β,θ)`.
 
 ## 2026-12-09 — continuous EM analytic bridge + frozen-θ EmCouple
 

@@ -828,4 +828,649 @@ theorem mkNearGapCertificate_emWeightHyps
   show c.H ≤ A + 1 / r
   simp [c, mkNearGapCertificate, nearGapH]
 
+/-- Near-gap inactive odds simplify using `H − A = 1/r`. -/
+theorem qLo_nearGapH_eq
+    (L A r : ℝ) (hr : r ≠ 0) :
+    qLo L (nearGapH A r) A r =
+      (L * (A - L) * r / nearGapH A r) *
+        Real.exp ((nearGapH A r - L) * r) := by
+  have hHA : nearGapH A r - A = 1 / r := nearGapH_sub_A A r hr
+  -- Unfold and cancel `H−A = 1/r`.
+  dsimp [qLo]
+  rw [hHA]
+  field_simp [hr]
+
+/-- Near-gap inactive odds as a function of the inactive target alone. -/
+theorem qLo_nearGapH_eq_of_A
+    (L A r : ℝ) (hr : r ≠ 0) :
+    qLo L (nearGapH A r) A r =
+      (L * (A - L) * r / (A + 1 / r)) *
+        Real.exp 1 * Real.exp ((A - L) * r) := by
+  have hmain := qLo_nearGapH_eq L A r hr
+  have harg : (nearGapH A r - L) * r = 1 + (A - L) * r := by
+    dsimp [nearGapH]
+    field_simp [hr]
+    ring
+  calc
+    qLo L (nearGapH A r) A r
+        = (L * (A - L) * r / nearGapH A r) *
+            Real.exp ((nearGapH A r - L) * r) := hmain
+    _ = (L * (A - L) * r / (A + 1 / r)) *
+            Real.exp ((nearGapH A r - L) * r) := by
+          rfl
+    _ = (L * (A - L) * r / (A + 1 / r)) *
+            Real.exp (1 + (A - L) * r) := by
+          rw [harg]
+    _ = (L * (A - L) * r / (A + 1 / r)) *
+            (Real.exp 1 * Real.exp ((A - L) * r)) := by
+          rw [Real.exp_add]
+    _ = (L * (A - L) * r / (A + 1 / r)) *
+            Real.exp 1 * Real.exp ((A - L) * r) := by
+          ring
+
+/-- Midpoint odds of a near-gap certificate. -/
+theorem mkNearGapCertificate_q_eq
+    (r A B : ℝ) (hr : 0 < r) (hB : 0 < B) (hκ : 2 * B ≤ A)
+    (hu : 2 * Real.log 2 ≤ B * r) :
+    (mkNearGapCertificate r A B hr hB hκ hu).q =
+      (qLo (mkNearGapCertificate r A B hr hB hκ hu).L
+          (mkNearGapCertificate r A B hr hB hκ hu).H A r +
+        qHi (mkNearGapCertificate r A B hr hB hκ hu).L
+          (mkNearGapCertificate r A B hr hB hκ hu).H B (2 * r)) / 2 := by
+  rfl
+
+/-- Odds difference controlled by inactive/active boundary odds. -/
+theorem mkNearGapCertificate_q_abs_sub_le
+    (r A B A' : ℝ) (hr : 0 < r) (hB : 0 < B)
+    (hκ : 2 * B ≤ A) (hκ' : 2 * B ≤ A')
+    (hu : 2 * Real.log 2 ≤ B * r) :
+    let c := mkNearGapCertificate r A B hr hB hκ hu
+    let c' := mkNearGapCertificate r A' B hr hB hκ' hu
+    |c.q - c'.q| ≤
+      (|qLo c.L c.H A r - qLo c'.L c'.H A' r| +
+        |qHi c.L c.H B (2 * r) - qHi c'.L c'.H B (2 * r)|) / 2 := by
+  intro c c'
+  have hq : c.q =
+      (qLo c.L c.H A r + qHi c.L c.H B (2 * r)) / 2 :=
+    mkNearGapCertificate_q_eq r A B hr hB hκ hu
+  have hq' : c'.q =
+      (qLo c'.L c'.H A' r + qHi c'.L c'.H B (2 * r)) / 2 :=
+    mkNearGapCertificate_q_eq r A' B hr hB hκ' hu
+  set a : ℝ := qLo c.L c.H A r
+  set b : ℝ := qHi c.L c.H B (2 * r)
+  set a' : ℝ := qLo c'.L c'.H A' r
+  set b' : ℝ := qHi c'.L c'.H B (2 * r)
+  have hsplit : |(a + b) - (a' + b')| ≤ |a - a'| + |b - b'| := by
+    have : (a + b) - (a' + b') = (a - a') + (b - b') := by ring
+    rw [this]; exact abs_add_le _ _
+  have hdiv : |(a + b) / 2 - (a' + b') / 2| = |(a + b) - (a' + b')| / 2 := by
+    have h2 : (2 : ℝ) ≠ 0 := by norm_num
+    calc
+      |(a + b) / 2 - (a' + b') / 2|
+          = |((a + b) - (a' + b')) / 2| := by
+            rw [div_sub_div_same]
+      _ = |(a + b) - (a' + b')| / |2| := abs_div _ _
+      _ = |(a + b) - (a' + b')| / 2 := by simp [abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  calc
+    |c.q - c'.q|
+        = |(a + b) / 2 - (a' + b') / 2| := by
+          simp [hq, hq', a, b, a', b']
+    _ = |(a + b) - (a' + b')| / 2 := hdiv
+    _ ≤ (|a - a'| + |b - b'|) / 2 :=
+          div_le_div_of_nonneg_right hsplit (by norm_num)
+
+/-- Rational factor of near-gap `qLo`: `(A−L)/(A+1/r)`. -/
+noncomputable def nearGapQLoRational (L A r : ℝ) : ℝ :=
+  (A - L) / (A + 1 / r)
+
+/-- Exponential factor of near-gap `qLo`: `e^{(A−L)r}`. -/
+noncomputable def nearGapQLoExp (L A r : ℝ) : ℝ :=
+  Real.exp ((A - L) * r)
+
+theorem qLo_nearGapH_eq_of_A'
+    (L A r : ℝ) (hr : r ≠ 0) :
+    qLo L (nearGapH A r) A r =
+      (L * r * Real.exp 1) *
+        nearGapQLoRational L A r * nearGapQLoExp L A r := by
+  simp only [qLo_nearGapH_eq_of_A L A r hr, nearGapQLoRational, nearGapQLoExp]
+  ring
+
+/-- On `{A ≥ L}`, the rational factor is Lipschitz in `A` with constant
+`(1 + L r)/(r (A₀ + 1/r)²)` whenever `A,A' ≥ A₀`. -/
+theorem nearGapQLoRational_abs_sub_le
+    (L A A' r A₀ : ℝ) (hr : 0 < r) (hL : 0 ≤ L)
+    (hA₀ : L ≤ A₀) (hA : A₀ ≤ A) (hA' : A₀ ≤ A') :
+    |nearGapQLoRational L A r - nearGapQLoRational L A' r| ≤
+      ((1 + L * r) / (r * (A₀ + 1 / r) ^ 2)) * |A - A'| := by
+  set d : ℝ := A + 1 / r
+  set d' : ℝ := A' + 1 / r
+  set d₀ : ℝ := A₀ + 1 / r
+  have hd : 0 < d := by
+    have : 0 < 1 / r := one_div_pos.mpr hr
+    linarith [hA₀, hA, hL]
+  have hd' : 0 < d' := by
+    have : 0 < 1 / r := one_div_pos.mpr hr
+    linarith [hA₀, hA', hL]
+  have hd₀ : 0 < d₀ := by
+    have : 0 < 1 / r := one_div_pos.mpr hr
+    linarith [hA₀, hL]
+  have hdd₀ : d₀ ≤ d := by dsimp [d, d₀]; linarith
+  have hdd₀' : d₀ ≤ d' := by dsimp [d', d₀]; linarith
+  have hdiff :
+      nearGapQLoRational L A r - nearGapQLoRational L A' r =
+        ((A - L) * d' - d * (A' - L)) / (d * d') := by
+    -- Match `div_sub_div` numerator order.
+    change (A - L) / d - (A' - L) / d' =
+      ((A - L) * d' - d * (A' - L)) / (d * d')
+    exact div_sub_div (A - L) (A' - L) hd.ne' hd'.ne'
+  have hnum :
+      (A - L) * d' - d * (A' - L) = (A - A') * (1 / r + L) := by
+    dsimp [d, d']; ring
+  have hden_ge : d₀ * d₀ ≤ d * d' :=
+    mul_le_mul hdd₀ hdd₀' hd₀.le (le_trans hd₀.le hdd₀)
+  have habs :
+      |nearGapQLoRational L A r - nearGapQLoRational L A' r| =
+        |(A - A') * (1 / r + L)| / (d * d') := by
+    rw [hdiff, hnum, abs_div, abs_of_pos (mul_pos hd hd')]
+  have hnum_abs :
+      |(A - A') * (1 / r + L)| = |A - A'| * (1 / r + L) := by
+    have : 0 ≤ 1 / r + L := add_nonneg (one_div_nonneg.mpr hr.le) hL
+    rw [abs_mul, abs_of_nonneg this]
+  have hden_le :
+      |A - A'| * (1 / r + L) / (d * d') ≤
+        |A - A'| * (1 / r + L) / (d₀ * d₀) :=
+    div_le_div_of_nonneg_left
+      (mul_nonneg (abs_nonneg _) (add_nonneg (one_div_nonneg.mpr hr.le) hL))
+      (mul_pos hd₀ hd₀) hden_ge
+  have hrewrite :
+      |A - A'| * (1 / r + L) / (d₀ * d₀) =
+        ((1 + L * r) / (r * (A₀ + 1 / r) ^ 2)) * |A - A'| := by
+    dsimp [d₀]
+    field_simp [hr.ne']
+  calc
+    |nearGapQLoRational L A r - nearGapQLoRational L A' r|
+        = |A - A'| * (1 / r + L) / (d * d') := by
+          rw [habs, hnum_abs]
+    _ ≤ |A - A'| * (1 / r + L) / (d₀ * d₀) := hden_le
+    _ = ((1 + L * r) / (r * (A₀ + 1 / r) ^ 2)) * |A - A'| := hrewrite
+
+/-- On `{A ≤ Amax}`, the exponential factor is Lipschitz in `A` with constant
+`r e^{(Amax−L)r}`. -/
+theorem nearGapQLoExp_abs_sub_le
+    (L A A' r Amax : ℝ) (hr : 0 ≤ r) (hA : A ≤ Amax) (hA' : A' ≤ Amax) :
+    |nearGapQLoExp L A r - nearGapQLoExp L A' r| ≤
+      r * Real.exp ((Amax - L) * r) * |A - A'| := by
+  have h1 :=
+    LeanWikiLib.Analysis.LaplaceTransform.Weight.abs_exp_sub_le
+      ((A - L) * r) ((A' - L) * r)
+  have harg : |((A - L) * r) - ((A' - L) * r)| = r * |A - A'| := by
+    have : (A - L) * r - (A' - L) * r = (A - A') * r := by ring
+    rw [this, abs_mul, abs_of_nonneg hr, mul_comm]
+  have hmax :
+      max ((A - L) * r) ((A' - L) * r) ≤ (Amax - L) * r := by
+    apply max_le
+    · exact mul_le_mul_of_nonneg_right (sub_le_sub_right hA L) hr
+    · exact mul_le_mul_of_nonneg_right (sub_le_sub_right hA' L) hr
+  have hexp_le :
+      Real.exp (max ((A - L) * r) ((A' - L) * r)) ≤
+        Real.exp ((Amax - L) * r) :=
+    Real.exp_monotone hmax
+  dsimp [nearGapQLoExp]
+  calc
+    |Real.exp ((A - L) * r) - Real.exp ((A' - L) * r)|
+        ≤ Real.exp (max ((A - L) * r) ((A' - L) * r)) *
+            |((A - L) * r) - ((A' - L) * r)| := h1
+    _ = Real.exp (max ((A - L) * r) ((A' - L) * r)) * (r * |A - A'|) := by
+          rw [harg]
+    _ ≤ Real.exp ((Amax - L) * r) * (r * |A - A'|) :=
+          mul_le_mul_of_nonneg_right hexp_le (mul_nonneg hr (abs_nonneg _))
+    _ = r * Real.exp ((Amax - L) * r) * |A - A'| := by ring
+
+/-- Rational factor is nonnegative under `0 ≤ L ≤ A` and `0 < r`. -/
+theorem nearGapQLoRational_nonneg
+    (L A r : ℝ) (hr : 0 < r) (hL : 0 ≤ L) (hLA : L ≤ A) :
+    0 ≤ nearGapQLoRational L A r :=
+  div_nonneg (sub_nonneg.mpr hLA)
+    (add_nonneg (le_trans hL hLA) (one_div_nonneg.mpr hr.le))
+
+/-- Rational factor is at most `1` under `0 ≤ L` and `0 < r`. -/
+theorem nearGapQLoRational_le_one
+    (L A r : ℝ) (hr : 0 < r) (hL : 0 ≤ L) (hA : 0 ≤ A) :
+    nearGapQLoRational L A r ≤ 1 := by
+  dsimp [nearGapQLoRational]
+  have hden : 0 < A + 1 / r :=
+    add_pos_of_nonneg_of_pos hA (one_div_pos.mpr hr)
+  -- `(A-L)/(A+1/r) ≤ 1` ↔ `A - L ≤ A + 1/r` ↔ `-L ≤ 1/r`.
+  rw [div_le_one hden]
+  linarith [one_div_nonneg.mpr hr.le]
+
+/-- Exponential factor is at most `e^{(Amax−L)r}` for `A ≤ Amax`. -/
+theorem nearGapQLoExp_le
+    (L A r Amax : ℝ) (hr : 0 ≤ r) (hA : A ≤ Amax) :
+    nearGapQLoExp L A r ≤ Real.exp ((Amax - L) * r) := by
+  dsimp [nearGapQLoExp]
+  exact Real.exp_monotone (mul_le_mul_of_nonneg_right (sub_le_sub_right hA L) hr)
+
+/-- Product Lipschitz bound for near-gap inactive odds on
+`A₀ ≤ A,A' ≤ Amax`. -/
+theorem qLo_nearGapH_abs_sub_le
+    (L A A' r A₀ Amax : ℝ)
+    (hr : 0 < r) (hL : 0 ≤ L)
+    (hA₀ : L ≤ A₀) (hAlo : A₀ ≤ A) (hA'lo : A₀ ≤ A')
+    (hAhi : A ≤ Amax) (hA'hi : A' ≤ Amax) :
+    |qLo L (nearGapH A r) A r - qLo L (nearGapH A' r) A' r| ≤
+      (L * r * Real.exp 1) *
+        (((1 + L * r) / (r * (A₀ + 1 / r) ^ 2)) *
+            Real.exp ((Amax - L) * r) +
+          r * Real.exp ((Amax - L) * r)) *
+          |A - A'| := by
+  set c : ℝ := L * r * Real.exp 1
+  set f : ℝ := nearGapQLoRational L A r
+  set f' : ℝ := nearGapQLoRational L A' r
+  set g : ℝ := nearGapQLoExp L A r
+  set g' : ℝ := nearGapQLoExp L A' r
+  have hc : 0 ≤ c :=
+    mul_nonneg (mul_nonneg hL hr.le) (Real.exp_pos _).le
+  have hf0 : 0 ≤ f :=
+    nearGapQLoRational_nonneg L A r hr hL (le_trans hA₀ hAlo)
+  have hf'0 : 0 ≤ f' :=
+    nearGapQLoRational_nonneg L A' r hr hL (le_trans hA₀ hA'lo)
+  have hA0 : 0 ≤ A := le_trans (le_trans hL hA₀) hAlo
+  have hA'0 : 0 ≤ A' := le_trans (le_trans hL hA₀) hA'lo
+  have hf1 : f ≤ 1 := nearGapQLoRational_le_one L A r hr hL hA0
+  have hg'le : g' ≤ Real.exp ((Amax - L) * r) :=
+    nearGapQLoExp_le L A' r Amax hr.le hA'hi
+  have hgeq : 0 ≤ g := (Real.exp_pos _).le
+  have hg'0 : 0 ≤ g' := (Real.exp_pos _).le
+  have hw :
+      qLo L (nearGapH A r) A r = c * f * g := by
+    simpa [c, f, g] using qLo_nearGapH_eq_of_A' L A r hr.ne'
+  have hw' :
+      qLo L (nearGapH A' r) A' r = c * f' * g' := by
+    simpa [c, f', g'] using qLo_nearGapH_eq_of_A' L A' r hr.ne'
+  have hrat :=
+    nearGapQLoRational_abs_sub_le L A A' r A₀ hr hL hA₀ hAlo hA'lo
+  have hexp :=
+    nearGapQLoExp_abs_sub_le L A A' r Amax hr.le hAhi hA'hi
+  -- `|fg - f'g'| ≤ |f|·|g-g'| + |g'|·|f-f'|`
+  have hprod :
+      |f * g - f' * g'| ≤ f * |g - g'| + g' * |f - f'| := by
+    have : f * g - f' * g' = f * (g - g') + g' * (f - f') := by ring
+    rw [this]
+    refine le_trans (abs_add_le _ _) ?_
+    simp [abs_mul, abs_of_nonneg hf0, abs_of_nonneg hg'0]
+  have hprod' :
+      |f * g - f' * g'| ≤
+        (1 * (r * Real.exp ((Amax - L) * r)) +
+          Real.exp ((Amax - L) * r) *
+            ((1 + L * r) / (r * (A₀ + 1 / r) ^ 2))) *
+          |A - A'| := by
+    have h1 : f * |g - g'| ≤ 1 * (r * Real.exp ((Amax - L) * r) * |A - A'|) := by
+      refine mul_le_mul hf1 ?_ (abs_nonneg _) zero_le_one
+      exact hexp
+    have h2 :
+        g' * |f - f'| ≤
+          Real.exp ((Amax - L) * r) *
+            (((1 + L * r) / (r * (A₀ + 1 / r) ^ 2)) * |A - A'|) :=
+      mul_le_mul hg'le hrat (abs_nonneg _) (Real.exp_pos _).le
+    have := add_le_add h1 h2
+    refine le_trans hprod ?_
+    convert this using 1 <;> ring
+  have hcfactor :
+      c * f * g - c * f' * g' = c * (f * g - f' * g') := by ring
+  calc
+    |qLo L (nearGapH A r) A r - qLo L (nearGapH A' r) A' r|
+        = |c * f * g - c * f' * g'| := by rw [hw, hw']
+    _ = |c * (f * g - f' * g')| := by rw [hcfactor]
+    _ = c * |f * g - f' * g'| := by
+          rw [abs_mul, abs_of_nonneg hc]
+    _ ≤ c *
+          ((1 * (r * Real.exp ((Amax - L) * r)) +
+              Real.exp ((Amax - L) * r) *
+                ((1 + L * r) / (r * (A₀ + 1 / r) ^ 2))) *
+            |A - A'|) :=
+          mul_le_mul_of_nonneg_left hprod' hc
+    _ = (L * r * Real.exp 1) *
+          (((1 + L * r) / (r * (A₀ + 1 / r) ^ 2)) *
+              Real.exp ((Amax - L) * r) +
+            r * Real.exp ((Amax - L) * r)) *
+            |A - A'| := by
+          simp only [c]
+          ring
+
+
+/-! ## Near-gap active odds `qHi` local Lipschitz in `A` -/
+
+/-- Rational factor of near-gap `qHi`: `1/(H(H−B))` with `H = A + 1/r`. -/
+noncomputable def nearGapQHiRational (B A r : ℝ) : ℝ :=
+  1 / (nearGapH A r * (nearGapH A r - B))
+
+/-- Exponential factor of near-gap `qHi` at `d = 2 r`. -/
+noncomputable def nearGapQHiExp (L A r : ℝ) : ℝ :=
+  Real.exp ((nearGapH A r - L) * (2 * r))
+
+theorem qHi_nearGapH_eq
+    (L A B r : ℝ) (_hr : r ≠ 0) :
+    qHi L (nearGapH A r) B (2 * r) =
+      (L * (B - L)) * nearGapQHiRational B A r * nearGapQHiExp L A r := by
+  simp only [qHi, nearGapQHiRational, nearGapQHiExp]
+  ring
+
+/-- On `{H ≥ H₀ > B}`, `1/(H(H−B))` is Lipschitz in `H`. -/
+theorem nearGapQHiRational_abs_sub_le_of_H
+    (B H H' H₀ : ℝ) (hB : 0 ≤ B) (hBH₀ : B < H₀) (hH : H₀ ≤ H) (hH' : H₀ ≤ H') :
+    |1 / (H * (H - B)) - 1 / (H' * (H' - B))| ≤
+      ((H + H' - B) / (H₀ * (H₀ - B)) ^ 2) * |H - H'| := by
+  have hH₀B : 0 < H₀ - B := sub_pos.mpr hBH₀
+  have hH₀pos : 0 < H₀ := lt_of_le_of_lt hB hBH₀
+  have hHpos : 0 < H := lt_of_lt_of_le hH₀pos hH
+  have hH'pos : 0 < H' := lt_of_lt_of_le hH₀pos hH'
+  have hHB : 0 < H - B := lt_of_lt_of_le hH₀B (sub_le_sub_right hH B)
+  have hH'B : 0 < H' - B := lt_of_lt_of_le hH₀B (sub_le_sub_right hH' B)
+  have hden : 0 < H * (H - B) := mul_pos hHpos hHB
+  have hden' : 0 < H' * (H' - B) := mul_pos hH'pos hH'B
+  have hden₀ : 0 < H₀ * (H₀ - B) := mul_pos hH₀pos hH₀B
+  have hdiff0 := div_sub_div (1 : ℝ) 1 hden.ne' hden'.ne'
+  have hdiff :
+      1 / (H * (H - B)) - 1 / (H' * (H' - B)) =
+        (H' * (H' - B) - H * (H - B)) / ((H * (H - B)) * (H' * (H' - B))) := by
+    convert hdiff0 using 1
+    ring
+  have hnum : H' * (H' - B) - H * (H - B) = (H' - H) * (H + H' - B) := by ring
+  have hden_ge :
+      (H₀ * (H₀ - B)) * (H₀ * (H₀ - B)) ≤
+        (H * (H - B)) * (H' * (H' - B)) := by
+    have h1 : H₀ * (H₀ - B) ≤ H * (H - B) :=
+      mul_le_mul hH (sub_le_sub_right hH B) hH₀B.le hHpos.le
+    have h2 : H₀ * (H₀ - B) ≤ H' * (H' - B) :=
+      mul_le_mul hH' (sub_le_sub_right hH' B) hH₀B.le hH'pos.le
+    exact mul_le_mul h1 h2 hden₀.le (le_trans hden₀.le h1)
+  have habs :
+      |1 / (H * (H - B)) - 1 / (H' * (H' - B))| =
+        |(H' - H) * (H + H' - B)| / ((H * (H - B)) * (H' * (H' - B))) := by
+    rw [hdiff, hnum, abs_div, abs_of_pos (mul_pos hden hden')]
+  have hsum0 : 0 ≤ H + H' - B := by
+    have : B ≤ H₀ := hBH₀.le
+    linarith [hH, hH']
+  have hnum_abs :
+      |(H' - H) * (H + H' - B)| = |H - H'| * (H + H' - B) := by
+    rw [abs_mul, abs_sub_comm, abs_of_nonneg hsum0]
+  have hden_le :
+      |H - H'| * (H + H' - B) / ((H * (H - B)) * (H' * (H' - B))) ≤
+        |H - H'| * (H + H' - B) / ((H₀ * (H₀ - B)) * (H₀ * (H₀ - B))) :=
+    div_le_div_of_nonneg_left
+      (mul_nonneg (abs_nonneg _) hsum0) (mul_pos hden₀ hden₀) hden_ge
+  have hrewrite :
+      |H - H'| * (H + H' - B) / ((H₀ * (H₀ - B)) ^ 2) =
+        ((H + H' - B) / (H₀ * (H₀ - B)) ^ 2) * |H - H'| := by
+    ring
+  calc
+    |1 / (H * (H - B)) - 1 / (H' * (H' - B))|
+        = |H - H'| * (H + H' - B) /
+            ((H * (H - B)) * (H' * (H' - B))) := by
+          rw [habs, hnum_abs]
+    _ ≤ |H - H'| * (H + H' - B) / ((H₀ * (H₀ - B)) ^ 2) := by
+          simpa [pow_two] using hden_le
+    _ = ((H + H' - B) / (H₀ * (H₀ - B)) ^ 2) * |H - H'| := hrewrite
+
+/-- Specialize to near-gap high rates `H = A + 1/r`. -/
+theorem nearGapQHiRational_abs_sub_le
+    (B A A' r A₀ : ℝ) (hr : 0 < r) (hB : 0 ≤ B)
+    (hBA₀ : B < A₀) (hA : A₀ ≤ A) (hA' : A₀ ≤ A') :
+    |nearGapQHiRational B A r - nearGapQHiRational B A' r| ≤
+      ((nearGapH A r + nearGapH A' r - B) /
+          (nearGapH A₀ r * (nearGapH A₀ r - B)) ^ 2) * |A - A'| := by
+  have hH₀ : B < nearGapH A₀ r :=
+    lt_trans hBA₀ (nearGapH_gt_A A₀ r hr)
+  have hH : nearGapH A₀ r ≤ nearGapH A r := by
+    dsimp [nearGapH]; linarith
+  have hH' : nearGapH A₀ r ≤ nearGapH A' r := by
+    dsimp [nearGapH]; linarith
+  have hmain :=
+    nearGapQHiRational_abs_sub_le_of_H B (nearGapH A r) (nearGapH A' r)
+      (nearGapH A₀ r) hB hH₀ hH hH'
+  have hΔH : |nearGapH A r - nearGapH A' r| = |A - A'| := by
+    dsimp [nearGapH]
+    simp [add_sub_add_right_eq_sub]
+  simpa [nearGapQHiRational, hΔH] using hmain
+
+/-- Near-gap active exponential factor Lip in `A` on `A ≤ Amax`. -/
+theorem nearGapQHiExp_abs_sub_le
+    (L A A' r Amax : ℝ) (hr : 0 ≤ r) (hA : A ≤ Amax) (hA' : A' ≤ Amax) :
+    |nearGapQHiExp L A r - nearGapQHiExp L A' r| ≤
+      (2 * r) * Real.exp ((nearGapH Amax r - L) * (2 * r)) * |A - A'| := by
+  have h1 :=
+    LeanWikiLib.Analysis.LaplaceTransform.Weight.abs_exp_sub_le
+      ((nearGapH A r - L) * (2 * r)) ((nearGapH A' r - L) * (2 * r))
+  have harg :
+      |((nearGapH A r - L) * (2 * r)) - ((nearGapH A' r - L) * (2 * r))| =
+        (2 * r) * |A - A'| := by
+    have : (nearGapH A r - L) * (2 * r) - (nearGapH A' r - L) * (2 * r) =
+        (A - A') * (2 * r) := by
+      dsimp [nearGapH]; ring
+    rw [this, abs_mul, abs_of_nonneg (mul_nonneg (by norm_num) hr), mul_comm]
+  have hmax :
+      max ((nearGapH A r - L) * (2 * r)) ((nearGapH A' r - L) * (2 * r)) ≤
+        (nearGapH Amax r - L) * (2 * r) := by
+    apply max_le
+    · exact mul_le_mul_of_nonneg_right
+        (sub_le_sub_right (by dsimp [nearGapH]; linarith) L)
+        (mul_nonneg (by norm_num) hr)
+    · exact mul_le_mul_of_nonneg_right
+        (sub_le_sub_right (by dsimp [nearGapH]; linarith) L)
+        (mul_nonneg (by norm_num) hr)
+  have hexp_le := Real.exp_monotone hmax
+  dsimp [nearGapQHiExp]
+  calc
+    |Real.exp ((nearGapH A r - L) * (2 * r)) -
+          Real.exp ((nearGapH A' r - L) * (2 * r))|
+        ≤ Real.exp
+              (max ((nearGapH A r - L) * (2 * r))
+                ((nearGapH A' r - L) * (2 * r))) *
+            |((nearGapH A r - L) * (2 * r)) -
+              ((nearGapH A' r - L) * (2 * r))| := h1
+    _ = Real.exp
+            (max ((nearGapH A r - L) * (2 * r))
+              ((nearGapH A' r - L) * (2 * r))) *
+          ((2 * r) * |A - A'|) := by rw [harg]
+    _ ≤ Real.exp ((nearGapH Amax r - L) * (2 * r)) *
+          ((2 * r) * |A - A'|) :=
+          mul_le_mul_of_nonneg_right hexp_le
+            (mul_nonneg (mul_nonneg (by norm_num) hr) (abs_nonneg _))
+    _ = (2 * r) * Real.exp ((nearGapH Amax r - L) * (2 * r)) * |A - A'| := by
+          ring
+
+/-- Bound the near-gap `qHi` rational factor on `A ≥ A₀ > B`. -/
+theorem nearGapQHiRational_le
+    (B A r A₀ : ℝ) (hr : 0 < r) (hB : 0 ≤ B)
+    (hBA₀ : B < A₀) (hA : A₀ ≤ A) :
+    nearGapQHiRational B A r ≤
+      1 / (nearGapH A₀ r * (nearGapH A₀ r - B)) := by
+  have hH₀ : B < nearGapH A₀ r := lt_trans hBA₀ (nearGapH_gt_A A₀ r hr)
+  have hH : nearGapH A₀ r ≤ nearGapH A r := by dsimp [nearGapH]; linarith
+  have hH₀pos : 0 < nearGapH A₀ r := lt_of_le_of_lt hB hH₀
+  have hHpos : 0 < nearGapH A r := lt_of_lt_of_le hH₀pos hH
+  have hH₀B : 0 < nearGapH A₀ r - B := sub_pos.mpr hH₀
+  have hHB : 0 < nearGapH A r - B :=
+    lt_of_lt_of_le hH₀B (sub_le_sub_right hH B)
+  have hden₀ : 0 < nearGapH A₀ r * (nearGapH A₀ r - B) := mul_pos hH₀pos hH₀B
+  have hden : 0 < nearGapH A r * (nearGapH A r - B) := mul_pos hHpos hHB
+  have hle :
+      nearGapH A₀ r * (nearGapH A₀ r - B) ≤
+        nearGapH A r * (nearGapH A r - B) :=
+    mul_le_mul hH (sub_le_sub_right hH B) hH₀B.le hHpos.le
+  dsimp [nearGapQHiRational]
+  exact div_le_div_of_nonneg_left (by norm_num) hden₀
+    (by simpa using hle)
+
+/-- Product Lipschitz bound for near-gap active odds on `A₀ ≤ A,A' ≤ Amax`. -/
+theorem qHi_nearGapH_abs_sub_le
+    (L A A' B r A₀ Amax : ℝ)
+    (hr : 0 < r) (hL : 0 ≤ L) (hB : 0 ≤ B) (hLB : L ≤ B)
+    (hBA₀ : B < A₀) (hAlo : A₀ ≤ A) (hA'lo : A₀ ≤ A')
+    (hAhi : A ≤ Amax) (hA'hi : A' ≤ Amax) :
+    |qHi L (nearGapH A r) B (2 * r) -
+        qHi L (nearGapH A' r) B (2 * r)| ≤
+      (L * (B - L)) *
+        ((1 / (nearGapH A₀ r * (nearGapH A₀ r - B))) *
+            ((2 * r) * Real.exp ((nearGapH Amax r - L) * (2 * r))) +
+          Real.exp ((nearGapH Amax r - L) * (2 * r)) *
+            ((nearGapH A r + nearGapH A' r - B) /
+              (nearGapH A₀ r * (nearGapH A₀ r - B)) ^ 2)) *
+          |A - A'| := by
+  set c : ℝ := L * (B - L)
+  set f := nearGapQHiRational B A r
+  set f' := nearGapQHiRational B A' r
+  set g := nearGapQHiExp L A r
+  set g' := nearGapQHiExp L A' r
+  have hc : 0 ≤ c := mul_nonneg hL (sub_nonneg.mpr hLB)
+  have hf0 : 0 ≤ f := by
+    have hH₀ : B < nearGapH A₀ r := lt_trans hBA₀ (nearGapH_gt_A A₀ r hr)
+    have hH : nearGapH A₀ r ≤ nearGapH A r := by dsimp [nearGapH]; linarith
+    have hHpos : 0 < nearGapH A r :=
+      lt_of_lt_of_le (lt_of_le_of_lt hB hH₀) hH
+    have hHB : 0 < nearGapH A r - B :=
+      lt_of_lt_of_le (sub_pos.mpr hH₀) (sub_le_sub_right hH B)
+    exact div_nonneg zero_le_one (mul_pos hHpos hHB).le
+  have hf'0 : 0 ≤ f' := by
+    have hH₀ : B < nearGapH A₀ r := lt_trans hBA₀ (nearGapH_gt_A A₀ r hr)
+    have hH : nearGapH A₀ r ≤ nearGapH A' r := by dsimp [nearGapH]; linarith
+    have hHpos : 0 < nearGapH A' r :=
+      lt_of_lt_of_le (lt_of_le_of_lt hB hH₀) hH
+    have hHB : 0 < nearGapH A' r - B :=
+      lt_of_lt_of_le (sub_pos.mpr hH₀) (sub_le_sub_right hH B)
+    exact div_nonneg zero_le_one (mul_pos hHpos hHB).le
+  have hf_le := nearGapQHiRational_le B A r A₀ hr hB hBA₀ hAlo
+  have hg'le : g' ≤ Real.exp ((nearGapH Amax r - L) * (2 * r)) := by
+    dsimp [g', nearGapQHiExp]
+    exact Real.exp_monotone (mul_le_mul_of_nonneg_right
+      (sub_le_sub_right (by dsimp [nearGapH]; linarith) L)
+      (mul_nonneg (by norm_num) hr.le))
+  have hw : qHi L (nearGapH A r) B (2 * r) = c * f * g := by
+    simpa [c, f, g] using qHi_nearGapH_eq L A B r hr.ne'
+  have hw' : qHi L (nearGapH A' r) B (2 * r) = c * f' * g' := by
+    simpa [c, f', g'] using qHi_nearGapH_eq L A' B r hr.ne'
+  have hrat :=
+    nearGapQHiRational_abs_sub_le B A A' r A₀ hr hB hBA₀ hAlo hA'lo
+  have hexp :=
+    nearGapQHiExp_abs_sub_le L A A' r Amax hr.le hAhi hA'hi
+  have hg'0 : 0 ≤ g' := by
+    dsimp [g', nearGapQHiExp]; exact (Real.exp_pos _).le
+  have hprod :
+      |f * g - f' * g'| ≤ f * |g - g'| + g' * |f - f'| := by
+    have hrew : f * g - f' * g' = f * (g - g') + g' * (f - f') := by ring
+    rw [hrew]
+    calc
+      |f * (g - g') + g' * (f - f')|
+          ≤ |f * (g - g')| + |g' * (f - f')| := abs_add_le _ _
+      _ = f * |g - g'| + g' * |f - f'| := by
+            simp [abs_mul, abs_of_nonneg hf0, abs_of_nonneg hg'0]
+  set Krat : ℝ :=
+    (nearGapH A r + nearGapH A' r - B) /
+      (nearGapH A₀ r * (nearGapH A₀ r - B)) ^ 2
+  set Kexp : ℝ :=
+    (2 * r) * Real.exp ((nearGapH Amax r - L) * (2 * r))
+  set Fmax : ℝ := 1 / (nearGapH A₀ r * (nearGapH A₀ r - B))
+  set Gmax : ℝ := Real.exp ((nearGapH Amax r - L) * (2 * r))
+  have hprod' :
+      |f * g - f' * g'| ≤ (Fmax * Kexp + Gmax * Krat) * |A - A'| := by
+    have hF0 : 0 ≤ Fmax := by
+      have hH₀ : B < nearGapH A₀ r := lt_trans hBA₀ (nearGapH_gt_A A₀ r hr)
+      exact div_nonneg zero_le_one
+        (mul_pos (lt_of_le_of_lt hB hH₀) (sub_pos.mpr hH₀)).le
+    have h1 : f * |g - g'| ≤ Fmax * (Kexp * |A - A'|) := by
+      have : |g - g'| ≤ Kexp * |A - A'| := by
+        simpa [Kexp] using hexp
+      exact mul_le_mul hf_le this (abs_nonneg _) hF0
+    have h2 : g' * |f - f'| ≤ Gmax * (Krat * |A - A'|) := by
+      have : |f - f'| ≤ Krat * |A - A'| := by
+        simpa [Krat] using hrat
+      exact mul_le_mul hg'le this (abs_nonneg _) (by dsimp [Gmax]; exact (Real.exp_pos _).le)
+    calc
+      |f * g - f' * g'| ≤ f * |g - g'| + g' * |f - f'| := hprod
+      _ ≤ Fmax * (Kexp * |A - A'|) + Gmax * (Krat * |A - A'|) :=
+            add_le_add h1 h2
+      _ = (Fmax * Kexp + Gmax * Krat) * |A - A'| := by ring
+  have hcfactor : c * f * g - c * f' * g' = c * (f * g - f' * g') := by ring
+  calc
+    |qHi L (nearGapH A r) B (2 * r) - qHi L (nearGapH A' r) B (2 * r)|
+        = |c * f * g - c * f' * g'| := by rw [hw, hw']
+    _ = |c * (f * g - f' * g')| := by rw [hcfactor]
+    _ = c * |f * g - f' * g'| := by rw [abs_mul, abs_of_nonneg hc]
+    _ ≤ c * ((Fmax * Kexp + Gmax * Krat) * |A - A'|) :=
+          mul_le_mul_of_nonneg_left hprod' hc
+    _ = (L * (B - L)) *
+          ((1 / (nearGapH A₀ r * (nearGapH A₀ r - B))) *
+              ((2 * r) * Real.exp ((nearGapH Amax r - L) * (2 * r))) +
+            Real.exp ((nearGapH Amax r - L) * (2 * r)) *
+              ((nearGapH A r + nearGapH A' r - B) /
+                (nearGapH A₀ r * (nearGapH A₀ r - B)) ^ 2)) *
+            |A - A'| := by
+          simp only [c, Fmax, Kexp, Gmax, Krat]
+          ring
+
+/-- Near-gap certificate odds are locally Lipschitz in the inactive target. -/
+theorem mkNearGapCertificate_q_abs_sub_le_of_A_bound
+    (r A A' B A₀ Amax : ℝ)
+    (hr : 0 < r) (hB : 0 < B)
+    (hκ : 2 * B ≤ A) (hκ' : 2 * B ≤ A')
+    (hu : 2 * Real.log 2 ≤ B * r)
+    (hA₀ : 2 * B ≤ A₀) (hAlo : A₀ ≤ A) (hA'lo : A₀ ≤ A')
+    (hAhi : A ≤ Amax) (hA'hi : A' ≤ Amax) :
+    let c := mkNearGapCertificate r A B hr hB hκ hu
+    let c' := mkNearGapCertificate r A' B hr hB hκ' hu
+    let L := B / 2
+    let Klo :=
+      (L * r * Real.exp 1) *
+        (((1 + L * r) / (r * (A₀ + 1 / r) ^ 2)) *
+            Real.exp ((Amax - L) * r) +
+          r * Real.exp ((Amax - L) * r))
+    let Khi :=
+      (L * (B - L)) *
+        ((1 / (nearGapH A₀ r * (nearGapH A₀ r - B))) *
+            ((2 * r) * Real.exp ((nearGapH Amax r - L) * (2 * r))) +
+          Real.exp ((nearGapH Amax r - L) * (2 * r)) *
+            ((nearGapH A r + nearGapH A' r - B) /
+              (nearGapH A₀ r * (nearGapH A₀ r - B)) ^ 2))
+    |c.q - c'.q| ≤ ((Klo + Khi) / 2) * |A - A'| := by
+  intro c c' L Klo Khi
+  have hL0 : 0 ≤ L := by dsimp [L]; linarith [hB]
+  have hLB : L ≤ B := by dsimp [L]; linarith [hB]
+  have hB0 : 0 ≤ B := hB.le
+  have hBA₀ : B < A₀ := lt_of_lt_of_le (by nlinarith [hB] : B < 2 * B) hA₀
+  have hLA₀ : L ≤ A₀ := by dsimp [L]; linarith [hBA₀]
+  have hsplit :=
+    mkNearGapCertificate_q_abs_sub_le r A B A' hr hB hκ hκ' hu
+  have hL_eq : c.L = L := by simp [c, L, mkNearGapCertificate]
+  have hL_eq' : c'.L = L := by simp [c', L, mkNearGapCertificate]
+  have hH_eq : c.H = nearGapH A r := by simp [c, mkNearGapCertificate]
+  have hH_eq' : c'.H = nearGapH A' r := by simp [c', mkNearGapCertificate]
+  have hqLo :
+      |qLo c.L c.H A r - qLo c'.L c'.H A' r| ≤ Klo * |A - A'| := by
+    have :=
+      qLo_nearGapH_abs_sub_le L A A' r A₀ Amax hr hL0 hLA₀ hAlo hA'lo
+        hAhi hA'hi
+    simpa [hL_eq, hL_eq', hH_eq, hH_eq', Klo] using this
+  have hqHi :
+      |qHi c.L c.H B (2 * r) - qHi c'.L c'.H B (2 * r)| ≤
+        Khi * |A - A'| := by
+    have :=
+      qHi_nearGapH_abs_sub_le L A A' B r A₀ Amax hr hL0 hB0 hLB hBA₀
+        hAlo hA'lo hAhi hA'hi
+    simpa [hL_eq, hL_eq', hH_eq, hH_eq', Khi] using this
+  have hsum :
+      |qLo c.L c.H A r - qLo c'.L c'.H A' r| +
+          |qHi c.L c.H B (2 * r) - qHi c'.L c'.H B (2 * r)| ≤
+        (Klo + Khi) * |A - A'| := by
+    linarith [hqLo, hqHi]
+  calc
+    |c.q - c'.q|
+        ≤ (|qLo c.L c.H A r - qLo c'.L c'.H A' r| +
+              |qHi c.L c.H B (2 * r) - qHi c'.L c'.H B (2 * r)|) / 2 :=
+          hsplit
+    _ ≤ ((Klo + Khi) * |A - A'|) / 2 :=
+          div_le_div_of_nonneg_right hsum (by norm_num)
+    _ = ((Klo + Khi) / 2) * |A - A'| := by ring
+
 end GlmOracle.PriorFeasibility
+

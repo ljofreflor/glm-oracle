@@ -63,6 +63,16 @@ theorem inactivePilotFloor_pos {p : ℕ} [NeZero p]
     0 < inactivePilotFloor n δ pilot :=
   lt_of_lt_of_le (universalNoiseScale_pos n p δ hn hδ) (le_max_left _ _)
 
+/-- `max(t, ·)` is 1-Lipschitz, so inactive floors move at most with pilot max. -/
+theorem inactivePilotFloor_lipschitz {p : ℕ} [NeZero p]
+    (n : ℕ) (δ : ℝ) (pilot pilot' : Fin p → ℝ) :
+    |inactivePilotFloor n δ pilot - inactivePilotFloor n δ pilot'| ≤
+      |pilotMaxAbs pilot - pilotMaxAbs pilot'| := by
+  -- `|max x t - max y t| ≤ |x - y|` via commutativity of `max`.
+  simpa [inactivePilotFloor, max_comm] using
+    abs_max_sub_max_le_abs (pilotMaxAbs pilot) (pilotMaxAbs pilot')
+      (universalNoiseScale n p δ)
+
 /-- Oracle scales from `(n,p,δ,κ)` and observed pilots (universal active `B`). -/
 noncomputable def scalesFromPilots {p : ℕ} [NeZero p]
     (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
@@ -90,6 +100,33 @@ noncomputable def scalesFromPilots {p : ℕ} [NeZero p]
     have h2' : (n : ℝ) * floor < κ * (n : ℝ) * floor := by
       simpa [mul_assoc] using h2
     exact lt_of_le_of_lt h1 h2'
+
+/-- Estimated inactive targets inherit the floor Lipschitz bound. -/
+theorem scalesFromPilots_A_lipschitz {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot pilot' : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    |(scalesFromPilots n δ κ pilot hn hδ hκ).A -
+        (scalesFromPilots n δ κ pilot' hn hδ hκ).A| ≤
+      κ * (n : ℝ) * |pilotMaxAbs pilot - pilotMaxAbs pilot'| := by
+  have hκ0 : 0 ≤ κ := le_trans (by norm_num : (0 : ℝ) ≤ 1) hκ.le
+  have hn0 : 0 ≤ (n : ℝ) := Nat.cast_nonneg _
+  have hfloor := inactivePilotFloor_lipschitz n δ pilot pilot'
+  have hmul :
+      |κ * (n : ℝ) * inactivePilotFloor n δ pilot -
+          κ * (n : ℝ) * inactivePilotFloor n δ pilot'| =
+        κ * (n : ℝ) *
+          |inactivePilotFloor n δ pilot - inactivePilotFloor n δ pilot'| := by
+    rw [← mul_sub, abs_mul, abs_mul, abs_of_nonneg hκ0, abs_of_nonneg hn0]
+  calc
+    |(scalesFromPilots n δ κ pilot hn hδ hκ).A -
+          (scalesFromPilots n δ κ pilot' hn hδ hκ).A|
+        = |κ * (n : ℝ) * inactivePilotFloor n δ pilot -
+            κ * (n : ℝ) * inactivePilotFloor n δ pilot'| := by
+          simp [scalesFromPilots]
+    _ = κ * (n : ℝ) *
+          |inactivePilotFloor n δ pilot - inactivePilotFloor n δ pilot'| := hmul
+    _ ≤ κ * (n : ℝ) * |pilotMaxAbs pilot - pilotMaxAbs pilot'| :=
+          mul_le_mul_of_nonneg_left hfloor (mul_nonneg hκ0 hn0)
 
 /-- Signal-dependent active target: `B̂ = estimatedActiveTarget` from putative
 active pilots, with the same inactive floor as `scalesFromPilots`. -/
