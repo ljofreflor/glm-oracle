@@ -8,6 +8,8 @@ A central extension (RQ8) is to characterize proper hierarchical representations
 
 The prior family is fixed, but its shared hyperparameters are unknown and must be estimated from the data. The effective prior may therefore change with sample size through its estimated hyperparameters. Derive this behavior from the estimation procedure; do not assume the desired oracle rates as a substitute for proving them.
 
+A second primary objective (RQ9) is to **derive, rather than assume, spike-and-slab structure**. Start from one unknown common law for the individual rates, with no inclusion indicator, prescribed number of components, or imposed $L_0$ term. Characterize when separate rate regimes follow from the induced penalty or are selected by a data-driven learning rule. Allow the active component to be a general distribution, not necessarily a single Laplace slab.
+
 ## Inverse prior design: primary existence and construction problem
 
 Do not assume a Gamma or any other named family. Find a proper prior family $\mathcal P=\{\pi_\theta:\theta\in\Theta\}$ and a well-posed data-driven learning rule $T$ such that $\widehat\theta_n=T(X_n,Y_n)$ produces oracle-compatible weights under explicitly stated design and likelihood regularity. Determine whether the class of such pairs $(\mathcal P,T)$ is nonempty, characterize it where possible, and construct at least one example or establish an impossibility theorem.
@@ -225,6 +227,18 @@ $
 Derive this by comparing objective values with zero; distinguish strict inequalities and boundary ties, and characterize when the infimum is attained at positive $t$ (a nonzero jump). Investigate exact marginal coordinate maximization (ECME/coordinate ascent with justified monotonicity), versus the standard latent-rate EM M-step which is only soft-thresholding. This route may produce intrinsic hard/soft behavior without a literal point mass. Do not confuse a global marginal mode with the ordinary EM update.
 
 Audit prior art: Ročková–George EMVS (2014), Negotiating Multicollinearity with Spike-and-Slab Priors (2014), The Spike-and-Slab LASSO (2018), and EM-coordinate descent for spike-and-slab LASSO GLMs. Distinguish continuous and point-mass spikes, exact and approximate E-steps, and automatically learned thresholds versus externally chosen tuning. Establish novelty only after auditing these closely related methods.
+
+## RQ9. Derive spike-and-slab rather than specify it
+
+**Representation (proposed theorem; not yet formalized).** Let \(\pi_k\) be any proper law on finite positive rates with a finite first moment. For the size-biased probability \(\nu_k(d\lambda)=\lambda\,\pi_k(d\lambda)/\mathbb E_{\pi_k}[\lambda]\), define \(P_k(t)=-\log\int e^{-t\lambda}\nu_k(d\lambda)\), \(t=|\beta|\). If \(P_k(t)\to c+\lambda_0t\) for every \(t>0\), with \(c\ge0\) and \(\lambda_0>0\), show that on the one-point compactification \([0,\infty]\),
+\[
+\nu_k\Rightarrow e^{-c}\delta_{\lambda_0}+(1-e^{-c})\delta_\infty.
+\]
+For \(t>0\), \(e^{-t\lambda}\) extends continuously by zero at infinity; uniqueness of the Laplace transform identifies the finite part of each subsequential limit, and total probability identifies its mass at infinity. Generalize the finite part to \(e^{-c}H\) for an arbitrary probability \(H\) on finite rates: the limiting penalty is zero at zero and \(c-\log\int e^{-t\lambda}H(d\lambda)\) for \(t>0\). Check properness when lifting admissible finite laws back to rate priors. This identifies a split in the **size-biased rate law**; it does not imply a point mass at \(\beta=0\) in the original prior.
+
+**Statistical emergence (open; first experiment).** In the Gaussian sequence model, learn the unrestricted common mixing law from the observed noisy coordinates by marginal likelihood. A compactified rate space \([\lambda_{\min},\infty]\), \(\lambda_{\min}>0\), admits the boundary as a candidate but does not force positive mass there: \(\lambda=\infty\) corresponds to \(\beta=0\), and its marginal kernel is the Gaussian noise density. Use mixture likelihood directional scores (Lindsay) to characterize when a boundary atom is required, merely compatible with the optimum, or ruled out, and whether the finite-rate part is nontrivial and identifiable. Distinguish finite-sample selection of a boundary atom, large-sample learning under an identified model, and behavior under fixed sparse coefficients or misspecification. Compare against the best finite-rate mixtures, not only a single-rate null. Do not treat estimated coefficients as noiseless i.i.d. draws from the prior.
+
+**Verification.** Formalize the representation and its converse under stated conditions in Lean; test the marginal-likelihood criterion in small Gaussian sequence problems; then address transfer to the learned GLM/EM estimator. Keep these claims separate: (i) a limiting penalty, (ii) a learned spike, (iii) optimization and support recovery, and (iv) active-coefficient oracle normality. For rate continuation, first compare with exact \(L_0+L_1\) solutions in small models; an EM warm start can lock a coordinate at zero and is not a certificate of global convergence. Brownian first-passage rates and prescribed spike-and-slab LASSO are benchmarks, not assumptions or originality claims.
 
 ## Central proof obligations
 
