@@ -64,12 +64,24 @@ Algebraic identity
 `twoPointHierarchicalNullCF n L H η √n = e^{-1/2}[η L²/(L²+n)+(1-η)H²/(H²+n)]`
 under the Laplace CF factor. This is **not** yet the full authentic `J_n` maximizer theorem.
 
-### 5. Calibrated oracle / authentic learning — status
+### 5. Joint `ℓ²` lift (P0 partial) — **verified in Lean**
+
+Module: `glm-oracle/GlmOracle/JointActiveL2.lean`  
+Commit: (see glm HEAD)
+
+| Declaration | Status |
+| --- | --- |
+| `euclideanNorm_le_of_max_le_div_sqrt` | verified |
+| `sqrt_n_euclidean_le_of_forall_sqrt_n_abs_le` | verified |
+| In-prob packaging on LearnOracleSupport events | **open** |
+| Multivariate Slutsky + random stopping `K_n` | **open** |
+
+### 6. Calibrated oracle / authentic learning — status
 
 | Target | Status |
 | --- | --- |
 | Frozen/adaptive calibrated active-`B̂`: support, rates, univariate CLT | **verified** (prior sessions; classify as **calibrated-prior oracle**, not NPMLE) |
-| Joint `N_s(0,I_s)` + measurable stopping `K_n` | **analytically clear**; Lean packaging **open** (FinMax bridge ready) |
+| Joint `N_s(0,I_s)` + measurable stopping `K_n` | deterministic `ℓ²` bridge **verified**; Slutsky/stopping **open** |
 | Authentic `J_n(η,H)` maximizer rates | **open** (CF engine started; full Hellinger/grid argument in progress) |
 | Prior-family-free entropic transfer | **open** |
 | Regularized nonparametric existence / Carathéodory | **open** |
