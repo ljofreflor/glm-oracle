@@ -1,5 +1,211 @@
 # glm-oracle worklog
 
+## 2026-12-09 — Source-only: learnHyper→trueUniversal weight bridge
+
+### Gate / RAM
+Killed lean/lake. FreePhysicalMemory = 619236 KB ≈ **0.59 GB** (<1.3 GB) → **Else path** (no lake; no `#print axioms`).
+
+### Added (written-unverified) in `GlmOracle/EmpiricalBayesLearning.lean`
+- `tendsto_prob_learnNearGapCertificate_trueUniversal_weight_bounds_iid_of_nonneg_delta`
+- `learnHyperCertificate_meets_trueUniversal_of_pilotMax_le` — MeetsScales trueUniversal on pilot-max
+- `learnHyperCertificate_trueUniversal_weight_bounds` — packages `learnedWeight_meets_trueUniversal`
+- `tendsto_prob_learnHyperCertificate_meets_trueUniversal_iid`
+- `tendsto_prob_learnHyperCertificate_trueUniversal_weight_bounds_iid` — via `meetsScales_weight_bounds`
+- `tendsto_prob_learnHyperCertificate_trueUniversal_weight_bounds_iid_of_stricter` — pathwise κ₀≤κ → prob 1
+
+### Docs / audit stubs
+- `AxiomAuditEmpiricalBayesLearning.lean` — `#print axioms` stubs for new decls (not executed)
+- `FRONTIER.md` — marked **written-unverified**
+
+### Blockers
+RAM <1.3 GB; compile+axiom-audit of new bridge; EmCouple ≥2.5 GB; full NPMLE/oracle. No commit.
+
+## 2026-12-09 — Path EB: EmpiricalBayesLearning rebuild + weight-bounds bridge
+
+### Gate / RAM
+Killed lean/lake (none running). Polled FreePhysicalMemory ~3 min: 0.89→0.58→1.53→1.50 GB (≥1.5 GB for 2 consecutive ~60 s checks) → **Path EB** (never sustained ≥2.5 GB for EmCouple; brief post-build peak 2.54 GB dropped to 2.49 before EmCouple start).
+
+### Compile
+- `lake` via `%USERPROFILE%\.elan\bin`.
+- `LEAN_NUM_THREADS=1 lake build GlmOracle.EmpiricalBayesLearning` — **green** (deps oleans were missing; rebuild succeeded).
+- Recompile after lemma edit — **green**.
+
+### New lemmas (`GlmOracle/EmpiricalBayesLearning.lean`)
+- `meetsScales_weight_bounds` — unpack `MeetsScales` → inactive/active `twoPointWeight` inequalities.
+- `tendsto_prob_learnNearGapCertificate_trueUniversal_weight_bounds_iid` — learning→oracle half-step: near-gap true-universal scale meeting in prob ⇒ certificate weight bounds in prob (still short of EM support consistency / active normality).
+
+### Axiom audit (`GlmOracle/AxiomAuditEmpiricalBayesLearning.lean`)
+- `meetsScales_weight_bounds`, `…_trueUniversal_weight_bounds_iid`, `…_meets_trueUniversal_iid`, `…_of_nonneg_delta`, `ebConsistencyObligation_holds_nearGap`: `propext` / `Classical.choice` / `Quot.sound` only.
+- `lindsay_aligned_with_momentImage_caratheodory_R2`: no axioms.
+
+### Blockers
+EmCouple + adaptive cone ∃! still **written-unverified** (need ≥2.5 GB); full NPMLE/oracle transfer; Winkler PDF. No commit.
+
+## 2026-12-09 — Path B: PDF lock recheck (RAM gate)
+
+### Gate / RAM
+Killed lean/lake (none running). FreePhysicalMemory ≈0.60–0.61 GB (<2.5 GB) → **Path A skipped** (no Lean, no `#print axioms`).
+
+### Manuscript PDF
+- `inverse-prior-status.pdf` still **LOCKED** (another process); left untouched (210188 bytes, 01:32).
+- `inverse-prior-status-build.pdf` **UNLOCKED** (223041 bytes, 10:38); left in place; no copy/replace attempted.
+- No pdflatex, no Lean, no sims, no proof inventing. No commit.
+
+### Blockers
+Path A RAM; locked canonical PDF; dirty EmCouple existence still written-unverified.
+
+## 2026-12-09 — Path B: manuscript PDF rebuild (RAM gate)
+
+### Gate / RAM
+Killed lean/lake (none running). FreePhysicalMemory ≈0.50–0.82 GB (<2.5 GB) → **Path A skipped** (no `LEAN_NUM_THREADS=1 lake env lean GlmOracle/EmCouple.lean`, no `#print axioms`).
+
+### Manuscript rebuild
+From `glm-oracle/manuscript/`:
+- Direct `pdflatex inverse-prior-status.tex` failed: cannot write `inverse-prior-status.pdf` (file locked by another process).
+- Succeeded with `-jobname=inverse-prior-status-build` (pdflatex ×2): **Output written on `inverse-prior-status-build.pdf` (8 pages, 223041 bytes)**.
+- Copy → `inverse-prior-status.pdf` blocked (same lock). Canonical PDF remains older (210188 bytes, 01:32).
+- No TeX content invented; built from current `inverse-prior-status.tex`. Overfull `\hbox` only; no fatal errors on build jobname.
+- `.gitignore` already covers `*.pdf`, `*.aux`, `*.log`.
+
+### Blockers
+Path A RAM; locked canonical PDF; dirty EmCouple existence still written-unverified. No Winkler paywall. No commit.
+
+## 2026-12-09 — Path B: inverse-prior docs ↔ Lean evidence (no Lean)
+
+### Gate / RAM
+After killing lean/lake: FreePhysicalMemory ≈0.24–0.72 GB (<2.5 GB) → **Path A skipped** (no `lake env lean`, no `#print axioms`).
+
+### Documentation only (no new Lean; no fabricated theorems)
+- `CONJECTURES.md`: C1 / C1d / C6d / C6e state the precise **learning→oracle gap** (true-universal near-gap meeting ≠ oracle); mark frozen+adaptive cone ∃! as **written-unverified** dirty edits.
+- `FRONTIER.md`: evidence table + next obligations aligned to verified `e21c41a` near-gap trueUniversal, Lindsay/Carathéodory, compiled A-window majorant; written-unverified cone FP; Winkler PDF blocked; no axiom-clean claim for dirty EmCouple.
+- `manuscript/inverse-prior-status.tex`: new Status alignment section; Open rewritten around the learning→oracle gap; cone existence not claimed verified.
+
+### Blockers
+Path A RAM; dirty EmCouple/EmCoupleLearned recompile; full NPMLE/oracle; Winkler PDF (no paywall bypass). No commit.
+
+## 2026-12-09 — adaptive truncated-cone FP existence (Path A; no lake)
+
+### Gate / RAM
+Killed leftover `lean`/`lake`. FreePhysicalMemory ≈1.35 GB (<2.5 GB) → **did not** start `lake env lean`.
+
+### Mathematical outputs (source only; typecheck/axiom-audit blocked)
+In `GlmOracle/EmCoupleLearned.lean`:
+- `TruncatedConeCarrier` — structure wrapper + `prodAbs` `MetricSpace` / coordinate-Cauchy `CompleteSpace` (avoids subtype/max-metric diamond).
+- `TruncatedConeCarrier.restrictMap` — ambient MapsTo → carrier self-map.
+- `emCoupleAdaptiveNearGapMap_eq_learnNearGap_of_pilotMax_bound` — collapse to frozen near-gap couple.
+- `existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone_of_pilotMax_bound` — ∃! via `EmCouple.existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone`.
+- `existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone` — A-window majorant `K₀<1` + `|Z|≤T` + MapsTo → Banach on carrier + uniqueness lemma.
+- `adaptiveTruncatedConeFixedPointExistenceObligation_holds` — inhabits `AdaptiveTruncatedConeFixedPointExistenceObligation`.
+
+### Blockers
+RAM / Lean OOM; no `#print axioms`; EmCouple existence still uncompiled; `SparsityBudget:olean` for EmCoupleLearned rebuild.
+
+## 2026-12-09 — goal objective evidence audit (RAM path; no lake)
+
+### Gate / RAM
+FreePhysicalMemory ≈0.82 GB after process check (no live `lean`/`lake`). Gate ≥2.5 GB **not** met → **did not** run `lake env lean GlmOracle/EmCouple.lean` or axiom audits.
+
+### Outputs
+- Concise goal-objective evidence table in `research/FRONTIER.md` (verified / partial / open / written-unverified with file·theorem paths).
+- Overall goal **not** marked complete.
+- Inbox scan: `lean-wiki/inbox/` empty (README only). Winkler 1988 still `pending_acquisition` in `lean-wiki/sources/pending.jsonl` (no PDF/TeX supplied).
+
+### HEADs (beyond preserve baselines)
+- lean-wiki `d6d337a` ⊃ `7b31a61`
+- glm-oracle `e21c41a` ⊃ `b7255ff` (dirty: EmCouple existence source, FRONTIER/WORKLOG, manuscript, …)
+
+### Blockers
+Lean OOM / RAM; EmCouple existence typecheck+`#print axioms`; adaptive cone FP existence; full NPMLE/oracle; Winkler PDF; RQ8 unrestricted half-plane.
+
+## 2026-12-09 — frozen-θ truncated-cone FP existence (written; compile OOM)
+
+### Gate / RAM
+Killed stray `lake`/`lean`. FreePhysicalMemory ≈1.3–1.9 GB after cleanup (WUDFHost ≈3.8 GB). **Did not** build `SparsityBudget` or import `EmCoupleLearned`.
+`lake env lean GlmOracle/EmCouple.lean` (`LEAN_NUM_THREADS=1`) **OOM** loading Mathlib oleans (`failed to allocate … Mates.olean.private`). Skip retry below ≈2.5 GB free.
+
+### Mathematical outputs (source written; typecheck/axiom-audit blocked)
+- `emCoupleTwoPoint_abs_eq_emCoord` — couple on diagonal `t=|β|` equals `emCoordTwoPoint`.
+- `emCoordLip_lt_one_of_emCoupleLip_lt_one` — `(H−L)²/(2n)<1` ⇒ `(H−L)²/(4n)<1`.
+- `existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone` — ∃! cone FP under couple Lip + `|Z|≤T`.
+  Route: lift `EmContractivity.emCoordTwoPoint_contractingWith` / `ContractingWith.fixedPoint` → `(bStar,|bStar|)`; cone via `emCoupleTwoPoint_mem_truncatedCone`; uniqueness via `eq_of_isFixedPt_of_contraction_on` (no custom `prodAbs` metric).
+- `truncatedConeFixedPointExistenceObligation_holds` — inhabits `TruncatedConeFixedPointExistenceObligation`.
+- `truncatedCone_nonempty` retained.
+
+### Not done
+- Successful `lake env lean` / `:olean` + `#print axioms` on the new theorems.
+- Adaptive existence (`EmCoupleLearned`); window-free joint Lip.
+
+## 2026-12-09 — truncated-cone FP *existence* obligations (Path B; no lake)
+
+### Gate
+FreePhysicalMemory ≈0.4–1.2 GB (&lt;3 GB). Killed leftover `lake`/`lean`. **No lake/lean builds.**
+
+### Mathematical outputs (statement-only; explicitly unverified)
+- `EmCouple.truncatedCone_nonempty` — `(0,0) ∈ truncatedCone T` when `0 ≤ T` (written; not recompiled).
+- `EmCouple.TruncatedConeFixedPointExistenceObligation` — frozen-θ unique cone FP under global Lip `(H−L)²/(2n)<1` and `|Z|≤T`. **Uninhabited.** Route: `prodAbs` metric → `ContractingWith` on `ℝ×ℝ` (mirror `EmContractivity`) → cone membership via `emCoupleTwoPoint_mem_truncatedCone`.
+- `EmCoupleLearned.AdaptiveTruncatedConeFixedPointExistenceObligation` — adaptive near-gap unique cone FP under A-window majorant. **Uninhabited.** Route: complete subtype `truncatedCone T` (Lip only on cone) → restrict map → Banach FP; uniqueness/decay already written conditionally.
+
+### Not done (blocked)
+- Path A: `SparsityBudget:olean`, `EmCoupleLearned` typecheck, axiom audit.
+- Inhabitation / proof of either existence obligation.
+- Window-free joint Lip.
+
+## 2026-12-09 — truncated-cone invariance + Banach packaging (status audit under RAM gate)
+
+### Status split (do not conflate)
+| Layer | Status | Evidence |
+| --- | --- | --- |
+| SoftThreshold / WeightedLassoStability helpers | **compiled** | prior `:olean` OK |
+| `EmCouple` truncated-cone MapsTo + Banach helpers | **compiled** (olean); source ahead | `EmCouple.olean` OK for prior cone helpers; source now also has `truncatedCone_nonempty` + `TruncatedConeFixedPointExistenceObligation` (not recompiled) |
+| `EmCoupleLearned` adaptive cone MapsTo / unique FP / decay-to-FP | **written-unverified** | source newer than `EmCoupleLearned.olean`; + `AdaptiveTruncatedConeFixedPointExistenceObligation`; no recompile; **no axiom audit** |
+| Rebuild path | **blocked** | FreePhysicalMemory ≈0.4–1.2 GB (&lt;3 GB gate); missing `LeanWikiLib.Optimization.SparsityBudget.olean` |
+
+### Statements
+**lean-wiki (compiled)**
+- `abs_softThreshold_le` (`SoftThreshold.lean`)
+- `abs_orthogonalMap_le` (`WeightedLassoStability.lean`)
+
+**glm-oracle / EmCouple (compiled)**
+- `truncatedCone`, `emCoupleTwoPoint_snd_*`, `emCoupleTwoPoint_mapsTo_truncatedCone`
+- `prodAbs_iterate_le_of_mapsTo`, `eq_of_isFixedPt_of_contraction_on`
+
+**glm-oracle / EmCoupleLearned (written-unverified cone packaging)**
+- `emCoupleAdaptiveNearGapMap_snd_nonneg` / `_snd_le_abs_Z`
+- `emCoupleAdaptiveNearGapMap_mapsTo_truncatedCone` / `_mem_truncatedCone` /
+  `_iterate_mem_truncatedCone` (under `|Z|≤T`)
+- `emCoupleAdaptiveNearGapMap_iterate_prodAbs_le_of_A_window_majorant`
+- `emCoupleAdaptiveNearGapMap_eq_of_isFixedPt_of_A_window_majorant`
+- `emCoupleAdaptiveNearGapMap_iterate_prodAbs_fixedPoint_le`
+- Inspection (no Lean): signatures/projections/`MapsTo` wiring look consistent with the
+  compiled `EmCouple` helpers and the existing majorant contraction API; not a substitute
+  for compile.
+
+### Next compile (when FreePhysicalMemory ≥3 GB; sole-owner `LEAN_NUM_THREADS=1`)
+1. Build `LeanWikiLib.Optimization.SparsityBudget:olean` in `lean-wiki/LeanWikiLib`.
+2. `lake env lean GlmOracle/EmCoupleLearned.lean` in glm-oracle; fix; `:olean`.
+3. Axiom-audit the cone theorems only after a successful typecheck.
+
+### Still open (goal)
+- Discharge cone FP *existence* obligations (statements now in Lean; uniqueness/decay written);
+  window-free joint Lip; full oracle learning.
+
+## 2026-12-09 — explicit A-window truncated-cone Lip majorant
+
+### Verified (glm-oracle / EmCoupleLearned; `lake build GlmOracle.EmCoupleLearned:olean` OK)
+- `qHi_nearGapH_le_window_majorant` (active-odds envelope on `A₀≤A≤Amax`)
+- `learnNearGapHyper_q_le_qHi`
+- `adaptiveNearGapAWindowMajorant` (explicit `K₀(A₀,Amax,T,C,n,κ,B,r)`)
+- `emCoupleAdaptiveNearGapMap_lipCoeff_le_A_window_majorant`
+  (pair Lip coeff ≤ majorant on `{0≤t≤T}`)
+- `emCoupleAdaptiveNearGapMap_is_contraction_of_A_window_uniform_forall_of_majorant`
+  (discharges opaque `hmaj`; contraction when majorant `< 1`)
+- Axiom audit: `propext` / `Classical.choice` / `Quot.sound`
+
+### Still open
+- Window-free joint Lip; Banach fixed-point packaging in `prodAbs`.
+  (Adaptive truncated-cone MapsTo/uniqueness/decay later **written** in
+  `EmCoupleLearned`; still **unverified** — see status-audit entry above.)
+
 ## 2026-12-09 — adaptive ECM iterate decay + ∀-pairs A-window contraction
 
 ### Verified (glm-oracle / EmCouple + EmCoupleLearned; `lake build :olean` OK)
@@ -10,7 +216,7 @@
 - Axiom audit: `propext` / `Classical.choice` / `Quot.sound`
 
 ### Still open
-- Explicit majorant discharge from `(A₀,Amax,T,C,n)`;
+- Explicit majorant discharge from `(A₀,Amax,T,C,n)` (**closed** in entry above);
   window-free joint Lip; Banach fixed-point packaging in `prodAbs`.
 
 ## 2026-12-09 — half-strip Lebesgue for arbitrary finite `c`-floor
@@ -709,3 +915,26 @@
   `P(n T ≤ M) → 0` (probabilistic bounded-weight obstruction).
 - `tendsto_null_softThreshold_of_extremeValue`: null soft-threshold recovery
   under weights `≤ M` has probability → 0 under EV.
+
+## 2026-12-09 — Path B numerical revalidation (RAM-gated)
+
+### Path selection
+- FreePhysicalMemory after lean/lake kill: **0.34–0.52 GB** at session start (later ~0.24 GB during run; ~1.29 GB after Python exit). Threshold for Path A: ≥2.5 GB. **Path A skipped** (no `lake`/`lean`).
+- Path B executed under objective requirement when RAM low.
+
+### Command
+```
+cd glm-oracle/experiments
+python sim_monotone_threshold_em.py
+```
+- Interpreter: Python 3.12.10; NumPy 2.1.3.
+- Exit code: 0. Runtime ~2.4 s.
+- Wrote `experiments/results_monotone_threshold_em.json`.
+
+### Outcome (bit-identical to prior seeded artifact, seed `20261208`)
+- Orthogonal deletion identity: `n_checks=50`, `max_abs_err=1.1368683772161603e-13`, `median_abs_err=1.4210854715202004e-14`.
+- General-design Bregman: `n_checks=40`, `max_abs_err=3.1086244689504383e-15`, `median_abs_err=8.326672684688674e-16`.
+- Method comparison (n=80, p=30, s=5, reps=40, homogeneous `w=sqrt(n log p)`):
+  - `em_lasso` support_eq=0.15; `monotone_threshold_gem`=0.0 (mean FN 1.575); `sufficient_improvement_gem`=0.225; `post_convergence_threshold`=1.0; `adaptive_lasso`=0.975; `oracle_unpenalized`=1.0.
+- Manuscript §Numerical: **not synced** (values unchanged).
+- No commit. No Winkler paywall attempt. No Lean.

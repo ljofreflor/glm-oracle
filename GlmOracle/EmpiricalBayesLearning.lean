@@ -96,6 +96,17 @@ structure FiniteMixerCertificate where
 def MeetsScales (c : FiniteMixerCertificate) (scales : OracleScales) : Prop :=
   AdmissibleTwoPoint scales.r scales.d scales.A scales.B c.L c.H c.q
 
+open LeanWikiLib.Analysis.LaplaceTransform.Weight
+
+/-- Unpack scale-meeting into inactive/active two-point weight inequalities
+(the algebraic half of learning→oracle transfer; does **not** yet yield
+support consistency for EM/ECM coefficient outputs). -/
+theorem meetsScales_weight_bounds (c : FiniteMixerCertificate) (scales : OracleScales)
+    (h : MeetsScales c scales) :
+    scales.A ≤ twoPointWeight c.L c.H c.q scales.r ∧
+      twoPointWeight c.L c.H c.q scales.d ≤ scales.B :=
+  h.2.2.2.2.2
+
 /-- Feasibility implies some finite mixer meets the scales (re-export). -/
 theorem exists_mixer_meeting_scales (scales : OracleScales) :
     ∃ c : FiniteMixerCertificate, MeetsScales c scales := by
@@ -461,5 +472,394 @@ theorem tendsto_prob_learnNearGapCertificate_meets_trueUniversal_iid_of_nonneg_d
   tendsto_prob_learnNearGapCertificate_meets_trueUniversal_iid n p δ κ hδ hκ
     hn hp2 hp_top fun k =>
       universal_nearGap_Br_of_nonneg_delta (n k) (p k) δ (hn k) (hp2 k) hδ.le
+
+/-- Learning→oracle half-step: near-gap true-universal *scale* meeting in
+probability implies the certificate's two-point *weights* meet the true
+inactive/active targets in probability. Still short of selection consistency
+/ active normality for EM outputs. -/
+theorem tendsto_prob_learnNearGapCertificate_trueUniversal_weight_bounds_iid
+    (n p : ℕ → ℕ) (δ κ : ℝ) (hδ : 0 < δ) (hκ : 2 ≤ κ)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (hu : ∀ k,
+      2 * Real.log 2 ≤
+        (n k : ℝ) * universalNoiseScale (n k) (p k) δ *
+          universalNoiseScale (n k) (p k) δ) :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          let c := learnNearGapCertificate (n k) δ κ ω (hn k) (by linarith) hκ
+            (hu k)
+          let s := trueScalesUniversal (n k) (p k) δ κ (hn k) (by linarith)
+            (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+          s.A ≤ twoPointWeight c.L c.H c.q s.r ∧
+            twoPointWeight c.L c.H c.q s.d ≤ s.B})
+      atTop (nhds 1) := by
+  have hmeet :=
+    tendsto_prob_learnNearGapCertificate_meets_trueUniversal_iid n p δ κ hδ hκ
+      hn hp2 hp_top hu
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hmeet tendsto_const_nhds ?_ ?_
+  · intro k
+    have : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    refine measureReal_mono ?_
+    intro ω hω
+    exact meetsScales_weight_bounds _ _ hω
+  · intro k
+    have : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    exact measureReal_le_one
+
+/-- Convenience: discharge `hu` from `δ ≥ 0` and `p ≥ 2` for the weight-bounds
+half-step. -/
+theorem tendsto_prob_learnNearGapCertificate_trueUniversal_weight_bounds_iid_of_nonneg_delta
+    (n p : ℕ → ℕ) (δ κ : ℝ) (hδ : 0 < δ) (hκ : 2 ≤ κ)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop) :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          let c := learnNearGapCertificate (n k) δ κ ω (hn k) (by linarith) hκ
+            (universal_nearGap_Br_of_nonneg_delta (n k) (p k) δ (hn k)
+              (hp2 k) hδ.le)
+          let s := trueScalesUniversal (n k) (p k) δ κ (hn k) (by linarith)
+            (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+          s.A ≤ twoPointWeight c.L c.H c.q s.r ∧
+            twoPointWeight c.L c.H c.q s.d ≤ s.B})
+      atTop (nhds 1) :=
+  tendsto_prob_learnNearGapCertificate_trueUniversal_weight_bounds_iid n p δ κ
+    hδ hκ hn hp2 hp_top fun k =>
+      universal_nearGap_Br_of_nonneg_delta (n k) (p k) δ (hn k) (hp2 k) hδ.le
+
+/-! ## Next learning→oracle bridge (learnHyper / feasibility packaging)
+
+**Verified** (2026-12-09 Path EB: `lake build …EmpiricalBayesLearning:olean` +
+`AxiomAuditEmpiricalBayesLearning`; axioms ⊆ {propext, Classical.choice, Quot.sound}).
+
+Connects `MeetsScales` on `trueScalesUniversal` for the EB `learnHyperCertificate`
+(pilot-max collapse) with the existing pathwise
+`DataDrivenLearning.learnedWeight_meets_trueUniversal` certificate→weight
+packaging (`κ₀ ≤ κ`), then lifts both to in-probability statements modeled on
+`meetsScales_weight_bounds` /
+`tendsto_prob_learnNearGapCertificate_trueUniversal_weight_bounds_iid`.
+
+Still short of selection consistency / active normality for EM/ECM outputs.
+-/
+
+open GlmOracle.ConcreteLearning
+
+/-- On `pilotMax ≤ t`, estimated scales collapse to universal, so the EB
+`learnHyper` certificate meets the true universal targets. -/
+theorem learnHyperCertificate_meets_trueUniversal_of_pilotMax_le {p : ℕ}
+    [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ)
+    (hle : pilotMaxAbs pilot ≤ universalNoiseScale n p δ) :
+    MeetsScales (learnHyperCertificate n δ κ pilot hn hδ hκ)
+      (trueScalesUniversal n p δ κ hn hδ hκ) := by
+  have heq :=
+    scalesFromPilots_eq_trueUniversal_of_pilotMax_le n δ κ pilot hn hδ hκ hle
+  have hmeet :=
+    learnHyperCertificate_meets_estimated_scales n δ κ pilot hn hδ hκ
+  simpa [heq] using hmeet
+
+/-- Certificate→weight packaging of
+`DataDrivenLearning.learnedWeight_meets_trueUniversal`: the EB
+`learnHyperCertificate` two-point weights meet true-universal inactive/active
+targets pathwise whenever `1 < κ₀ ≤ κ` (stricter estimated inactive floor).
+
+Does **not** by itself yield full `MeetsScales` on true scales when estimated
+`B̂` inflates relative to the true `B` gap, nor EM support consistency. -/
+theorem learnHyperCertificate_trueUniversal_weight_bounds {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ κ₀ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) (hκ₀ : 1 < κ₀)
+    (hκ₀κ : κ₀ ≤ κ) :
+    let c := learnHyperCertificate n δ κ pilot hn hδ hκ
+    let s := trueScalesUniversal n p δ κ₀ hn hδ hκ₀
+    s.A ≤ twoPointWeight c.L c.H c.q s.r ∧
+      twoPointWeight c.L c.H c.q s.d ≤ s.B := by
+  intro c s
+  have hw :=
+    learnedWeight_meets_trueUniversal n δ κ κ₀ pilot hn hδ hκ hκ₀ hκ₀κ
+  -- `learnHyperCertificate` stores the same `(L,H,q)` as `mkCertificate` /
+  -- `learnedWeight` on estimated pilot scales.
+  simpa [c, s, learnHyperCertificate, learnHyper, learnedWeight] using hw
+
+/-- Under iid null pilots, the EB `learnHyper` certificate meets true universal
+scales with probability → 1 (via pilot-max concentration). -/
+theorem tendsto_prob_learnHyperCertificate_meets_trueUniversal_iid
+    (n p : ℕ → ℕ) (δ κ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop) :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          MeetsScales
+            (learnHyperCertificate (n k) δ κ ω (hn k) (by linarith) hκ)
+            (trueScalesUniversal (n k) (p k) δ κ (hn k) (by linarith) hκ)})
+      atTop (nhds 1) := by
+  have hδ' : (-1 : ℝ) < δ := by linarith
+  have hmax :=
+    tendsto_prob_pilotMaxAbs_le_universal_iid n p δ hδ hn hp2 hp_top
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hmax tendsto_const_nhds ?_ ?_
+  · intro k
+    have : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    refine measureReal_mono ?_
+    intro ω hω
+    exact learnHyperCertificate_meets_trueUniversal_of_pilotMax_le
+      (n k) δ κ ω (hn k) hδ' hκ hω
+  · intro k
+    have : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    exact measureReal_le_one
+
+/-- Learning→oracle half-step (learnHyper / EB): true-universal *scale* meeting
+in probability ⇒ certificate *weight* bounds in probability, via
+`meetsScales_weight_bounds`. Parallel to the near-gap weight-bounds bridge.
+Still short of selection consistency / active normality for EM outputs. -/
+theorem tendsto_prob_learnHyperCertificate_trueUniversal_weight_bounds_iid
+    (n p : ℕ → ℕ) (δ κ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop) :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          let c := learnHyperCertificate (n k) δ κ ω (hn k) (by linarith) hκ
+          let s := trueScalesUniversal (n k) (p k) δ κ (hn k) (by linarith) hκ
+          s.A ≤ twoPointWeight c.L c.H c.q s.r ∧
+            twoPointWeight c.L c.H c.q s.d ≤ s.B})
+      atTop (nhds 1) := by
+  have hmeet :=
+    tendsto_prob_learnHyperCertificate_meets_trueUniversal_iid n p δ κ hδ hκ
+      hn hp2 hp_top
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hmeet tendsto_const_nhds ?_ ?_
+  · intro k
+    have : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    refine measureReal_mono ?_
+    intro ω hω
+    exact meetsScales_weight_bounds _ _ hω
+  · intro k
+    have : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    exact measureReal_le_one
+
+/-- Pathwise `κ₀ ≤ κ` weight packaging lifted to probability → 1 under any
+probability measure on pilots (holds for every sample). Uses
+`learnHyperCertificate_trueUniversal_weight_bounds` /
+`learnedWeight_meets_trueUniversal`; does not require pilot-max collapse. -/
+theorem tendsto_prob_learnHyperCertificate_trueUniversal_weight_bounds_iid_of_stricter
+    (n p : ℕ → ℕ) (δ κ κ₀ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ) (hκ₀ : 1 < κ₀)
+    (hκ₀κ : κ₀ ≤ κ)
+    (hn : ∀ k, 0 < n k) (_hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)] :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          let c := learnHyperCertificate (n k) δ κ ω (hn k) (by linarith) hκ
+          let s := trueScalesUniversal (n k) (p k) δ κ₀ (hn k) (by linarith)
+            hκ₀
+          s.A ≤ twoPointWeight c.L c.H c.q s.r ∧
+            twoPointWeight c.L c.H c.q s.d ≤ s.B})
+      atTop (nhds 1) := by
+  have hδ' : (-1 : ℝ) < δ := by linarith
+  have hEvent :
+      ∀ k, {ω : Fin (p k) → ℝ |
+          let c := learnHyperCertificate (n k) δ κ ω (hn k) (by linarith) hκ
+          let s := trueScalesUniversal (n k) (p k) δ κ₀ (hn k) (by linarith)
+            hκ₀
+          s.A ≤ twoPointWeight c.L c.H c.q s.r ∧
+            twoPointWeight c.L c.H c.q s.d ≤ s.B} =
+        (Set.univ : Set (Fin (p k) → ℝ)) := by
+    intro k
+    ext ω
+    constructor
+    · intro; trivial
+    · intro
+      exact learnHyperCertificate_trueUniversal_weight_bounds
+        (n k) δ κ κ₀ ω (hn k) hδ' hκ hκ₀ hκ₀κ
+  refine (tendsto_congr fun k => ?_).mpr tendsto_const_nhds
+  have : IsProbabilityMeasure
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+    iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+  rw [hEvent k, probReal_univ]
+
+/-! ## Active-`B̂` learnHyper certificate → trueUniversal weight bounds
+
+Packages `DataDrivenLearning.scalesFromPilotsActive` /
+`learnedWeight_meets_true_of_scalesFromPilotsActive` as an EB finite-mixer
+certificate, then lifts pathwise weight bounds to probability → 1 and joins
+them with the signal-dependent active envelope
+`tendsto_prob_estimatedActiveTarget_lt_universal_iid` under βmin.
+
+Still short of selection consistency / active normality for EM/ECM outputs;
+does not prescribe a named prior family beyond the data-driven feasibility
+mixer.
+-/
+
+/-- Feasibility mixer of signal-dependent `scalesFromPilotsActive` (same
+inactive floor as `learnHyper`, active target `B̂`). -/
+noncomputable def learnHyperActiveCertificate {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    FiniteMixerCertificate :=
+  let c := ConcreteLearning.mkCertificate
+    (scalesFromPilotsActive n δ κ pilot hn hδ hκ)
+  { supportCard := 2
+    L := c.L, H := c.H, q := c.q
+    hL := c.hL
+    hH := lt_trans c.hLB (lt_trans c.hBA c.hAH)
+    hq := c.hq }
+
+theorem learnHyperActiveCertificate_meets_estimated_scales {p : ℕ}
+    [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    MeetsScales (learnHyperActiveCertificate n δ κ pilot hn hδ hκ)
+      (scalesFromPilotsActive n δ κ pilot hn hδ hκ) := by
+  dsimp [MeetsScales, learnHyperActiveCertificate, AdmissibleTwoPoint]
+  set s := scalesFromPilotsActive n δ κ pilot hn hδ hκ
+  set c := ConcreteLearning.mkCertificate s
+  refine ⟨c.hL, c.hLB, c.hBA, c.hAH, c.hq, ?_, ?_⟩
+  · exact PriorFeasibility.certificate_satisfies_inactive c
+  · exact PriorFeasibility.certificate_satisfies_active c
+
+/-- Certificate→weight packaging of
+`DataDrivenLearning.learnedWeight_meets_true_of_scalesFromPilotsActive`:
+active-`B̂` EB certificate weights meet true-universal targets pathwise
+whenever `1 < κ₀ ≤ κ`. -/
+theorem learnHyperActiveCertificate_trueUniversal_weight_bounds {p : ℕ}
+    [NeZero p]
+    (n : ℕ) (δ κ κ₀ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) (hκ₀ : 1 < κ₀)
+    (hκ₀κ : κ₀ ≤ κ) :
+    let c := learnHyperActiveCertificate n δ κ pilot hn hδ hκ
+    let s := trueScalesUniversal n p δ κ₀ hn hδ hκ₀
+    s.A ≤ twoPointWeight c.L c.H c.q s.r ∧
+      twoPointWeight c.L c.H c.q s.d ≤ s.B := by
+  intro c s
+  have hw :=
+    learnedWeight_meets_true_of_scalesFromPilotsActive n δ κ κ₀ pilot hn hδ
+      hκ hκ₀ hκ₀κ
+  simpa [c, s, learnHyperActiveCertificate, learnedWeight] using hw
+
+/-- Pathwise `κ₀ ≤ κ` active-`B̂` weight packaging ⇒ probability → 1 under
+any probability measure on pilots (holds for every sample). -/
+theorem tendsto_prob_learnHyperActiveCertificate_trueUniversal_weight_bounds_iid_of_stricter
+    (n p : ℕ → ℕ) (δ κ κ₀ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ) (hκ₀ : 1 < κ₀)
+    (hκ₀κ : κ₀ ≤ κ)
+    (hn : ∀ k, 0 < n k) (_hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)] :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          let c := learnHyperActiveCertificate (n k) δ κ ω (hn k)
+            (by linarith) hκ
+          let s := trueScalesUniversal (n k) (p k) δ κ₀ (hn k) (by linarith)
+            hκ₀
+          s.A ≤ twoPointWeight c.L c.H c.q s.r ∧
+            twoPointWeight c.L c.H c.q s.d ≤ s.B})
+      atTop (nhds 1) := by
+  have hδ' : (-1 : ℝ) < δ := by linarith
+  have hEvent :
+      ∀ k, {ω : Fin (p k) → ℝ |
+          let c := learnHyperActiveCertificate (n k) δ κ ω (hn k)
+            (by linarith) hκ
+          let s := trueScalesUniversal (n k) (p k) δ κ₀ (hn k) (by linarith)
+            hκ₀
+          s.A ≤ twoPointWeight c.L c.H c.q s.r ∧
+            twoPointWeight c.L c.H c.q s.d ≤ s.B} =
+        (Set.univ : Set (Fin (p k) → ℝ)) := by
+    intro k
+    ext ω
+    constructor
+    · intro; trivial
+    · intro
+      exact learnHyperActiveCertificate_trueUniversal_weight_bounds
+        (n k) δ κ κ₀ ω (hn k) hδ' hκ hκ₀ hκ₀κ
+  refine (tendsto_congr fun k => ?_).mpr tendsto_const_nhds
+  have : IsProbabilityMeasure
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+    iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+  rw [hEvent k, probReal_univ]
+
+open GlmOracle.EndogenousBetaMin
+
+/-- Joint inactive/active learning→oracle half-step: under eventual βmin,
+the active-`B̂` certificate meets true-universal *weight* bounds **and**
+the signal-dependent active envelope `B̂ < B_univ` holds, with probability
+→ 1. Uses pathwise `κ₀ ≤ κ` weight packaging plus
+`tendsto_prob_estimatedActiveTarget_lt_universal_iid`. -/
+theorem tendsto_prob_learnHyperActive_weight_bounds_and_activeEnvelope_iid
+    (n p : ℕ → ℕ) (δ κ κ₀ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ) (hκ₀ : 1 < κ₀)
+    (hκ₀κ : κ₀ ≤ κ)
+    (hn : ∀ k, 0 < n k) (hp2 : ∀ k, 2 ≤ p k)
+    [∀ k, NeZero (p k)]
+    (hp_top : Tendsto (fun k => (p k : ℝ)) atTop atTop)
+    (beta0 : (k : ℕ) → Fin (p k) → ℝ)
+    (S : (k : ℕ) → Finset (Fin (p k)))
+    (hS : ∀ k, (S k).Nonempty)
+    (hS_eq : ∀ k,
+      S k = ({j : Fin (p k) | beta0 k j ≠ 0} : Finset (Fin (p k))))
+    (hsupp : ∀ k j, j ∈ S k ↔ beta0 k j ≠ 0)
+    (hmargin : ∀ᶠ k in atTop,
+      2 * universalThresh n p δ k < betaMin (beta0 k) (S k) (hS k)) :
+    Tendsto (fun k =>
+      (iidInactiveGaussianMeasure (n k) (p k) (hn k)).real
+        {ω : Fin (p k) → ℝ |
+          (let c := learnHyperActiveCertificate (n k) δ κ
+              (fun j => beta0 k j + ω j) (hn k) (by linarith) hκ
+            let s := trueScalesUniversal (n k) (p k) δ κ₀ (hn k)
+              (by linarith) hκ₀
+            s.A ≤ twoPointWeight c.L c.H c.q s.r ∧
+              twoPointWeight c.L c.H c.q s.d ≤ s.B) ∧
+          estimatedActiveTarget (n k) (p k) δ
+              (fun j => beta0 k j + ω j) <
+            activeTargetFromUniversal (n k) (p k) δ})
+      atTop (nhds 1) := by
+  have hδ' : (-1 : ℝ) < δ := by linarith
+  have hAct :=
+    tendsto_prob_estimatedActiveTarget_lt_universal_iid n p δ hδ hn hp2
+      hp_top beta0 S hS hS_eq hsupp hmargin
+  have hsub : ∀ k,
+      {ω : Fin (p k) → ℝ |
+          estimatedActiveTarget (n k) (p k) δ
+              (fun j => beta0 k j + ω j) <
+            activeTargetFromUniversal (n k) (p k) δ} ⊆
+        {ω |
+          (let c := learnHyperActiveCertificate (n k) δ κ
+              (fun j => beta0 k j + ω j) (hn k) (by linarith) hκ
+            let s := trueScalesUniversal (n k) (p k) δ κ₀ (hn k)
+              (by linarith) hκ₀
+            s.A ≤ twoPointWeight c.L c.H c.q s.r ∧
+              twoPointWeight c.L c.H c.q s.d ≤ s.B) ∧
+          estimatedActiveTarget (n k) (p k) δ
+              (fun j => beta0 k j + ω j) <
+            activeTargetFromUniversal (n k) (p k) δ} := by
+    intro k ω hω
+    exact ⟨learnHyperActiveCertificate_trueUniversal_weight_bounds
+      (n k) δ κ κ₀ (fun j => beta0 k j + ω j) (hn k) hδ' hκ hκ₀ hκ₀κ, hω⟩
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hAct tendsto_const_nhds ?_ ?_
+  · intro k
+    have : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    exact measureReal_mono (hsub k)
+  · intro k
+    have : IsProbabilityMeasure
+        (iidInactiveGaussianMeasure (n k) (p k) (hn k)) :=
+      iidInactiveGaussianMeasure_isProbability (n k) (p k) (hn k)
+    exact measureReal_le_one
 
 end GlmOracle.EmpiricalBayesLearning

@@ -4,12 +4,22 @@
 
 There exist a proper family $\mathcal P=\{\pi_\theta\}$ on positive Laplace rates and a well-posed data-driven rule $T$ such that, under explicit design and GLM regularity, the induced total-likelihood weights satisfy selection consistency and active-coefficient oracle normality without CV or externally prescribed $n$-dependent hyperparameters.
 
-Status: **open for the prior–learning pair**. A finite-sample feasibility subproblem is resolved:
-`PriorFeasibility.admissible_nonempty` proves that for every `0 < r < d` and
-`0 < B < A` there is a two-point probability measure with `w(r) ≥ A` and
-`w(d) ≤ B`. An ECME data-driven rule meeting *estimated* scales is inhabited
-(`DataDrivenLearning.concreteLearningRule_emECME`); compatibility with *true*
-oracle scales w.p.→1 remains **open**. Gamma is benchmark only.
+Status: **open for the full prior–learning → oracle pair**. Closed subproblems (do not close C1):
+- Finite-sample feasibility: `PriorFeasibility.admissible_nonempty`.
+- ECME estimated-scale rule: `DataDrivenLearning.concreteLearningRule_emECME`.
+- Near-gap NPMLE packaging + Lindsay/Carathéodory alignment:
+  `concreteLearningRule_nonparametricMLE_nearGap`,
+  `lindsay_aligned_with_momentImage_caratheodory_R2`.
+- In-probability meeting of *true universal* scales under iid null pilots
+  (compiled at `e21c41a`):
+  `tendsto_prob_learnNearGapCertificate_meets_trueUniversal_iid`.
+
+**Precise remaining learning→oracle gap:** true-universal near-gap scale meeting
+is not selection consistency or active oracle normality. Still required:
+(i) full NPMLE consistency for arbitrary mixing laws (beyond near-gap/universal
+scales); (ii) transfer of learned weights into simultaneous admissible-region /
+support events for the actual EM/ECM output; (iii) active asymptotic normality.
+Gamma is benchmark only.
 
 ## C1a. Finite-sample inverse feasibility (proved)
 
@@ -31,9 +41,20 @@ Status: **proved** (`PriorAsymptotics.tendsto_highRate_of_tendsto_inactiveTarget
 Extreme measures of the two-constraint moment set are discrete with support
 cardinality ≤ 3 (Winkler). Status: **open** (PDF pending).
 
-## C1d. NPMLE learning rule (open)
+## C1d. NPMLE learning rule (partial)
 
-Under orthogonal Gaussian–Laplace margins, investigate whether a mixing MLE exists on finite positive rates and, under the relevant Lindsay hypotheses, admits a finite-support representative with at most the number of distinct coefficient-level observations. This is a candidate `T`, not a proved learning rule. Boundary attainment at infinite rates, misspecification, and consistency for oracle scales are **open**.
+Under orthogonal Gaussian–Laplace margins, investigate whether a mixing MLE exists on finite positive rates and, under the relevant Lindsay hypotheses, admits a finite-support representative with at most the number of distinct coefficient-level observations.
+
+Status: **partial**. Near-gap NPMLE tags inhabited
+(`concreteLearningRule_nonparametricMLE_nearGap`); Lindsay packaging aligned with
+moment-image Carathéodory ≤3
+(`lindsay_aligned_with_momentImage_caratheodory_R2`); certificates meet estimated
+scales; in-prob true-universal meeting under iid null pilots **proved**
+(`tendsto_prob_learnNearGapCertificate_meets_trueUniversal_iid`, HEAD `e21c41a`).
+**Still open:** full NPMLE consistency for arbitrary mixing; boundary attainment
+at infinite rates; misspecification; and the learning→oracle transfer in C1
+(support consistency + active normality). Winkler extreme-point theorem for
+measures remains **open** (PDF blocked).
 
 ## C2. Candidate dimensionality learning window
 
@@ -104,11 +125,14 @@ Gaussian inhabitations are **proved**
 `emWeightConcentrationGoalInProb_misspec_iid`;
 `emWeightConcentrationGoalInProb_dataDep_iid`;
 `emWeightConcentrationGoalInProb_twoPoint_iid` under `noiseScaleFitsLip`).
-Data-learned `(L,H,q)` / ECME mixers remain **open**. Pathwise
-`EmWeightConcentrationGoal` is over-strong for unbounded Gaussian pilots
-(P0 correction).
-Soft-threshold support equality with an arbitrary reference is **not**
-oracle recovery of `Sₙ`. Fixed-`Z` algorithmic path closed by
+Near-gap / scale-learned EmWeight inhabitations and true-universal near-gap
+meeting close *pieces* of concentration; they do **not** close C6d’s full
+oracle transfer for a general learned mixer. Remaining learning→oracle gap:
+admissible-region / support events for the actual learned EM/ECM output, then
+active normality. Pathwise `EmWeightConcentrationGoal` is over-strong for
+unbounded Gaussian pilots (P0 correction). Soft-threshold support equality with
+an arbitrary reference is **not** oracle recovery of `Sₙ`. Fixed-`Z`
+algorithmic path closed by
 `EmIterateSupport.eventually_support_eq_of_emCoord_contraction`.
 
 ### C6e. Hierarchical EM local contractivity (partial)
@@ -117,8 +141,20 @@ Fixed-pilot orthogonal coordinate map is Lipschitz with constant
 `(H−L)²/(4n)`, a contraction when that constant is `<1`, and Banach
 convergence of iterates (`EmContractivity.tendsto_emCoord_iterate`).
 ECM lag coupling `(β,t)` (weight at pilot `t`) is Lipschitz / contractive
-with constant `(H−L)²/(2n)` (`EmCouple`). Full learned `(β,θ)` with
-`θ=(L,H,q)` remains **open**. The global Lipschitz bound is sufficient only; it can conflict with oracle-scale rate gaps. Local contraction using tilted variance and inactive KKT slack is an open extension.
+with constant `(H−L)²/(2n)` (`EmCouple`). Adaptive near-gap A-window majorant
+contraction / cone MapsTo / uniqueness-and-decay *assuming* a cone fixed point
+were compiled before dirty cone-existence edits (`e21c41a` lineage;
+`adaptiveNearGapAWindowMajorant`, truncated-cone helpers).
+**Written-unverified (dirty working tree; not axiom-clean):** frozen-θ
+`existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone` /
+`truncatedConeFixedPointExistenceObligation_holds` and adaptive
+`existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone` /
+`adaptiveTruncatedConeFixedPointExistenceObligation_holds` — Lean source only;
+no successful recompile / `#print axioms` under RAM OOM. Do not treat these as
+verified. Full learned `(β,θ)` with `θ=(L,H,q)` window-free Lip remains **open**.
+The global Lipschitz bound is sufficient only; it can conflict with oracle-scale
+rate gaps. Local contraction using tilted variance and inactive KKT slack is an
+open extension.
 
 ### C6f. Prior sensitivity from `w' = −Var` (proved, two-point)
 

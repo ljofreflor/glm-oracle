@@ -248,12 +248,26 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   $|w(t_1)-w(t_2)|\le ((H-L)^2/4)|t_1-t_2|$ via $w'=-\mathrm{Var}$ and Popoviciu.
   Lean: \texttt{FiniteWeightDeriv.finiteWeight\_lipschitz}.
 
-  \item \textbf{ECM-style coupled $(\beta,t)$ contraction.}
+  \item \textbf{ECM-style coupled $(\beta,t)$ contraction (compiled core / A-window).}
   Joint map $(\beta,t)\mapsto(B(w(t)),|B(w(t))|)$ is Lipschitz with constant
   $(H-L)^2/(2n)$ in the product absolute metric.
   Lean: \texttt{EmCouple.emCoupleTwoPoint\_lipschitz}.
-  Adaptive near-gap couple contracts on $\mathrm{pilotMax}\le t$:
-  \texttt{emCoupleAdaptiveNearGapMap\_is\_contraction\_of\_pilotMax\_bound}.
+  Adaptive near-gap couple contracts on $\mathrm{pilotMax}\le t$;
+  A-window majorant truncated-cone contraction, cone MapsTo, and
+  uniqueness/decay \emph{assuming} a cone fixed point compiled at the
+  \texttt{e21c41a} lineage
+  (\texttt{adaptiveNearGapAWindowMajorant}, cone helpers).
+  Frozen/adaptive cone fixed-point \emph{existence} theorems are
+  \textbf{written-unverified} dirty edits (see Open); not axiom-audited.
+
+  \item \textbf{Near-gap NPMLE true-universal meeting (in probability).}
+  Under iid null pilots, near-gap certificates meet true universal scales
+  with probability $\to 1$
+  (\texttt{tendsto\_prob\_learnNearGapCertificate\_meets\_trueUniversal\_iid};
+  compiled at \texttt{e21c41a}). Lindsay/Carath\'eodory packaging:
+  \texttt{lindsay\_aligned\_with\_momentImage\_caratheodory\_R2},
+  \texttt{concreteLearningRule\_nonparametricMLE\_nearGap}.
+  This is scale meeting, not full oracle recovery.
 \end{enumerate}
 
 \section{Literature audit}
@@ -265,7 +279,43 @@ Bertsimas--Popescu (2005): polynomial moment SDP; exponential kernels not automa
 Fan--Xue--Zou folded-concave vanishing derivatives do not apply verbatim to
 strictly positive Laplace-mixture weights.
 
+\section{Status alignment (compiled vs written-unverified)}
+\begin{itemize}
+  \item \textbf{Verified / compiled earlier (do not reopen):}
+  near-gap NPMLE in-probability true-universal meeting
+  (\texttt{tendsto\_prob\_learnNearGapCertificate\_meets\_trueUniversal\_iid},
+  HEAD \texttt{e21c41a}); Lindsay/Carath\'eodory packaging
+  (\texttt{lindsay\_aligned\_with\_momentImage\_caratheodory\_R2},
+  \texttt{concreteLearningRule\_nonparametricMLE\_nearGap});
+  majorant A-window truncated-cone contraction / MapsTo / uniqueness-and-decay
+  \emph{assuming} a fixed point (\texttt{adaptiveNearGapAWindowMajorant} lineage,
+  compiled before dirty cone-existence edits).
+  \item \textbf{Written-unverified (dirty \texttt{EmCouple}/\texttt{EmCoupleLearned};
+  no axiom-clean claim):}
+  frozen cone FP existence
+  (\texttt{existsUnique\_emCoupleTwoPoint\_fixedPoint\_mem\_truncatedCone},
+  \texttt{truncatedConeFixedPointExistenceObligation\_holds});
+  adaptive cone FP existence
+  (\texttt{existsUnique\_emCoupleAdaptiveNearGapMap\_fixedPoint\_mem\_truncatedCone},
+  \texttt{adaptiveTruncatedConeFixedPointExistenceObligation\_holds}).
+  Path~A recompile + \texttt{\#print axioms} blocked while
+  FreePhysicalMemory $<2.5$\,GB.
+  \item \textbf{Still open:} full NPMLE consistency for arbitrary mixing;
+  full learning$\to$oracle transfer (selection consistency + active normality);
+  Winkler extreme-point theorem for measures (PDF blocked; no paywall bypass);
+  window-free joint $(\beta,\theta)$ Lip; RQ8 unrestricted half-plane Lebesgue;
+  large-$H$ EmWeight; general-measure $w'=-\mathrm{Var}$; nonlinear GLM score gaps.
+\end{itemize}
+
 \section{Open}
+\textbf{Precise remaining learning$\to$oracle gap.}
+True-universal near-gap scale meeting under iid null pilots is closed at
+\texttt{e21c41a}, but does \emph{not} imply selection consistency or active
+oracle normality for a learned prior--learning pair. Still required:
+(i)~full NPMLE consistency beyond near-gap/universal scales;
+(ii)~transfer of learned weights into simultaneous admissible-region / support
+events for the actual EM/ECM output; (iii)~active asymptotic normality.
+
 Large-H certificate EmWeight remains blocked
 (Popoviciu fit fails when $n t^2\to\infty$; tilted zero-envelope also fails for
 the $H{=}2A$ branch because $q_{\mathrm{Lo}}$ explodes).
@@ -273,13 +323,7 @@ Scale-learned fixed-shape EmWeight is inhabited
 (\texttt{emWeightConcentrationGoalInProb\_scaleLearned\_iid});
 \texttt{learnHyper\_eq\_univ\_of\_pilotMax\_le} and
 \texttt{ebConsistencyGoal\_holds} closed;
-near-gap NPMLE packaging inhabited
-(\texttt{concreteLearningRule\_nonparametricMLE\_nearGap},
-\texttt{learnNearGapCertificate\_meets\_estimated\_scales});
-in-probability meeting of true universal scales under iid null pilots closed
-(\texttt{tendsto\_prob\_learnNearGapCertificate\_meets\_trueUniversal\_iid});
-full NPMLE consistency for arbitrary mixing distributions still open.
-Signal-dependent $\widehat B$ closed
+signal-dependent $\widehat B$ closed
 (\texttt{estimatedActiveTarget},
 \texttt{learnedWeight\_meets\_true\_of\_scalesFromPilotsActive};
 active-pilot envelope
@@ -288,12 +332,9 @@ First soft-threshold pilot$\to$0 / softThreshold-under-separation GEM surplus
 closed (including frozen-weight multi-iterate, inactive-monotone weight refresh,
 endogenous EmWeight $w(|\beta|)$ one-step couple, and one-step learned
 $(L,H,q)$ / near-gap couple via \texttt{EmWeightLearnedGemCouple};
-frozen-$\theta$ learned ECM Lip/contraction via \texttt{EmCoupleLearned};
-adaptive near-gap ECM couple contracts on the event $\mathrm{pilotMax}\le t$
-(\texttt{emCoupleAdaptiveNearGapMap\_is\_contraction\_of\_pilotMax\_bound})
-and, under a uniform inactive-target window with Lip coefficient $<1$,
-(\texttt{emCoupleAdaptiveNearGapMap\_is\_contraction\_of\_A\_window\_uniform});
-controlled-odds tilted EmWeight inhabited under $qH/L\le 1/4$;
+frozen-$\theta$ learned ECM Lip/contraction via \texttt{EmCoupleLearned}
+\emph{where previously compiled}).
+Controlled-odds tilted EmWeight inhabited under $qH/L\le 1/4$;
 near-gap EmWeight closed in probability
 (\texttt{mkNearGapCertificate}, \texttt{\ldots\_nearGap\_iid}).
 Finite/weighted-Dirac and compact-support continuous EM mono closed;
@@ -312,13 +353,8 @@ and fixed-$L$ weight/odds/high-rate hypersensitivity
 (\texttt{twoPointWeight\_abs\_sub\_le},
 \texttt{twoPointRho\_abs\_sub\_le\_of\_q},
 \texttt{twoPointRho\_abs\_sub\_le\_of\_H}).
-Still open: large-$H$ \texttt{mkCertificate} EmWeight;
-Lebesgue on $\{\lambda>0\}$ with unrestricted $c\to-\infty$
-(half-strips $[\varepsilon,\infty)\times[c_0,\infty)$ closed);
-full NPMLE consistency beyond near-gap/universal scales;
-window-free multi-step joint $(\beta,\theta)$ Lip/contraction;
-Winkler extremes; general-measure $w'=-\mathrm{Var}$;
-nonlinear GLM score gaps.
+Winkler 1988 extremes remain open (PDF acquisition blocked; Unpaywall /
+Semantic Scholar / INFORMS without authorized PDF).
 
 \section{Numerical checks (executed)}
 Orthogonal deletion identity and general-design Bregman identity hold to

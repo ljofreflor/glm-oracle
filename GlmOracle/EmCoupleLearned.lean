@@ -5,6 +5,7 @@ Authors: glm-oracle
 -/
 import GlmOracle.EmCouple
 import GlmOracle.EmWeightLearnedGemCouple
+import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Tactic
 
 /-!
@@ -1700,7 +1701,7 @@ theorem emCoupleAdaptiveNearGapMap_is_contraction_of_A_window_uniform_forall
     (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
     (hu : 2 * Real.log 2 ≤
       (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
-    (hC : 0 ≤ C) (hT : 0 ≤ T) (hK0 : 0 ≤ K₀) (hK1 : K₀ < 1)
+    (hC : 0 ≤ C) (_hT : 0 ≤ T) (hK0 : 0 ≤ K₀) (hK1 : K₀ < 1)
     (hP : ∀ s s',
       |pilotMaxAbs (pilotOf s) - pilotMaxAbs (pilotOf s')| ≤ C * prodAbs s s')
     (hWin : ∀ s,
@@ -1750,6 +1751,403 @@ theorem emCoupleAdaptiveNearGapMap_is_contraction_of_A_window_uniform_forall
   refine le_trans hlip ?_
   exact mul_le_mul_of_nonneg_right hmaj' (prodAbs_nonneg s s')
 
+/-! ## Explicit truncated-cone Lip majorant under an A-window
+
+Discharge the opaque `hmaj` hypothesis of
+`emCoupleAdaptiveNearGapMap_is_contraction_of_A_window_uniform_forall` by an
+explicit constant built from `(A₀,Amax,T,C,n,κ)` and the pilot-invariant
+scales `(B,r)`.
+-/
+
+/-- Near-gap active-odds upper envelope on `A₀ ≤ A ≤ Amax`. -/
+theorem qHi_nearGapH_le_window_majorant
+    (L A B r A₀ Amax : ℝ) (hr : 0 < r) (hL : 0 < L) (hLB : L ≤ B)
+    (hBA₀ : B < A₀) (hA₀ : A₀ ≤ A) (hA : A ≤ Amax) :
+    qHi L (nearGapH A r) B (2 * r) ≤
+      (L * (B - L) / (nearGapH A₀ r * (nearGapH A₀ r - B))) *
+        Real.exp ((nearGapH Amax r - L) * (2 * r)) := by
+  set H := nearGapH A r
+  set H₀ := nearGapH A₀ r
+  set Hmax := nearGapH Amax r
+  have hH₀H : H₀ ≤ H := by
+    dsimp [H, H₀, nearGapH]; linarith
+  have hHHmax : H ≤ Hmax := by
+    dsimp [H, Hmax, nearGapH]; linarith
+  have hH₀B : B < H₀ := lt_trans hBA₀ (nearGapH_gt_A A₀ r hr)
+  have hH₀pos : 0 < H₀ :=
+    lt_trans (lt_trans hL (lt_of_le_of_lt hLB hBA₀)) (nearGapH_gt_A A₀ r hr)
+  have hHpos : 0 < H := lt_of_lt_of_le hH₀pos hH₀H
+  have hH₀Bm : 0 < H₀ - B := sub_pos.mpr hH₀B
+  have hden_le : H₀ * (H₀ - B) ≤ H * (H - B) :=
+    mul_le_mul hH₀H (sub_le_sub_right hH₀H B) hH₀Bm.le hHpos.le
+  have hBL0 : 0 ≤ L * (B - L) := mul_nonneg hL.le (sub_nonneg.mpr hLB)
+  have hr2 : 0 ≤ 2 * r := mul_nonneg (by norm_num) hr.le
+  have hexp_le :
+      Real.exp ((H - L) * (2 * r)) ≤ Real.exp ((Hmax - L) * (2 * r)) :=
+    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (sub_le_sub_right hHHmax L) hr2)
+  have hrat_le :
+      L * (B - L) / (H * (H - B)) ≤ L * (B - L) / (H₀ * (H₀ - B)) :=
+    div_le_div_of_nonneg_left hBL0 (mul_pos hH₀pos hH₀Bm) hden_le
+  -- `qHi` unfolds definitionally to the rational×exp form.
+  calc
+    qHi L H B (2 * r)
+        = (L * (B - L) / (H * (H - B))) * Real.exp ((H - L) * (2 * r)) := by
+          simp [qHi]
+    _ ≤ (L * (B - L) / (H₀ * (H₀ - B))) * Real.exp ((H - L) * (2 * r)) :=
+          mul_le_mul_of_nonneg_right hrat_le (Real.exp_pos _).le
+    _ ≤ (L * (B - L) / (H₀ * (H₀ - B))) * Real.exp ((Hmax - L) * (2 * r)) :=
+          mul_le_mul_of_nonneg_left hexp_le
+            (div_nonneg hBL0 (mul_pos hH₀pos hH₀Bm).le)
+
+/-- Learned near-gap odds are at most the active-boundary odds. -/
+theorem learnNearGapHyper_q_le_qHi {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ) :
+    let θ := learnNearGapHyper n δ κ pilot hn hδ hκ hu
+    let sc := scalesFromPilots n δ κ pilot hn hδ
+      (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+    θ.q ≤ qHi θ.L θ.H sc.B (2 * sc.r) := by
+  intro θ sc
+  have hAB := scalesFromPilots_nearGap_AB n δ κ pilot hn hδ hκ
+  have hBr := scalesFromPilots_nearGap_Br n δ κ pilot hn hδ hκ hu
+  -- `learnNearGapHyper` is the certificate field projection.
+  simpa [θ, sc, learnNearGapHyper, nearGapCertFromPilots] using
+    (mkNearGapCertificate sc.r sc.A sc.B sc.hr sc.hB hAB hBr).hHi
+
+/-- Explicit uniform Lip majorant on `{0 ≤ t ≤ T}` under an A-window. -/
+noncomputable def adaptiveNearGapAWindowMajorant {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ)
+    (C A₀ Amax T : ℝ) (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ) : ℝ :=
+  let sc0 := scalesFromPilots n δ κ (pilotOf 0) hn hδ
+    (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+  let L := sc0.B / 2
+  let H₀ := nearGapH A₀ sc0.r
+  let Hmax := nearGapH Amax sc0.r
+  let gapMax := Hmax - L
+  let qMax :=
+    (L * (sc0.B - L) / (H₀ * (H₀ - sc0.B))) *
+      Real.exp ((Hmax - L) * (2 * sc0.r))
+  let Klo :=
+    (L * sc0.r * Real.exp 1) *
+      (((1 + L * sc0.r) / (sc0.r * (A₀ + 1 / sc0.r) ^ 2)) *
+          Real.exp ((Amax - L) * sc0.r) +
+        sc0.r * Real.exp ((Amax - L) * sc0.r))
+  let KhiU :=
+    (L * (sc0.B - L)) *
+      ((1 / (nearGapH A₀ sc0.r * (nearGapH A₀ sc0.r - sc0.B))) *
+          ((2 * sc0.r) *
+            Real.exp ((nearGapH Amax sc0.r - L) * (2 * sc0.r))) +
+        Real.exp ((nearGapH Amax sc0.r - L) * (2 * sc0.r)) *
+          ((2 * nearGapH Amax sc0.r - sc0.B) /
+            (nearGapH A₀ sc0.r * (nearGapH A₀ sc0.r - sc0.B)) ^ 2))
+  let Cq := ((Klo + KhiU) / 2) * κ * (n : ℝ) * C
+  let KHmaj :=
+    1 + gapMax * (qMax / L) * (1 + Hmax * T) * Real.exp ((Hmax - L) * T)
+  let KqFacMaj := gapMax * (Hmax / L)
+  gapMax ^ 2 / (2 * (n : ℝ)) +
+    (2 / (n : ℝ)) * (κ * (n : ℝ) * C * KHmaj + KqFacMaj * Cq)
+
+set_option maxHeartbeats 800000 in
+/-- Pair-dependent A-window Lip coefficient is dominated by
+`adaptiveNearGapAWindowMajorant` on the truncated cone `{0 ≤ t ≤ T}`. -/
+theorem emCoupleAdaptiveNearGapMap_lipCoeff_le_A_window_majorant
+    {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ) (C A₀ Amax T : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (hC : 0 ≤ C) (hT : 0 ≤ T)
+    (hP : ∀ s s',
+      |pilotMaxAbs (pilotOf s) - pilotMaxAbs (pilotOf s')| ≤ C * prodAbs s s')
+    (hWin : ∀ s,
+      let sc := scalesFromPilots n δ κ (pilotOf s) hn hδ
+        (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+      2 * sc.B ≤ A₀ ∧ A₀ ≤ sc.A ∧ sc.A ≤ Amax)
+    (s s' : ℝ × ℝ) (_hs0 : 0 ≤ s.2) (_hsT : s.2 ≤ T)
+    (hs'0 : 0 ≤ s'.2) (hs'T : s'.2 ≤ T) :
+    let θ := learnNearGapHyper n δ κ (pilotOf s) hn hδ hκ hu
+    let θ' := learnNearGapHyper n δ κ (pilotOf s') hn hδ hκ hu
+    let sc0 := scalesFromPilots n δ κ (pilotOf 0) hn hδ
+      (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+    let L := sc0.B / 2
+    let Klo :=
+      (L * sc0.r * Real.exp 1) *
+        (((1 + L * sc0.r) / (sc0.r * (A₀ + 1 / sc0.r) ^ 2)) *
+            Real.exp ((Amax - L) * sc0.r) +
+          sc0.r * Real.exp ((Amax - L) * sc0.r))
+    let KhiU :=
+      (L * (sc0.B - L)) *
+        ((1 / (nearGapH A₀ sc0.r * (nearGapH A₀ sc0.r - sc0.B))) *
+            ((2 * sc0.r) *
+              Real.exp ((nearGapH Amax sc0.r - L) * (2 * sc0.r))) +
+          Real.exp ((nearGapH Amax sc0.r - L) * (2 * sc0.r)) *
+            ((2 * nearGapH Amax sc0.r - sc0.B) /
+              (nearGapH A₀ sc0.r * (nearGapH A₀ sc0.r - sc0.B)) ^ 2))
+    let Cq := ((Klo + KhiU) / 2) * κ * (n : ℝ) * C
+    let KH :=
+      1 +
+        (max (θ.H - θ.L) (θ'.H - θ'.L)) * (θ.q / θ.L) *
+          (1 + (max θ.H θ'.H) * s'.2) *
+          Real.exp (((max θ.H θ'.H) - θ.L) * s'.2)
+    let KqFac :=
+      (θ'.H - θ'.L) * (θ'.H / (θ.L * Real.exp ((θ'.H - θ'.L) * s'.2)))
+    (θ.H - θ.L) ^ 2 / (2 * (n : ℝ)) +
+        (2 / (n : ℝ)) * (κ * (n : ℝ) * C * KH + KqFac * Cq) ≤
+      adaptiveNearGapAWindowMajorant n δ κ pilotOf C A₀ Amax T hn hδ hκ := by
+  intro θ θ' sc0 L Klo KhiU Cq KH KqFac
+  set H₀ := nearGapH A₀ sc0.r
+  set Hmax := nearGapH Amax sc0.r
+  set gapMax := Hmax - L
+  set qMax :=
+    (L * (sc0.B - L) / (H₀ * (H₀ - sc0.B))) *
+      Real.exp ((Hmax - L) * (2 * sc0.r))
+  set KHmaj :=
+    1 + gapMax * (qMax / L) * (1 + Hmax * T) * Real.exp ((Hmax - L) * T)
+  set KqFacMaj := gapMax * (Hmax / L)
+  -- Scale / window facts.
+  have hr0 : 0 < sc0.r := sc0.hr
+  have hB0 : 0 < sc0.B := sc0.hB
+  have hLpos : 0 < L := by dsimp [L]; exact half_pos hB0
+  have hLB : L ≤ sc0.B := by dsimp [L]; linarith [hB0]
+  have hA₀B : sc0.B < A₀ :=
+    lt_of_lt_of_le (by nlinarith [hB0] : sc0.B < 2 * sc0.B) (hWin 0).1
+  have hA₀Amax : A₀ ≤ Amax := le_trans (hWin 0).2.1 (hWin 0).2.2
+  have hκ0 : 0 ≤ κ := le_trans (by norm_num : (0 : ℝ) ≤ 2) hκ
+  have hn0 : 0 ≤ (n : ℝ) := Nat.cast_nonneg _
+  have hnpos : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
+  -- Hypers bounds for `s` and `s'`.
+  set sc := scalesFromPilots n δ κ (pilotOf s) hn hδ
+    (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+  set sc' := scalesFromPilots n δ κ (pilotOf s') hn hδ
+    (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+  have hBr : sc.B = sc0.B := by simp [sc, sc0, scalesFromPilots]
+  have hBr' : sc'.B = sc0.B := by simp [sc', sc0, scalesFromPilots]
+  have hrr : sc.r = sc0.r := by simp [sc, sc0, scalesFromPilots]
+  have hrr' : sc'.r = sc0.r := by simp [sc', sc0, scalesFromPilots]
+  have hAlo : A₀ ≤ sc.A := (hWin s).2.1
+  have hAhi : sc.A ≤ Amax := (hWin s).2.2
+  have hA'lo : A₀ ≤ sc'.A := (hWin s').2.1
+  have hA'hi : sc'.A ≤ Amax := (hWin s').2.2
+  have hLθ : θ.L = L := by
+    simp [θ, L, sc0, learnNearGapHyper_L_eq, scalesFromPilots]
+  have hLθ' : θ'.L = L := by
+    simp [θ', L, sc0, learnNearGapHyper_L_eq, scalesFromPilots]
+  have hHθ : θ.H = nearGapH sc.A sc.r := by
+    simpa [θ, nearGapH, sc] using
+      learnNearGapHyper_H_eq n δ κ (pilotOf s) hn hδ hκ hu
+  have hHθ' : θ'.H = nearGapH sc'.A sc'.r := by
+    simpa [θ', nearGapH, sc'] using
+      learnNearGapHyper_H_eq n δ κ (pilotOf s') hn hδ hκ hu
+  have hHle : θ.H ≤ Hmax := by
+    rw [hHθ, hrr]; dsimp [Hmax, nearGapH]; linarith [hAhi]
+  have hH'le : θ'.H ≤ Hmax := by
+    rw [hHθ', hrr']; dsimp [Hmax, nearGapH]; linarith [hA'hi]
+  have hgapθ : θ.H - θ.L ≤ gapMax := by
+    have hgap := learnNearGapHyper_gap_eq n δ κ (pilotOf s) hn hδ hκ hu
+    -- `H − L = A − B/2 + 1/r ≤ Amax − L + 1/r = gapMax`.
+    have : θ.H - θ.L = sc.A - sc.B / 2 + 1 / sc.r := by
+      simpa [θ, sc] using hgap
+    have hrewrite : gapMax = Amax - L + 1 / sc0.r := by
+      dsimp [gapMax, Hmax, nearGapH]; ring
+    have hAterm : sc.A - sc.B / 2 + 1 / sc.r ≤ Amax - L + 1 / sc0.r := by
+      have hBhalf : sc.B / 2 = L := by
+        simp [L, hBr]
+      have : sc.A ≤ Amax := hAhi
+      have : 1 / sc.r = 1 / sc0.r := by simp [hrr]
+      linarith [hBhalf]
+    calc
+      θ.H - θ.L = sc.A - sc.B / 2 + 1 / sc.r := this
+      _ ≤ Amax - L + 1 / sc0.r := hAterm
+      _ = gapMax := hrewrite.symm
+  have hgapθ' : θ'.H - θ'.L ≤ gapMax := by
+    have hgap := learnNearGapHyper_gap_eq n δ κ (pilotOf s') hn hδ hκ hu
+    have : θ'.H - θ'.L = sc'.A - sc'.B / 2 + 1 / sc'.r := by
+      simpa [θ', sc'] using hgap
+    have hrewrite : gapMax = Amax - L + 1 / sc0.r := by
+      dsimp [gapMax, Hmax, nearGapH]; ring
+    have hAterm : sc'.A - sc'.B / 2 + 1 / sc'.r ≤ Amax - L + 1 / sc0.r := by
+      have hBhalf : sc'.B / 2 = L := by simp [L, hBr']
+      have : 1 / sc'.r = 1 / sc0.r := by simp [hrr']
+      linarith [hA'hi, hBhalf]
+    calc
+      θ'.H - θ'.L = sc'.A - sc'.B / 2 + 1 / sc'.r := this
+      _ ≤ Amax - L + 1 / sc0.r := hAterm
+      _ = gapMax := hrewrite.symm
+  have hmaxGap : max (θ.H - θ.L) (θ'.H - θ'.L) ≤ gapMax :=
+    max_le hgapθ hgapθ'
+  have hmaxH : max θ.H θ'.H ≤ Hmax := max_le hHle hH'le
+  -- Odds majorant.
+  have hqθ := learnNearGapHyper_q_le_qHi n δ κ (pilotOf s) hn hδ hκ hu
+  have hqHi : θ.q ≤ qHi θ.L θ.H sc.B (2 * sc.r) := by
+    simpa [θ, sc] using hqθ
+  have hBA₀ : sc0.B < A₀ := hA₀B
+  have hqMax :
+      qHi θ.L θ.H sc.B (2 * sc.r) ≤ qMax := by
+    have hHform : θ.H = nearGapH sc.A sc0.r := by simpa [hrr] using hHθ
+    have hmain :=
+      qHi_nearGapH_le_window_majorant L sc.A sc0.B sc0.r A₀ Amax hr0 hLpos hLB
+        hBA₀ hAlo hAhi
+    -- Align `θ.L`, `sc.B`, `sc.r` with `L`, `sc0`.
+    have : qHi θ.L θ.H sc.B (2 * sc.r) =
+        qHi L (nearGapH sc.A sc0.r) sc0.B (2 * sc0.r) := by
+      simp [hLθ, hHform, hBr, hrr]
+    simpa [qMax, H₀, Hmax, this] using hmain
+  have hqle : θ.q ≤ qMax := le_trans hqHi hqMax
+  -- Nonnegativity ingredients.
+  have hgap0 : 0 ≤ θ.H - θ.L :=
+    sub_nonneg.mpr (learnNearGapHyper_L_lt_H n δ κ (pilotOf s) hn hδ hκ hu).le
+  have hgap'0 : 0 ≤ θ'.H - θ'.L :=
+    sub_nonneg.mpr (learnNearGapHyper_L_lt_H n δ κ (pilotOf s') hn hδ hκ hu).le
+  have hgapMax0 : 0 ≤ gapMax := le_trans hgap0 hgapθ
+  have hLH := learnNearGapHyper_L_lt_H n δ κ (pilotOf s) hn hδ hκ hu
+  have hLH' := learnNearGapHyper_L_lt_H n δ κ (pilotOf s') hn hδ hκ hu
+  have hHmax0 : 0 ≤ Hmax :=
+    le_trans (le_of_lt (lt_trans hLpos (by simpa [θ, hLθ] using hLH))) hHle
+  have hq0 : 0 ≤ θ.q :=
+    (learnNearGapHyper_q_pos n δ κ (pilotOf s) hn hδ hκ hu).le
+  have hqMax0 : 0 ≤ qMax := le_trans hq0 hqle
+  have hCq : 0 ≤ Cq :=
+    (learnNearGapHyper_q_lipschitz_of_pilotMax_lip_uniform n δ κ pilotOf C A₀
+      Amax hn hδ hκ hu hC hP hWin).2
+  have hL_le_maxH : θ.L ≤ max θ.H θ'.H :=
+    le_trans (by simpa [θ] using hLH.le) (le_max_left _ _)
+  -- Gap-squared term.
+  have hgapSq :
+      (θ.H - θ.L) ^ 2 / (2 * (n : ℝ)) ≤ gapMax ^ 2 / (2 * (n : ℝ)) := by
+    have hsq : (θ.H - θ.L) ^ 2 ≤ gapMax ^ 2 :=
+      sq_le_sq' (by linarith [hgap0, hgapMax0]) hgapθ
+    exact div_le_div_of_nonneg_right hsq (by positivity)
+  -- `KH ≤ KHmaj`.
+  have hKHle : KH ≤ KHmaj := by
+    dsimp [KH, KHmaj]
+    have h1 : 0 ≤ θ.q / θ.L := div_nonneg hq0 (by simpa [hLθ] using hLpos.le)
+    have h2 : 0 ≤ qMax / L := div_nonneg hqMax0 hLpos.le
+    have hqL : θ.q / θ.L ≤ qMax / L := by
+      simpa [hLθ] using div_le_div_of_nonneg_right hqle hLpos.le
+    have h1t : 1 + (max θ.H θ'.H) * s'.2 ≤ 1 + Hmax * T := by
+      have : (max θ.H θ'.H) * s'.2 ≤ Hmax * T :=
+        mul_le_mul hmaxH hs'T hs'0 hHmax0
+      linarith
+    have hexp :
+        Real.exp (((max θ.H θ'.H) - θ.L) * s'.2) ≤
+          Real.exp ((Hmax - L) * T) := by
+      have harg :
+          ((max θ.H θ'.H) - θ.L) * s'.2 ≤ (Hmax - L) * T := by
+        have hml : (max θ.H θ'.H) - θ.L ≤ Hmax - L := by
+          simpa [hLθ] using sub_le_sub_right hmaxH θ.L
+        have hml0 : 0 ≤ (max θ.H θ'.H) - θ.L := sub_nonneg.mpr hL_le_maxH
+        have hHL0 : 0 ≤ Hmax - L := by simpa [gapMax] using hgapMax0
+        exact le_trans (mul_le_mul_of_nonneg_right hml hs'0)
+          (mul_le_mul_of_nonneg_left hs'T hHL0)
+      exact Real.exp_le_exp.mpr harg
+    have hprod :
+        (max (θ.H - θ.L) (θ'.H - θ'.L)) * (θ.q / θ.L) *
+            (1 + (max θ.H θ'.H) * s'.2) *
+            Real.exp (((max θ.H θ'.H) - θ.L) * s'.2) ≤
+          gapMax * (qMax / L) * (1 + Hmax * T) *
+            Real.exp ((Hmax - L) * T) := by
+      have hnn1 : 0 ≤ 1 + (max θ.H θ'.H) * s'.2 :=
+        add_nonneg zero_le_one (mul_nonneg
+          (le_trans (le_of_lt (lt_trans hLpos (by simpa [θ, hLθ] using hLH)))
+            (le_max_left _ _)) hs'0)
+      have hnn1' : 0 ≤ 1 + Hmax * T :=
+        add_nonneg zero_le_one (mul_nonneg hHmax0 hT)
+      refine mul_le_mul ?_ hexp (Real.exp_pos _).le
+        (mul_nonneg (mul_nonneg hgapMax0 h2) hnn1')
+      refine mul_le_mul ?_ h1t hnn1 (mul_nonneg hgapMax0 h2)
+      exact mul_le_mul hmaxGap hqL h1 hgapMax0
+    linarith [hprod]
+  -- `KqFac ≤ KqFacMaj`.
+  have hKqle : KqFac ≤ KqFacMaj := by
+    dsimp [KqFac, KqFacMaj]
+    have hexp1 :
+        (1 : ℝ) ≤ Real.exp ((θ'.H - θ'.L) * s'.2) :=
+      (Real.one_le_exp_iff).mpr (mul_nonneg hgap'0 hs'0)
+    have hden :
+        θ.L * Real.exp ((θ'.H - θ'.L) * s'.2) ≥ θ.L * 1 :=
+      mul_le_mul_of_nonneg_left hexp1 (by simpa [hLθ] using hLpos.le)
+    have hLθpos : 0 < θ.L := by simpa [hLθ] using hLpos
+    have hH'nn : 0 ≤ θ'.H := by
+      have h1 : 0 ≤ θ'.L := by simpa [hLθ'] using hLpos.le
+      have h2 : θ'.L ≤ θ'.H := by
+        change (learnNearGapHyper n δ κ (pilotOf s') hn hδ hκ hu).L ≤
+          (learnNearGapHyper n δ κ (pilotOf s') hn hδ hκ hu).H
+        exact hLH'.le
+      exact le_trans h1 h2
+    have hfrac :
+        θ'.H / (θ.L * Real.exp ((θ'.H - θ'.L) * s'.2)) ≤ θ'.H / θ.L := by
+      have : θ.L ≤ θ.L * Real.exp ((θ'.H - θ'.L) * s'.2) := by
+        simpa [mul_one] using hden
+      exact div_le_div_of_nonneg_left hH'nn hLθpos this
+    have hfrac' : θ'.H / θ.L ≤ Hmax / L := by
+      simpa [hLθ] using div_le_div_of_nonneg_right hH'le hLpos.le
+    have h2 :
+        θ'.H / (θ.L * Real.exp ((θ'.H - θ'.L) * s'.2)) ≤ Hmax / L :=
+      le_trans hfrac hfrac'
+    exact mul_le_mul hgapθ' h2
+      (div_nonneg hH'nn (mul_nonneg hLθpos.le (Real.exp_pos _).le)) hgapMax0
+  -- Assemble.
+  have hinner :
+      κ * (n : ℝ) * C * KH + KqFac * Cq ≤
+        κ * (n : ℝ) * C * KHmaj + KqFacMaj * Cq := by
+    have h1 :
+        κ * (n : ℝ) * C * KH ≤ κ * (n : ℝ) * C * KHmaj :=
+      mul_le_mul_of_nonneg_left hKHle (mul_nonneg (mul_nonneg hκ0 hn0) hC)
+    have h2 : KqFac * Cq ≤ KqFacMaj * Cq :=
+      mul_le_mul_of_nonneg_right hKqle hCq
+    linarith
+  have hsecond :
+      (2 / (n : ℝ)) * (κ * (n : ℝ) * C * KH + KqFac * Cq) ≤
+        (2 / (n : ℝ)) * (κ * (n : ℝ) * C * KHmaj + KqFacMaj * Cq) :=
+    mul_le_mul_of_nonneg_left hinner (div_nonneg (by norm_num) hn0)
+  have hsum :
+      (θ.H - θ.L) ^ 2 / (2 * (n : ℝ)) +
+          (2 / (n : ℝ)) * (κ * (n : ℝ) * C * KH + KqFac * Cq) ≤
+        gapMax ^ 2 / (2 * (n : ℝ)) +
+          (2 / (n : ℝ)) * (κ * (n : ℝ) * C * KHmaj + KqFacMaj * Cq) :=
+    add_le_add hgapSq hsecond
+  -- Identify RHS with the majorant definition.
+  simpa [adaptiveNearGapAWindowMajorant, sc0, L, H₀, Hmax, gapMax, qMax,
+    Klo, KhiU, Cq, KHmaj, KqFacMaj] using hsum
+
+/-- ∀-pairs truncated-cone contraction with the opaque `hmaj` discharged by
+`adaptiveNearGapAWindowMajorant` (using `max K₀ 0` so nonnegativity is free). -/
+theorem emCoupleAdaptiveNearGapMap_is_contraction_of_A_window_uniform_forall_of_majorant
+    {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ) (C A₀ Amax T : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (hC : 0 ≤ C) (hT : 0 ≤ T)
+    (hP : ∀ s s',
+      |pilotMaxAbs (pilotOf s) - pilotMaxAbs (pilotOf s')| ≤ C * prodAbs s s')
+    (hWin : ∀ s,
+      let sc := scalesFromPilots n δ κ (pilotOf s) hn hδ
+        (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+      2 * sc.B ≤ A₀ ∧ A₀ ≤ sc.A ∧ sc.A ≤ Amax)
+    (hK1 : adaptiveNearGapAWindowMajorant n δ κ pilotOf C A₀ Amax T hn hδ hκ < 1) :
+    ∃ K, 0 ≤ K ∧ K < 1 ∧
+      ∀ s s', 0 ≤ s.2 → s.2 ≤ T → 0 ≤ s'.2 → s'.2 ≤ T →
+        prodAbs (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu s)
+            (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu s') ≤
+          K * prodAbs s s' := by
+  set K₀ := adaptiveNearGapAWindowMajorant n δ κ pilotOf C A₀ Amax T hn hδ hκ
+  set K : ℝ := max K₀ 0
+  have hKnn : 0 ≤ K := le_max_right _ _
+  have hKlt : K < 1 := max_lt_iff.mpr ⟨hK1, by norm_num⟩
+  refine
+    emCoupleAdaptiveNearGapMap_is_contraction_of_A_window_uniform_forall
+      n δ κ Z pilotOf C A₀ Amax T K hn hδ hκ hu hC hT hKnn hKlt hP hWin ?_
+  intro s s' hs0 hsT hs'0 hs'T θ θ' sc0 L Klo KhiU Cq KH KqFac
+  have hmaj :=
+    emCoupleAdaptiveNearGapMap_lipCoeff_le_A_window_majorant n δ κ pilotOf
+      C A₀ Amax T hn hδ hκ hu hC hT hP hWin s s' hs0 hsT hs'0 hs'T
+  have hle : K₀ ≤ K := le_max_left _ _
+  refine le_trans ?_ hle
+  simpa [K₀, θ, θ', sc0, L, Klo, KhiU, Cq, KH, KqFac] using hmaj
+
 /-- Geometric decay of adaptive near-gap iterates under a global Lip bound. -/
 theorem emCoupleAdaptiveNearGapMap_iterate_prodAbs_le
     {p : ℕ} [NeZero p]
@@ -1769,5 +2167,441 @@ theorem emCoupleAdaptiveNearGapMap_iterate_prodAbs_le
       K ^ k * prodAbs s s' :=
   prodAbs_iterate_le
     (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu) K hK hLip s s' k
+
+/-! ## Truncated-cone invariance and Banach packaging under A-window majorant
+
+The adaptive image always has second coordinate `|β'|`. Soft-thresholding
+gives `|β'| ≤ |Z|`, so `|Z| ≤ T` makes `{0 ≤ t ≤ T}` invariant (no weight
+bound required). Combined with the A-window majorant contraction, this yields
+unique fixed-point uniqueness and geometric `prodAbs` decay on the cone.
+-/
+
+theorem emCoupleAdaptiveNearGapMap_snd_nonneg {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (s : ℝ × ℝ) :
+    0 ≤ (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu s).2 := by
+  set θ := learnNearGapHyper n δ κ (pilotOf s) hn hδ hκ hu
+  simpa [emCoupleAdaptiveNearGapMap, θ] using
+    emCoupleTwoPoint_snd_nonneg (n : ℝ) θ.L θ.H θ.q Z s
+
+theorem emCoupleAdaptiveNearGapMap_snd_le_abs_Z {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (s : ℝ × ℝ) :
+    (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu s).2 ≤ |Z| := by
+  set θ := learnNearGapHyper n δ κ (pilotOf s) hn hδ hκ hu
+  have hL := learnNearGapHyper_L_pos n δ κ (pilotOf s) hn hδ hκ hu
+  have hLH := learnNearGapHyper_L_lt_H n δ κ (pilotOf s) hn hδ hκ hu
+  have hq := learnNearGapHyper_q_pos n δ κ (pilotOf s) hn hδ hκ hu
+  simpa [emCoupleAdaptiveNearGapMap, θ] using
+    emCoupleTwoPoint_snd_le_abs_Z (n : ℝ) θ.L θ.H θ.q Z
+      (Nat.cast_pos.mpr hn) hL hLH hq s
+
+/-- Under `|Z| ≤ T`, the adaptive near-gap map sends the truncated cone into
+itself (and in fact sends every state into the cone). -/
+theorem emCoupleAdaptiveNearGapMap_mapsTo_truncatedCone {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ) (T : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (hZ : |Z| ≤ T) :
+    Set.MapsTo (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu)
+      (truncatedCone T) (truncatedCone T) := by
+  intro s _hs
+  exact ⟨emCoupleAdaptiveNearGapMap_snd_nonneg n δ κ Z pilotOf hn hδ hκ hu s,
+    le_trans (emCoupleAdaptiveNearGapMap_snd_le_abs_Z n δ κ Z pilotOf hn hδ hκ hu s)
+      hZ⟩
+
+theorem emCoupleAdaptiveNearGapMap_mem_truncatedCone {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ) (T : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (hZ : |Z| ≤ T) (s : ℝ × ℝ) :
+    emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu s ∈ truncatedCone T :=
+  ⟨emCoupleAdaptiveNearGapMap_snd_nonneg n δ κ Z pilotOf hn hδ hκ hu s,
+    le_trans (emCoupleAdaptiveNearGapMap_snd_le_abs_Z n δ κ Z pilotOf hn hδ hκ hu s)
+      hZ⟩
+
+theorem emCoupleAdaptiveNearGapMap_iterate_mem_truncatedCone {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ) (T : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (hZ : |Z| ≤ T) (s : ℝ × ℝ) (hs : s ∈ truncatedCone T) (k : ℕ) :
+    (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu)^[k] s ∈
+      truncatedCone T := by
+  induction k with
+  | zero => simpa using hs
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    exact emCoupleAdaptiveNearGapMap_mapsTo_truncatedCone n δ κ Z pilotOf T
+      hn hδ hκ hu hZ ih
+
+/-- Geometric `prodAbs` decay on the truncated cone under the A-window majorant. -/
+theorem emCoupleAdaptiveNearGapMap_iterate_prodAbs_le_of_A_window_majorant
+    {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ) (C A₀ Amax T : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (hC : 0 ≤ C) (hT : 0 ≤ T) (hZ : |Z| ≤ T)
+    (hP : ∀ s s',
+      |pilotMaxAbs (pilotOf s) - pilotMaxAbs (pilotOf s')| ≤ C * prodAbs s s')
+    (hWin : ∀ s,
+      let sc := scalesFromPilots n δ κ (pilotOf s) hn hδ
+        (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+      2 * sc.B ≤ A₀ ∧ A₀ ≤ sc.A ∧ sc.A ≤ Amax)
+    (hK1 : adaptiveNearGapAWindowMajorant n δ κ pilotOf C A₀ Amax T hn hδ hκ < 1) :
+    ∃ K, 0 ≤ K ∧ K < 1 ∧
+      ∀ s s', s ∈ truncatedCone T → s' ∈ truncatedCone T → ∀ k,
+        prodAbs
+            ((emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu)^[k] s)
+            ((emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu)^[k] s') ≤
+          K ^ k * prodAbs s s' := by
+  obtain ⟨K, hK0, hK1', hLip⟩ :=
+    emCoupleAdaptiveNearGapMap_is_contraction_of_A_window_uniform_forall_of_majorant
+      n δ κ Z pilotOf C A₀ Amax T hn hδ hκ hu hC hT hP hWin hK1
+  refine ⟨K, hK0, hK1', fun s s' hs hs' k => ?_⟩
+  have hF :=
+    emCoupleAdaptiveNearGapMap_mapsTo_truncatedCone n δ κ Z pilotOf T hn hδ hκ hu hZ
+  have hLipCone :
+      ∀ u ∈ truncatedCone T, ∀ v ∈ truncatedCone T,
+        prodAbs (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu u)
+            (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu v) ≤
+          K * prodAbs u v := by
+    intro u huCone v hvCone
+    exact hLip u v huCone.1 huCone.2 hvCone.1 hvCone.2
+  exact prodAbs_iterate_le_of_mapsTo
+    (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu)
+    (truncatedCone T) K hK0 hF hLipCone s s' hs hs' k
+
+/-- At most one fixed point of the adaptive near-gap map in the truncated cone
+under the A-window majorant regime. -/
+theorem emCoupleAdaptiveNearGapMap_eq_of_isFixedPt_of_A_window_majorant
+    {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ) (C A₀ Amax T : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (hC : 0 ≤ C) (hT : 0 ≤ T) (_hZ : |Z| ≤ T)
+    (hP : ∀ s s',
+      |pilotMaxAbs (pilotOf s) - pilotMaxAbs (pilotOf s')| ≤ C * prodAbs s s')
+    (hWin : ∀ s,
+      let sc := scalesFromPilots n δ κ (pilotOf s) hn hδ
+        (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+      2 * sc.B ≤ A₀ ∧ A₀ ≤ sc.A ∧ sc.A ≤ Amax)
+    (hK1 : adaptiveNearGapAWindowMajorant n δ κ pilotOf C A₀ Amax T hn hδ hκ < 1)
+    (s s' : ℝ × ℝ) (hs : s ∈ truncatedCone T) (hs' : s' ∈ truncatedCone T)
+    (hsfix :
+      Function.IsFixedPt
+        (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu) s)
+    (hs'fix :
+      Function.IsFixedPt
+        (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu) s') :
+    s = s' := by
+  obtain ⟨K, _hK0, hKlt, hLip⟩ :=
+    emCoupleAdaptiveNearGapMap_is_contraction_of_A_window_uniform_forall_of_majorant
+      n δ κ Z pilotOf C A₀ Amax T hn hδ hκ hu hC hT hP hWin hK1
+  refine
+    eq_of_isFixedPt_of_contraction_on
+      (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu)
+      (truncatedCone T) K hKlt ?_ s s' hs hs' hsfix hs'fix
+  intro u huCone v hvCone
+  exact hLip u v huCone.1 huCone.2 hvCone.1 hvCone.2
+
+/-- Geometric approach of cone iterates to any cone fixed point. -/
+theorem emCoupleAdaptiveNearGapMap_iterate_prodAbs_fixedPoint_le
+    {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ) (C A₀ Amax T : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (hC : 0 ≤ C) (hT : 0 ≤ T) (hZ : |Z| ≤ T)
+    (hP : ∀ s s',
+      |pilotMaxAbs (pilotOf s) - pilotMaxAbs (pilotOf s')| ≤ C * prodAbs s s')
+    (hWin : ∀ s,
+      let sc := scalesFromPilots n δ κ (pilotOf s) hn hδ
+        (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+      2 * sc.B ≤ A₀ ∧ A₀ ≤ sc.A ∧ sc.A ≤ Amax)
+    (hK1 : adaptiveNearGapAWindowMajorant n δ κ pilotOf C A₀ Amax T hn hδ hκ < 1)
+    (s s★ : ℝ × ℝ) (hs : s ∈ truncatedCone T) (hs★ : s★ ∈ truncatedCone T)
+    (hs★fix :
+      Function.IsFixedPt
+        (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu) s★)
+    (k : ℕ) :
+    ∃ K, 0 ≤ K ∧ K < 1 ∧
+      prodAbs
+          ((emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu)^[k] s) s★ ≤
+        K ^ k * prodAbs s s★ := by
+  obtain ⟨K, hK0, hKlt, hiter⟩ :=
+    emCoupleAdaptiveNearGapMap_iterate_prodAbs_le_of_A_window_majorant
+      n δ κ Z pilotOf C A₀ Amax T hn hδ hκ hu hC hT hZ hP hWin hK1
+  refine ⟨K, hK0, hKlt, ?_⟩
+  have hfixIter :
+      (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu)^[k] s★ = s★ := by
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      rw [Function.iterate_succ_apply', ih]
+      exact hs★fix
+  simpa [hfixIter] using hiter s s★ hs hs★ k
+
+/-! ## Adaptive truncated-cone fixed-point existence
+
+Already written (awaiting recompile/axiom-audit under the RAM gate):
+- cone invariance: `…_mapsTo_truncatedCone` / iterate membership
+- uniqueness: `…_eq_of_isFixedPt_of_A_window_majorant`
+- decay *assuming* a cone fixed point: `…_iterate_prodAbs_fixedPoint_le`
+
+Existence route (mirrors frozen-θ `existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone`,
+but Lip is only on the cone, so we Banach-lift on the `prodAbs` cone subtype rather
+than via global 1D `emCoordTwoPoint`):
+1. Package `truncatedCone T` as a metric space with `dist := prodAbs`.
+2. Prove completeness by coordinate Cauchy sequences in `ℝ` + closed `[0,T]`.
+3. Restrict the adaptive map via `MapsTo`; A-window majorant ⇒ `ContractingWith K`.
+4. Invoke `ContractingWith.fixedPoint`; uniqueness via the cone contraction lemma.
+
+Pilot-collapse special case: when every readout has `pilotMax ≤ t`, the adaptive
+map equals a frozen near-gap couple and existence reduces to
+`existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone`.
+
+Compile / `#print axioms` blocked while FreePhysicalMemory < 2.5 GB.
+-/
+
+open Topology Metric Filter Function
+open scoped NNReal
+
+/-- Carrier for Banach FP on the truncated cone under the `prodAbs` metric.
+Wrapped as a structure (not a bare subtype) to avoid the diamond with
+`Subtype.metricSpace` (max-product metric on `ℝ × ℝ`). -/
+@[ext]
+structure TruncatedConeCarrier (T : ℝ) where
+  val : ℝ × ℝ
+  property : val ∈ truncatedCone T
+
+namespace TruncatedConeCarrier
+
+/-- `prodAbs` as the metric (L¹ product); defaults fill uniformity/bornology. -/
+noncomputable instance metricSpace (T : ℝ) : MetricSpace (TruncatedConeCarrier T) where
+  dist x y := prodAbs x.val y.val
+  dist_self x := by simp [prodAbs]
+  dist_comm x y := by
+    simp [prodAbs, abs_sub_comm, add_comm]
+  dist_triangle x y z := by
+    have hβ := abs_sub_le x.val.1 z.val.1 y.val.1
+    have ht := abs_sub_le x.val.2 z.val.2 y.val.2
+    simp only [prodAbs]
+    linarith
+  eq_of_dist_eq_zero {x y} hxy := by
+    have hsum : |x.val.1 - y.val.1| + |x.val.2 - y.val.2| = 0 := hxy
+    have hβ : |x.val.1 - y.val.1| = 0 :=
+      le_antisymm
+        (le_trans (le_add_of_nonneg_right (abs_nonneg _)) (le_of_eq hsum))
+        (abs_nonneg _)
+    have ht : |x.val.2 - y.val.2| = 0 :=
+      le_antisymm
+        (le_trans (le_add_of_nonneg_left (abs_nonneg _)) (le_of_eq hsum))
+        (abs_nonneg _)
+    exact TruncatedConeCarrier.ext
+      (Prod.ext (eq_of_abs_sub_eq_zero hβ) (eq_of_abs_sub_eq_zero ht))
+
+/-- Completeness under `prodAbs`: coordinate Cauchy in `ℝ` + closed `[0,T]`. -/
+noncomputable instance completeSpace (T : ℝ) : CompleteSpace (TruncatedConeCarrier T) :=
+  Metric.complete_of_cauchySeq_tendsto fun u hu => by
+    have hβ : CauchySeq fun n => (u n).val.1 := by
+      refine Metric.cauchySeq_iff.2 fun ε hε => ?_
+      obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 hu ε hε
+      refine ⟨N, fun m hm n hn => ?_⟩
+      have hdist : prodAbs (u m).val (u n).val < ε := by
+        simpa [dist] using hN m hm n hn
+      exact lt_of_le_of_lt (le_add_of_nonneg_right (abs_nonneg _)) hdist
+    have ht : CauchySeq fun n => (u n).val.2 := by
+      refine Metric.cauchySeq_iff.2 fun ε hε => ?_
+      obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 hu ε hε
+      refine ⟨N, fun m hm n hn => ?_⟩
+      have hdist : prodAbs (u m).val (u n).val < ε := by
+        simpa [dist] using hN m hm n hn
+      exact lt_of_le_of_lt (le_add_of_nonneg_left (abs_nonneg _)) hdist
+    obtain ⟨β, hβlim⟩ := cauchySeq_tendsto_of_complete hβ
+    obtain ⟨t, htlim⟩ := cauchySeq_tendsto_of_complete ht
+    have htIcc : t ∈ Set.Icc (0 : ℝ) T :=
+      isClosed_Icc.mem_of_tendsto htlim <|
+        Eventually.of_forall fun n => ⟨(u n).property.1, (u n).property.2⟩
+    refine ⟨⟨(β, t), htIcc⟩, ?_⟩
+    refine (tendsto_iff_dist_tendsto_zero).2 ?_
+    have hβ0 := (tendsto_iff_dist_tendsto_zero).1 hβlim
+    have ht0 := (tendsto_iff_dist_tendsto_zero).1 htlim
+    simpa [dist, prodAbs, Real.dist_eq] using hβ0.add ht0
+
+/-- Restrict an ambient cone MapsTo map to the `prodAbs` carrier. -/
+noncomputable def restrictMap {T : ℝ} (F : ℝ × ℝ → ℝ × ℝ)
+    (hF : MapsTo F (truncatedCone T) (truncatedCone T)) :
+    TruncatedConeCarrier T → TruncatedConeCarrier T :=
+  fun x => ⟨F x.val, hF x.property⟩
+
+theorem restrictMap_val {T : ℝ} (F : ℝ × ℝ → ℝ × ℝ)
+    (hF : MapsTo F (truncatedCone T) (truncatedCone T))
+    (x : TruncatedConeCarrier T) :
+    (restrictMap F hF x).val = F x.val :=
+  rfl
+
+end TruncatedConeCarrier
+
+/-- Adaptive map equals the frozen near-gap couple when every pilot readout obeys
+`pilotMax ≤ t` (hypers collapse to a common near-gap scale). -/
+theorem emCoupleAdaptiveNearGapMap_eq_learnNearGap_of_pilotMax_bound
+    {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (hbound : ∀ s, pilotMaxAbs (pilotOf s) ≤ universalNoiseScale n p δ)
+    (s : ℝ × ℝ) :
+    emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu s =
+      emCoupleLearnNearGapMap n δ κ Z (pilotOf 0) hn hδ hκ hu s := by
+  have hθ :=
+    learnNearGapHyper_eq_of_pilotMax_le n δ κ (pilotOf s) (pilotOf 0)
+      hn hδ hκ hu (hbound s) (hbound 0)
+  simp [emCoupleAdaptiveNearGapMap, emCoupleLearnNearGapMap, hθ]
+
+/-- Pilot-collapse existence: unique truncated-cone FP of the adaptive map when
+every readout is under the universal floor and the universal scale-gap contracts. -/
+theorem existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone_of_pilotMax_bound
+    {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z T : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (hbound : ∀ s, pilotMaxAbs (pilotOf s) ≤ universalNoiseScale n p δ)
+    (hgap :
+      let sU := trueScalesUniversal n p δ κ hn hδ
+        (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+      (sU.A - sU.B / 2 + 1 / sU.r) ^ 2 / (2 * (n : ℝ)) < 1)
+    (hT : 0 ≤ T) (hZ : |Z| ≤ T) :
+    ∃! s : ℝ × ℝ,
+      s ∈ truncatedCone T ∧
+        IsFixedPt (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu) s := by
+  set pilot0 : Fin p → ℝ := pilotOf 0
+  set θ := learnNearGapHyper n δ κ pilot0 hn hδ hκ hu
+  have hL := learnNearGapHyper_L_pos n δ κ pilot0 hn hδ hκ hu
+  have hLH := learnNearGapHyper_L_lt_H n δ κ pilot0 hn hδ hκ hu
+  have hq := learnNearGapHyper_q_pos n δ κ pilot0 hn hδ hκ hu
+  have hκ1 : 1 < κ := lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ
+  have hle0 : pilotMaxAbs pilot0 ≤ universalNoiseScale n p δ := hbound 0
+  have hgapθ : (θ.H - θ.L) ^ 2 / (2 * (n : ℝ)) < 1 := by
+    have heq :=
+      scalesFromPilots_eq_trueUniversal_of_pilotMax_le n δ κ pilot0 hn hδ hκ1 hle0
+    have hθgap := learnNearGapHyper_gap_eq n δ κ pilot0 hn hδ hκ hu
+    simpa [θ, hθgap, heq] using hgap
+  obtain ⟨sStar, ⟨hsStar, hsUnique⟩⟩ :=
+    existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone
+      (n : ℝ) θ.L θ.H θ.q Z T (Nat.cast_pos.mpr hn) hL hLH hq hgapθ hT hZ
+  have hFeq :
+      emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu =
+        emCoupleTwoPoint (n : ℝ) θ.L θ.H θ.q Z := by
+    funext s
+    simpa [θ, emCoupleLearnNearGapMap] using
+      emCoupleAdaptiveNearGapMap_eq_learnNearGap_of_pilotMax_bound
+        n δ κ Z pilotOf hn hδ hκ hu hbound s
+  refine ⟨sStar, ⟨?_, ?_⟩⟩
+  · rw [hFeq]
+    exact hsStar
+  · intro y hy
+    exact hsUnique y (by rwa [← hFeq] at hy)
+
+/-- Unique truncated-cone fixed point of the adaptive near-gap ECM map under
+A-window majorant contraction `K₀ < 1`, `|Z| ≤ T`, and cone MapsTo. -/
+theorem existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone
+    {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ) (C A₀ Amax T : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ)
+    (hC : 0 ≤ C) (hT : 0 ≤ T) (hZ : |Z| ≤ T)
+    (hP : ∀ s s',
+      |pilotMaxAbs (pilotOf s) - pilotMaxAbs (pilotOf s')| ≤ C * prodAbs s s')
+    (hWin : ∀ s,
+      let sc := scalesFromPilots n δ κ (pilotOf s) hn hδ
+        (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+      2 * sc.B ≤ A₀ ∧ A₀ ≤ sc.A ∧ sc.A ≤ Amax)
+    (hK1 : adaptiveNearGapAWindowMajorant n δ κ pilotOf C A₀ Amax T hn hδ hκ < 1) :
+    ∃! s : ℝ × ℝ,
+      s ∈ truncatedCone T ∧
+        IsFixedPt (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu) s := by
+  obtain ⟨K, hK0, hKlt, hLip⟩ :=
+    emCoupleAdaptiveNearGapMap_is_contraction_of_A_window_uniform_forall_of_majorant
+      n δ κ Z pilotOf C A₀ Amax T hn hδ hκ hu hC hT hP hWin hK1
+  set F := emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu
+  have hF : MapsTo F (truncatedCone T) (truncatedCone T) :=
+    emCoupleAdaptiveNearGapMap_mapsTo_truncatedCone n δ κ Z pilotOf T
+      hn hδ hκ hu hZ
+  set Fcone := TruncatedConeCarrier.restrictMap F hF
+  set Knn : ℝ≥0 := ⟨K, hK0⟩
+  have hKnn1 : Knn < 1 := (NNReal.coe_lt_one).2 (by simpa [Knn] using hKlt)
+  have hCW : ContractingWith Knn Fcone := by
+    refine ⟨hKnn1, LipschitzWith.of_dist_le_mul fun x y => ?_⟩
+    change prodAbs (F x.val) (F y.val) ≤ (Knn : ℝ) * prodAbs x.val y.val
+    have h := hLip x.val y.val x.property.1 x.property.2 y.property.1 y.property.2
+    simpa [Knn, F, Fcone, TruncatedConeCarrier.restrictMap_val] using h
+  have h0mem : (0, 0) ∈ truncatedCone T := by
+    change 0 ≤ (0 : ℝ) ∧ (0 : ℝ) ≤ T
+    exact ⟨le_rfl, hT⟩
+  letI : Nonempty (TruncatedConeCarrier T) := ⟨⟨(0, 0), h0mem⟩⟩
+  set xStar : TruncatedConeCarrier T := ContractingWith.fixedPoint Fcone hCW
+  set sStar : ℝ × ℝ := xStar.val
+  have hsfp : IsFixedPt F sStar := by
+    have hx : IsFixedPt Fcone xStar := ContractingWith.fixedPoint_isFixedPt hCW
+    -- `Fcone xStar = xStar` ⇒ `F sStar = sStar` after projecting `.val`.
+    have hxval : (Fcone xStar).val = xStar.val := congrArg TruncatedConeCarrier.val hx
+    simpa [sStar, Fcone, TruncatedConeCarrier.restrictMap_val] using hxval
+  have hscone : sStar ∈ truncatedCone T := xStar.property
+  refine ⟨sStar, ⟨hscone, hsfp⟩, ?_⟩
+  intro y hy
+  exact
+    (emCoupleAdaptiveNearGapMap_eq_of_isFixedPt_of_A_window_majorant
+      n δ κ Z pilotOf C A₀ Amax T hn hδ hκ hu hC hT hZ hP hWin hK1
+      sStar y hscone hy.1 hsfp hy.2).symm
+
+/-- Statement form retained for frontier tracking; now inhabited (source-level). -/
+def AdaptiveTruncatedConeFixedPointExistenceObligation
+    {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ)
+    (C A₀ Amax T : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ) :
+    Prop :=
+  0 ≤ C → 0 ≤ T → |Z| ≤ T →
+    (∀ s s',
+        |pilotMaxAbs (pilotOf s) - pilotMaxAbs (pilotOf s')| ≤
+          C * prodAbs s s') →
+      (∀ s,
+          let sc := scalesFromPilots n δ κ (pilotOf s) hn hδ
+            (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
+          2 * sc.B ≤ A₀ ∧ A₀ ≤ sc.A ∧ sc.A ≤ Amax) →
+        adaptiveNearGapAWindowMajorant n δ κ pilotOf C A₀ Amax T hn hδ hκ < 1 →
+          ∃! s : ℝ × ℝ,
+            s ∈ truncatedCone T ∧
+              Function.IsFixedPt
+                (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu) s
+
+theorem adaptiveTruncatedConeFixedPointExistenceObligation_holds
+    {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ)
+    (C A₀ Amax T : ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * universalNoiseScale n p δ * universalNoiseScale n p δ) :
+    AdaptiveTruncatedConeFixedPointExistenceObligation
+      n δ κ Z pilotOf C A₀ Amax T hn hδ hκ hu :=
+  fun hC hT hZ hP hWin hK1 =>
+    existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone
+      n δ κ Z pilotOf C A₀ Amax T hn hδ hκ hu hC hT hZ hP hWin hK1
 
 end GlmOracle.EmCoupleLearned

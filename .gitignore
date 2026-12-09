@@ -13,3 +13,26 @@ sources/papers/
 *.tex.zip
 *.mmd
 *.lines.json
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+*.bcf
+*.run.xml
+*-blx.bib
+.texpadtmp
+*.dvi
+*.ps
