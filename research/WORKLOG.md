@@ -1,5 +1,29 @@
 # glm-oracle worklog
 
+## 2026-12-09 — compact positive kernel integral + near-gap Lindsay/ECM
+
+### Verified (lean-wiki)
+- Fixed `integral_exp_completeLogMixedCont_pos_of_isCompact`
+  (`setIntegral_mono_on` / `setIntegral_const`; no `sorry`).
+- Prior continuous bridge still holds:
+  `continuousOn_*` / compact integrability /
+  `observedLogLikCont_mono_of_finiteAtomMeasure` /
+  weighted-Dirac mono + E-step means as integrals
+  (axioms: propext / Classical.choice / Quot.sound).
+
+### Verified (glm-oracle)
+- `EmCoupleLearned`: near-gap gap identity, Lip, contraction,
+  `emCoupleLearnNearGapMap_is_contraction_of_scaleGap`,
+  learnHyper pilot-max specialization (same axiom audit).
+- `EmpiricalBayesLearning.learnNearGapCertificate` /
+  `learnNearGapCertificate_lindsay` (+ existing
+  `learnHyperCertificate_lindsay` / `_meets_estimated_scales`).
+
+### Still open
+- General-measure continuous EM posterior mono; NPMLE consistency
+  (existence/recovery beyond Lindsay packaging); Winkler extreme support;
+  joint adaptive `(β,θ)` trajectories.
+
 ## 2026-12-09 — continuous EM analytic bridge + frozen-θ EmCouple
 
 ### Verified (lean-wiki)
