@@ -318,7 +318,14 @@ def sampleSeq (k : ℕ) : ℕ := k + 1
 
 theorem sampleSeq_pos (k : ℕ) : 0 < sampleSeq k := Nat.succ_pos _
 
-/-- Canonical ECME pipeline: learn from observed pilots in `Sample`. -/
+/-- **Pilot-calibrated feasibility pipeline** tagged `emECME` for historical
+compatibility. The learning map is `learnHyper` (universal slab scales from
+`pilotMax`), not a verified ECME fixed-point of a joint/marginal objective.
+`measurable_learn` currently uses the discrete top σ-algebra; Borel
+measurability of the active-`B̂` certificate is developed separately in
+`LearnOracleSupport`. The `estimator` field returns the pilot, so theorems about
+this pipeline concern hyperparameter feasibility, not the soft-threshold EM
+limit estimator. -/
 noncomputable def emECMEPipeline (δ κ : ℝ) (hδ : -1 < δ) (hκ : 1 < κ) :
     LearningPipeline (fun k => Sample (dimSeq k)) TwoPointHyper dimSeq where
   procedure := LearningProcedure.emECME
@@ -450,11 +457,14 @@ theorem learnHyper_eq_univ_of_pilotMax_le {p : ℕ} [NeZero p]
   dsimp [learnHyper]
   rw [hscales]
 
-/-! ## Empirical-Bayes marginal procedure tag
+/-! ## Empirical-Bayes marginal procedure tag (feasibility only)
 
-Same data→scales→two-point embedding as ECME, tagged as
+Same data→scales→two-point embedding as the ECME-tagged pipeline, labeled
 `empiricalBayesMarginal` so that `EBConsistencyObligation` is inhabited by a
-genuine data-observing rule (not the constructive feasibility map).
+data-observing **feasibility** rule. This is **not** maximization of an
+empirical-Bayes marginal likelihood: `learnHyper` only builds an admissible
+certificate. The Dirac/`measurableSet_top` packaging is pathwise algebra, not a
+Borel model of the Gaussian experiment.
 -/
 
 noncomputable def ebMarginalPipeline (δ κ : ℝ) (hδ : -1 < δ) (hκ : 1 < κ) :

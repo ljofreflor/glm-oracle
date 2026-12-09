@@ -47,10 +47,28 @@ fixed point without `(H−L)²/(4n)<1`
 (`emCoefIter_tendsto_fixedPoint`). Both `√n |β^{(k)}−Z|` and
 `|√n(β^{(k)}−β⁰)−√n ω|` tend to `0` in probability, uniformly in the
 iteration and the active coordinate, and `√n ω_j` is exactly `N(0,1)`
-(`sqrt_coord_hasLaw_stdNormal`). Still required: (i) full NPMLE consistency
-for arbitrary mixing laws; (ii) `TendstoInDistribution` packaging of this
-`o_p(1)` gap (the certificate is data-dependent); (iii) re-learning
-`(L,H,q)` along the path. Uniqueness of the fixed point is not claimed.
+(`sqrt_coord_hasLaw_stdNormal`). **Distributional limit proved:**
+`tendstoInDistribution_active_emIter_sqrt_error_stdNormal_of_betaMin_floor`
+sends `√n (β^{(m)}_j − β⁰_j)` to `gaussianReal 0 1` for every iteration
+schedule. The certificate is Borel (`measurable_estimatedActivePilotMin`).
+**Inactive rate proved** for this frozen active-`B̂` pair (`tendsto_prob_inactive_emIter_weight_div_inactiveRateDenom_atTop_of_betaMin_floor`): `min_{j ∉ S} φ(|β^{(m)}_j|)/√(n log p) →_p ∞` under the βmin floor, uniformly in the inactive coordinate and the iteration. For `p ≥ 2`, `inactiveRateDenom` is `√(n log p)`. The null model is not included: without an active pilot the floor is `t` and the ratio stays `Θ(1)`. **Adaptive re-estimation proved** (`LearnOracleAdaptive`): at each step
+`learnHyperActiveCertificate` is rebuilt from `β^{(k)}` and the original pilot
+`Z` is soft-thresholded. Every rebuild satisfies the decision slab
+`κ n t ≤ φ(t)` and `φ(2t) ≤ n t`. The same `largeH` map still forces
+`(H−L)²/(4n) > κ²(1+δ) log(max(p,2))/2`, hence `> 1` for large `p`
+(`learnHyperActiveCertificate_gap_sq_div_four_n_gt`,
+`eventually_emAdaptive_gap_gt_one`). Under `βmin ≥ 4t` and `|ω| ≤ t`, every
+iterate recovers the true support
+(`tendsto_prob_trueSupport_emAdaptive_betaMin_iid`). Under the additional
+floor `βmin ≥ b0 > 0` and `t ≤ b0/4`, every active magnitude stays at least
+`b0/2`, the active ratio is at most
+`4(1+δ) log(max(p,2))/(b0 √n)`, and both
+`φ/√n` and `|√n(β^{(k)}−β⁰)−√n ω|` tend to `0` in probability. The inactive
+ratio is at least `κ (b0/2) √n / √log(max(p,2))` and tends to infinity in
+probability
+(`tendsto_prob_inactive_emAdaptive_weight_div_inactiveRateDenom_atTop_of_betaMin_floor`).
+**Adaptive coordinate CLT proved** (`LearnOracleAdaptiveLimit`): `learnHyperActiveCertificate` and `emAdaptiveIter` are Borel functions of the noise (`measurable_learnHyperActiveCertificate_along`, `measurable_emAdaptiveIter_along`). For every active coordinate and every iteration schedule, `√n (β^{(m)}_j − β⁰_j) →_d gaussianReal 0 1` (`tendstoInDistribution_active_emAdaptive_sqrt_error_stdNormal_of_betaMin_floor`; a fixed iteration is `…_fixedIter_…`). The bridge is the same Slutsky argument on the laws on `ℝ`. It does not use `(H−L)²/(4n)<1`. Still required: full NPMLE consistency for arbitrary mixing laws.
+Uniqueness of the fixed point is not claimed.
 Gamma is benchmark only.
 
 ## C1a. Finite-sample inverse feasibility (proved)
@@ -83,14 +101,16 @@ moment-image Carathéodory ≤3
 (`lindsay_aligned_with_momentImage_caratheodory_R2`); certificates meet estimated
 scales; in-prob true-universal meeting under iid null pilots **proved**
 (`tendsto_prob_learnNearGapCertificate_meets_trueUniversal_iid`, HEAD `e21c41a`).
-**Still open:** full NPMLE consistency for arbitrary mixing; boundary attainment
-at infinite rates; misspecification; and the rest of the learning→oracle
-transfer in C1 (`TendstoInDistribution` of the active iterates, and
-re-learned hyperparameters; one-shot null / `βmin ≥ 3t` support,
+**Closed in `LearnOracleSupport`:** one-shot null / `βmin ≥ 3t` support,
 frozen-`(L,H,q)` iterates at `βmin ≥ 4t`, active-`B̂` `φ/√n →ₚ 0`,
 pathwise convergence of the orbit from `Z` without a global contraction,
-and the `o_p(1)` gap `|√n(β^{(k)}−β⁰)−√n ω|` under nonvanishing `βmin`
-with `log p = o(√n)` are closed in `LearnOracleSupport`). Winkler
+the `o_p(1)` gap `|√n(β^{(k)}−β⁰)−√n ω|` under nonvanishing `βmin`
+with `log p = o(√n)`, and the coordinate CLT
+`tendstoInDistribution_active_emIter_sqrt_error_stdNormal_of_betaMin_floor`, and the inactive rate `tendsto_prob_inactive_emIter_weight_div_inactiveRateDenom_atTop_of_betaMin_floor`.
+**Adaptive `(L,H,q)` proved** in `LearnOracleAdaptive` for support, the
+`b0/2` envelope, the coefficient gaps, and the inactive rate, without
+`(H−L)²/(4n)<1`. **Adaptive `N(0,1)` limit proved** (`tendstoInDistribution_active_emAdaptive_sqrt_error_stdNormal_of_betaMin_floor`). **Still open:** full NPMLE consistency for arbitrary mixing;
+boundary attainment at infinite rates; misspecification. Winkler
 extreme-point theorem for measures remains **open** (PDF blocked).
 
 ## C2. Candidate dimensionality learning window
@@ -136,8 +156,29 @@ at every magnitude. `βmin ≥ 4t` alone fails it
 The same identity moves that rate onto the coefficients:
 `√n |β^{(k)}−Z| →ₚ 0` and `|√n(β^{(k)}−β⁰)−√n ω| →ₚ 0`
 (`tendsto_prob_active_emIter_sqrt_error_sub_noise_zero_of_betaMin_floor`).
-The inactive half
-`min_{j ∉ S} λ̂_{n,j} / √(n log p_n) →ₚ ∞` is open. Fixed-`p` Johnson C.2
+That gap is packaged as convergence in distribution:
+`tendstoInDistribution_active_emIter_sqrt_error_stdNormal_of_betaMin_floor`
+sends `√n (β^{(m)}_j − β⁰_j)` to `gaussianReal 0 1` for every iteration
+schedule. The inactive half
+`min_{j ∉ S} λ̂_{n,j} / √(n log p_n) →ₚ ∞` is proved for this same frozen
+active-`B̂` certificate under the βmin floor
+(`tendsto_prob_inactive_emIter_weight_div_inactiveRateDenom_atTop_of_betaMin_floor`,
+`inactiveRateDenom_eq_sqrt_n_log`). The weight is at least
+`κ n (b0 − t)` on the pilot-error event once `t ≤ b0/2`, because
+`inactivePilotFloor` includes the active pilot. The universal slab
+`κ n t` is only `κ √(2(1+δ))` after the same normalization and does not
+diverge. The empty-support model is not this theorem. The same two limits
+hold when `(L,H,q)` is rebuilt from `β^{(k)}` and the original pilot is
+soft-thresholded (`LearnOracleAdaptive`):
+`tendsto_prob_active_emAdaptive_weight_div_sqrt_zero_of_betaMin_floor` and
+`tendsto_prob_inactive_emAdaptive_weight_div_inactiveRateDenom_atTop_of_betaMin_floor`,
+under `βmin ≥ b0 > 0` and `t ≤ b0/4`. The active envelope is
+`4(1+δ) log(max(p,2))/(b0 √n)` because the rebuilt target uses the
+`b0/2` magnitude floor. The same floor sends
+`√n (β^{(m)}_j − β⁰_j)` to `gaussianReal 0 1` in distribution
+(`tendstoInDistribution_active_emAdaptive_sqrt_error_stdNormal_of_betaMin_floor`).
+`βmin ≥ 4t` alone still does not send `φ/√n` to `0`.
+Fixed-`p` Johnson C.2
 in LeanWiki does not supply the high-dimensional inactive rate.
 
 ## C6. Endogenous freezing and oracle transfer
@@ -188,9 +229,12 @@ The active weight rate `φ(|β^{(k)}|)/√n →ₚ 0` is verified for the frozen
 active-`B̂` certificate when `βmin` is bounded below by a positive constant
 and `log p = o(√n)` with `p → ∞`. For `k ≥ 1` that rate is the coefficient gap:
 `|√n(β^{(k)}−β⁰)−√n ω| = φ(|β^{(k−1)}|)/√n →ₚ 0`, and `√n ω_j` has law
-`gaussianReal 0 1`. `TendstoInDistribution` of the data-dependent iterate
-is not yet packaged. Re-estimating `(L,H,q)` from later coefficients is
-also open. The selection-margin ball around `φ(|Z|)`
+`gaussianReal 0 1`. That sum converges in distribution to the same law
+(`tendstoInDistribution_active_emIter_sqrt_error_stdNormal_of_betaMin_floor`),
+for every iteration schedule. Uniqueness of the fixed point is not claimed.
+Re-estimating `(L,H,q)` from later coefficients is verified for support,
+the `o_p(1)` gaps, and the inactive rate (`LearnOracleAdaptive`); the
+distributional limit of the adaptive orbit is proved (`tendstoInDistribution_active_emAdaptive_sqrt_error_stdNormal_of_betaMin_floor`). The selection-margin ball around `φ(|Z|)`
 contains the active iterate weights and does not contain every inactive
 `φ(0)`. Pathwise `EmWeightConcentrationGoal` is over-strong for
 unbounded Gaussian pilots (P0 correction). Soft-threshold support equality with

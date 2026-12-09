@@ -1,5 +1,131 @@
 # glm-oracle worklog
 
+## 2026-12-09 — Path LearnOracleAdaptiveLimit: Borel orbit and adaptive coordinate CLT
+
+### Gate / RAM
+`LEAN_NUM_THREADS=1` sole builder. No stdout redirected to a Temp lake log. `lake env lean GlmOracle/LearnOracleAdaptiveLimit.lean` EXIT=0. `lake --old --quiet --log-level=error build GlmOracle.LearnOracleAdaptiveLimit:olean --fail-fast` EXIT=0. `lake env lean GlmOracle/AxiomAuditLearnOracleAdaptiveLimit.lean` EXIT=0.
+
+### Scientific target
+Prove Borel measurability of `emAdaptiveIter` and `learnHyperActiveCertificate` along the orbit, then `√n (β^{(m)}_j − β⁰_j) →_d N(0,1)`. Reuse the frozen Slutsky pattern. Do not force `(H−L)²/(4n) < 1`. Do not put inactive `φ(0)` in the selection-margin ball of `φ(|Z|)`.
+
+### Argument
+`putativeActiveSupport` is a finite filter. On each piece the active minimum is a minimum of absolute coordinates, and `(L,H,q)` are the Borel maps `B̂/2`, `largeH`, and `defaultQ`. Rebuilding the certificate from `β^{(m)}` and soft-thresholding the original pilot preserves that Borel structure, so both the certificate and the orbit are measurable functions of the noise. `√n ω_j` is exactly `N(0,1)`. The already proved gap tends to `0` in probability. The Lipschitz-integral characterization of weak convergence is applied on the pushforwards, which live on `ℝ`. The argument does not use independence of the shrinkage and `ω_j`.
+
+### New declarations (`GlmOracle/LearnOracleAdaptiveLimit.lean`)
+- `measurable_learnHyperActiveCertificate` / `measurable_learnHyperActiveCertificate_along`
+- `measurable_emAdaptiveIter` / `measurable_emAdaptiveIter_along`
+- `scaledAdaptiveCoefError` / `measurable_scaledAdaptiveCoefError`
+- `tendsto_measureReal_active_emAdaptive_sqrt_gap_ge_of_betaMin_floor`
+- `tendstoInDistribution_active_emAdaptive_sqrt_error_stdNormal_of_betaMin_floor`
+- `tendstoInDistribution_active_emAdaptive_sqrt_error_stdNormal_fixedIter_of_betaMin_floor`
+
+### Compile / audit
+- `LEAN_NUM_THREADS=1 lake env lean GlmOracle/LearnOracleAdaptiveLimit.lean` — **EXIT=0**
+- `lake --old build GlmOracle.LearnOracleAdaptiveLimit:olean --fail-fast` — **EXIT=0**
+- `lake env lean GlmOracle/AxiomAuditLearnOracleAdaptiveLimit.lean` — **EXIT=0**
+
+### Axioms
+All 9 declarations in `AxiomAuditLearnOracleAdaptiveLimit.lean`: `{propext, Classical.choice, Quot.sound}` only. No `sorry` / `admit`.
+
+### Blockers
+Goal **open**. Uniqueness of the fixed point is not claimed. Full NPMLE remains open. `(H−L)²/(4n)` still exceeds `1` for large `p`. `βmin ≥ 4t` alone does not send `φ/√n` to `0`. The null model does not have the inactive divergence. No commit.
+
+## 2026-12-09 — Path LearnOracleAdaptive: relearned `(L,H,q)` without a global contraction
+
+### Gate / RAM
+`LEAN_NUM_THREADS=1` sole builder. No stdout redirected to a Temp lake log. `lake env lean GlmOracle/LearnOracleAdaptive.lean` EXIT=0. `lake --old --quiet --log-level=error build GlmOracle.LearnOracleAdaptive:olean --fail-fast` EXIT=0. `lake env lean GlmOracle/AxiomAuditLearnOracleAdaptive.lean` EXIT=0.
+
+### Scientific target
+Rebuild `learnHyperActiveCertificate` from `β^{(k)}` and soft-threshold the original pilot `Z`. Do not force `(H−L)²/(4n) < 1`. Do not put inactive `φ(0)` in the selection-margin ball of `φ(|Z|)`.
+
+### Argument
+`learnedWeight_meets_true_of_scalesFromPilotsActive` holds for every pilot, so every rebuilt mixer satisfies `κ n t ≤ φ(t)` and `φ(2t) ≤ n t`. Those bounds are the decision slab. `largeH` still forces `H − L > κ n t`, hence `(H−L)²/(4n) > κ²(1+δ) log(max(p,2))/2`. Once `p → ∞` the ratio exceeds `1` for every adaptive iterate.
+
+Under `βmin ≥ 4t` and `|ω| ≤ t`, inactive coordinates stay at most `t` and are zero from step 1, and active magnitudes stay at least `2t`. The true support is recovered at every finite step, in probability and uniformly in the iteration. The slab alone leaves `φ/√n` of order `√(log p)`. If also `βmin ≥ b0 > 0` and `t ≤ b0/4`, a simultaneous induction keeps every active magnitude at least `b0/2`. The putative active set is then the true support, the rebuilt target is at most `2 n t²/b0`, and `φ/√n ≤ 4(1+δ) log(max(p,2))/(b0 √n)`. On the active branch, `√n |β^{(k+1)} − Z| = φ/√n`, and `|√n(β^{(k)} − β⁰) − √n ω|` equals `√n |β^{(k)} − Z|`. Both tend to `0` in probability when `n → ∞` and `log(max(p,2))/√n → 0`. Inactive coordinates stay in `[0, t]`, so antitonicity and the `b0/2` floor give `φ ≥ κ n (b0/2)`. Divided by `√(n log(max(p,2)))` this tends to infinity in probability. For `p ≥ 2` the denominator is `√(n log p)`.
+
+### New declarations (`GlmOracle/LearnOracleAdaptive.lean`)
+- `learnHyperActiveCertificate_weight_ge_univ` / `_weight_le_two_scale`
+- `learnHyperActiveCertificate_gap_sq_div_four_n_gt` / `eventually_learnHyperActive_gap_gt_one` / `eventually_emAdaptive_gap_gt_one`
+- `adaptiveWeight` / `emAdaptiveStep` / `emAdaptiveIter`
+- `emAdaptiveIter_support_iff` / `trueSupport_betaMin_emAdaptive_of_pilotError` / `tendsto_prob_trueSupport_emAdaptive_betaMin_iid`
+- `emAdaptiveIter_active_abs_ge_half` / `emAdaptiveIter_active_weight_div_sqrt_le_envelope`
+- `emAdaptiveIter_abs_sub_pilot` / `emAdaptiveIter_sqrt_noise_gap_eq` / `emAdaptiveIter_active_sqrt_sub_pilot_le_envelope`
+- `tendsto_prob_active_emAdaptive_weight_div_sqrt_zero_of_betaMin_floor`
+- `tendsto_prob_active_emAdaptive_sqrt_sub_pilot_zero_of_betaMin_floor`
+- `tendsto_prob_active_emAdaptive_sqrt_error_sub_noise_zero_of_betaMin_floor`
+- `emAdaptiveIter_inactive_weight_div_inactiveRateDenom_ge`
+- `tendsto_prob_inactive_emAdaptive_weight_div_inactiveRateDenom_atTop_of_betaMin_floor`
+
+### Compile / audit
+- `LEAN_NUM_THREADS=1 lake env lean GlmOracle/LearnOracleAdaptive.lean` — **EXIT=0**
+- `lake --old build GlmOracle.LearnOracleAdaptive:olean --fail-fast` — **EXIT=0**
+- `lake env lean GlmOracle/AxiomAuditLearnOracleAdaptive.lean` — **EXIT=0**
+
+### Axioms
+All 28 declarations in `AxiomAuditLearnOracleAdaptive.lean`: `{propext, Classical.choice, Quot.sound}` only. No `sorry` / `admit`.
+
+### Blockers
+Goal **open**. Uniqueness of the fixed point is not claimed. The adaptive orbit is not yet shown to be Borel, so the distributional limit is not claimed. Full NPMLE remains open. `βmin ≥ 4t` alone does not send `φ/√n` to `0`. The null model does not have the inactive divergence. No commit.
+
+
+## 2026-12-09 — Path LearnOracleSupport: inactive rate
+
+### Gate / RAM
+`LEAN_NUM_THREADS=1` sole builder. No stdout redirected to a Temp lake log. `lake env lean GlmOracle/LearnOracleSupport.lean` EXIT=0. `lake --old --quiet --log-level=error build GlmOracle.LearnOracleSupport:olean --fail-fast` EXIT=0. `lake env lean GlmOracle/AxiomAuditLearnOracleSupport.lean` EXIT=0.
+
+### Scientific target
+Prove `min_{j∉S} λ̂ / √(n log p) →_p ∞` for the frozen active-`B̂` certificate already used for active support and the coordinate CLT. Do not re-estimate `(L,H,q)` from `β^{(k)}`. Do not put inactive `φ(0)` back into the selection-margin ball of `φ(|Z|)`.
+
+### Argument
+`scalesFromPilotsActive` sets `A = κ n max(t, pilotMax(Z))`. On `|ω| ≤ t` and `βmin ≥ b0 > t`, an active coordinate keeps the floor at least `b0 − t`. The certificate gives `φ(t) ≥ A`. Inactive coordinates of every frozen iterate stay in `[0, t]`: the initial pilot is at most `t`, and each later step is `0` because the weight exceeds `n|Z|`. Antitonicity yields `φ ≥ κ n (b0 − t)`. Dividing by `√(n log(max(p,2)))` produces a multiple of `√(n / log(max(p,2)))`, which tends to infinity when `n → ∞` and `log(max(p,2)) = o(√n)`. For `p ≥ 2` the denominator is `√(n log p)`. The universal slab `κ n t` is only the constant `κ √(2(1+δ))` after the same division, and the null model collapses the floor to `t`.
+
+### New declarations (`GlmOracle/LearnOracleSupport.lean`)
+- `inactiveRateDenom` / `inactiveRateDenom_pos` / `inactiveRateDenom_eq_sqrt_n_log`
+- `emIterate_inactive_weight_div_inactiveRateDenom_ge`
+- `tendsto_prob_inactive_emIter_weight_div_inactiveRateDenom_atTop_of_betaMin_floor`
+
+### Compile / audit
+- `LEAN_NUM_THREADS=1 lake env lean GlmOracle/LearnOracleSupport.lean` — **EXIT=0**
+- `lake --old build GlmOracle.LearnOracleSupport:olean --fail-fast` — **EXIT=0**
+- `lake env lean GlmOracle/AxiomAuditLearnOracleSupport.lean` — **EXIT=0**
+
+### Axioms
+All 87 declarations in `AxiomAuditLearnOracleSupport.lean`: `{propext, Classical.choice, Quot.sound}` only. No `sorry` / `admit`.
+
+### Blockers
+Goal **open**. Uniqueness of the monotone fixed point is not claimed. No random fixed point is defined off the pilot-error event. Re-estimating `(L,H,q)` from `β^{(k)}` and full NPMLE remain open. The null model does not have this inactive divergence. No commit.
+
+
+## 2026-12-09 — Path LearnOracleSupport: active-coordinate CLT by Slutsky
+
+### Gate / RAM
+`LEAN_NUM_THREADS=1` sole builder. No stdout redirected to a Temp lake log. `lake env lean GlmOracle/LearnOracleSupport.lean` EXIT=0. `lake --old --quiet --log-level=error build GlmOracle.LearnOracleSupport:olean --fail-fast` EXIT=0. `lake env lean GlmOracle/AxiomAuditLearnOracleSupport.lean` EXIT=0.
+
+### Scientific target
+Package `TendstoInDistribution` of `√n (β^{(m)}_j − β⁰_j)` to `gaussianReal 0 1` from `sqrt_coord_hasLaw_stdNormal` and `tendsto_prob_active_emIter_sqrt_error_sub_noise_zero_of_betaMin_floor`. Do not re-estimate hyperparameters to force `(H−L)²/(4n)<1`. Do not retry inactive `φ(0)` in the selection-margin ball of `φ(|Z|)`.
+
+### Argument
+`√n ω_j` is exactly `N(0,1)` at every sample size. The frozen active-`B̂` gap tends to `0` in probability, uniformly in the iteration and the active coordinate, so one coordinate and one schedule are included. Mathlib's `TendstoInMeasure` Slutsky lemma uses one sample space, while `Ω_k = Fin (p k) → ℝ` changes with `k`. The Lipschitz-integral characterization of weak convergence is applied on the pushforwards, which live on `ℝ`. The certificate is a finite `Finset.filter`: the powerset partition is Borel, and on each piece the active minimum is `inf'` of absolute coordinates or the threshold. `(L,H,q)` are the Borel maps `B̂/2`, `largeH`, and `defaultQ`. The bad-set measure tends to `0` because that set is the complement of a measurable sublevel of the gap. The argument does not use independence of the shrinkage and `ω_j`.
+
+### New declarations (`GlmOracle/LearnOracleSupport.lean`)
+- `measurable_estimatedActivePilotMin`
+- `scaledActiveCoefError` / `measurable_scaledActiveCoefError`
+- `sqrt_coord_tendstoInDistribution_stdNormal`
+- `tendsto_measureReal_active_emIter_sqrt_gap_ge_of_betaMin_floor`
+- `tendstoInDistribution_active_emIter_sqrt_error_stdNormal_of_betaMin_floor`
+- `tendstoInDistribution_active_emIter_sqrt_error_stdNormal_fixedIter_of_betaMin_floor`
+
+### Compile / audit
+- `LEAN_NUM_THREADS=1 lake env lean GlmOracle/LearnOracleSupport.lean` — **EXIT=0**
+- `LEAN_NUM_THREADS=1 lake --old build GlmOracle.LearnOracleSupport:olean --fail-fast` — **EXIT=0**
+- `lake env lean GlmOracle/AxiomAuditLearnOracleSupport.lean` — **EXIT=0**
+
+### Axioms
+All 83 declarations in `AxiomAuditLearnOracleSupport.lean`: `{propext, Classical.choice, Quot.sound}` only. No `sorry` / `admit`.
+
+### Blockers
+Goal **open**. Uniqueness of the monotone fixed point is not claimed. No random fixed point is defined off the pilot-error event. Re-estimating `(L,H,q)` from `β^{(k)}`, the inactive rate, and full NPMLE remain open. No commit.
+
 ## 2026-12-09 — Path LearnOracleSupport: active coefficients without global contraction
 
 ### Gate / RAM
@@ -1214,3 +1340,19 @@ python sim_monotone_threshold_em.py
   - `em_lasso` support_eq=0.15; `monotone_threshold_gem`=0.0 (mean FN 1.575); `sufficient_improvement_gem`=0.225; `post_convergence_threshold`=1.0; `adaptive_lasso`=0.975; `oracle_unpenalized`=1.0.
 - Manuscript §Numerical: **not synced** (values unchanged).
 - No commit. No Winkler paywall attempt. No Lean.
+
+## 2026-12-09 — Session: monotone F_z + activation defs + semantic reclass
+
+### LeanWiki
+- **Verified:** `MonotoneMagnitudeIterate` (greatest/least fixed points of `F_z(t)=max(0,z-w(t)/a)`; antitone from `z`, monotone from `0`; continuous `w` ? fixed points). `lake build …:olean` + `AxiomAuditMonotoneMagnitudeIterate` EXIT=0; axioms ? {propext, Classical.choice, Quot.sound}.
+- **Verified (partial Block B):** `ActivationCostTwoPoint` defs `twoPointPenalty` / `twoPointActivationCost`, zeros, contact exactness, continuous majorant; re-export `w'=-Var`. Build + axiom audit EXIT=0. Pending: `?'=w`, `g'=t Var`, `g=0`, `g=KL`.
+
+### glm-oracle
+- Semantic docstring reclassification of `npmleNearGapPipeline`, `emECMEPipeline`, `ebMarginalPipeline` as feasibility/transfer (not NPMLE/EB/ECME maximizers). Mathematical theorems preserved.
+- `SESSION_REPORT.md` written.
+- Dirty `LearnOracleSupport` CLT/measurability work remains local; disk pressure blocked some olean rebuilds earlier.
+
+### Next
+1. Finish `HasDerivAt` for activation cost (eta-safe).
+2. Audit/package joint Fin-s calibrated oracle + limit estimator measurability.
+3. Block B support stabilization / discontinuous majorant.

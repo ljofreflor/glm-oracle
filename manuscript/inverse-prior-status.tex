@@ -311,10 +311,24 @@ strictly positive Laplace-mixture weights.
 \textbf{Precise remaining learning$\to$oracle gap.}
 True-universal near-gap scale meeting under iid null pilots is closed at
 \texttt{e21c41a}, but does \emph{not} imply selection consistency or active
-oracle normality for a learned prior--learning pair. Still required:
+oracle normality for a learned prior--learning pair. For the frozen
+active-$\hat B$ certificate, under a positive $\beta_{\min}$ floor,
+$n\to\infty$, $p\to\infty$, and $\log(\max(p,2))/\sqrt n\to 0$,
+$\sqrt n(\beta^{(m)}_j-\beta^0_j)$ converges in distribution to $N(0,1)$
+for every iteration schedule
+(\texttt{tendstoInDistribution\_active\_emIter\_sqrt\_error\_stdNormal\_of\_betaMin\_floor}).
+The certificate is Borel by a finite active-set filter. This is not the
+full oracle, and it does not re-learn $(L,H,q)$. Still required:
 (i)~full NPMLE consistency beyond near-gap/universal scales;
 (ii)~transfer of learned weights into simultaneous admissible-region / support
-events for the actual EM/ECM output; (iii)~active asymptotic normality.
+events for the actual EM/ECM output when hyperparameters are re-estimated;
+(iii)~uniqueness of the monotone fixed point, and the
+same limit after re-learning $(L,H,q)$.
+The inactive rate is verified for this frozen certificate:
+$\min_{j\notin S}\varphi(|\beta^{(m)}_j|)/\sqrt{n\log p}\to_p\infty$
+(\texttt{tendsto\_prob\_inactive\_emIter\_weight\_div\_inactiveRateDenom\_atTop\_of\_betaMin\_floor}),
+using the signal-inflated floor $\kappa n(\beta_{\min}-t)$.
+The null model, where that floor collapses to $t$, stays $\Theta(1)$.
 
 Large-H certificate EmWeight remains blocked
 (Popoviciu fit fails when $n t^2\to\infty$; tilted zero-envelope also fails for

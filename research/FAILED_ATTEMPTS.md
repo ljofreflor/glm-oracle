@@ -146,11 +146,76 @@ hypothesis. Do not retry the Banach fixed-point argument for this orbit.
 Do not re-estimate `(L,H,q)` from `β^{(k)}` in order to force the constant
 below `1`. Uniqueness of the limit is not part of the monotone argument.
 Do not put inactive `φ(0)` back into the selection-margin ball of `φ(|Z|)`.
-`TendstoInDistribution` is still open, and the obstruction is measurability
-of the data-dependent active-`B̂` certificate, not the `o_p(1)` gap.
+The finite active-set filter is Borel: on each piece
+`putativeActiveSupport = S` the value is a minimum of absolute coordinates,
+or the threshold when `S` is empty
+(`measurable_estimatedActivePilotMin`). Slutsky on the laws on `ℝ` does not
+need independence of the shrinkage and `ω_j`, and it does not need one common
+sample space. Do not treat measurability of this certificate as open.
+`tendstoInDistribution_active_emIter_sqrt_error_stdNormal_of_betaMin_floor`
+is the resulting `N(0,1)` limit. Do not re-estimate `(L,H,q)` to force the
+Lipschitz constant. The inactive rate is now proved for this certificate
+(`tendsto_prob_inactive_emIter_weight_div_inactiveRateDenom_atTop_of_betaMin_floor`).
+Remaining: uniqueness of the fixed point, measurability of the adaptive orbit, and full NPMLE. Re-estimation that keeps the decision slab is verified in `LearnOracleAdaptive`; it does not put `(H−L)²/(4n)` below `1`.
 
 ## Deterministic `Tendsto` as `→ₚ`
 
 `ExtremeValueMarker` is a real-sequence limit. Probabilistic EV requires
 `ExtremeValueInProbability` (measure of deviation events → 0). Algebraic
 EV identities alone do not prove Gaussian maxima converge in probability.
+
+## 2026-12-09 — HasDerivAt packaging for twoPointPenalty / ActivationCost
+
+Attempted to prove `HasDerivAt twoPointPenalty w` and `HasDerivAt twoPointActivationCost (t*Var)` by composing `hasDerivAt_twoPointM1`, quotient rule, and `Real.hasDerivAt_log`.
+
+Obstruction: Mathlib function-division `f / g` vs pointwise `fun u => f u / c`, together with `convert`/`simpa` eta mismatches on `HasDerivAt` (and `id * w` vs `fun u => u * w u`). The derivative *values* reduce correctly (`-(m2*c)/c^2 = -m2/c`, `w-(1*w+t*(-Var))=t*Var`), but closing the `HasDerivAt` type equality stalled after several rewrite strategies.
+
+Recorded workaround: keep definitions + contact exactness + re-export of `twoPointWeight_deriv` verified; resume derivative packaging with an explicit `HasDerivAt.congr` / `funext` layer next session. Do not retry the same `convert using 1` pattern without fixing the function eta first.
+
+## Reading the inactive rate off the universal slab `κ n t`
+
+`slab_div_sqrt_eq` gives `(n t)/√n = √(2(1+δ) log(max(p,2)))`, so
+`κ n t / √(n log(max(p,2))) = κ √(2(1+δ))`, a constant. That is the inactive
+target only when `inactivePilotFloor = t`. On the pure null, `pilotMax ≤ t`
+forces that collapse, and the ratio does not tend to infinity.
+
+The frozen active-`B̂` certificate under a nonvanishing `βmin` is different:
+`inactivePilotFloor = max(t, pilotMax(Z))` and some active pilot is at least
+`βmin − t`, so `φ(t) ≥ κ n (βmin − t)`. Inactive iterates stay in `[0, t]`,
+and antitonicity keeps every weight at least that large. Division by
+`√(n log p)` then tends to infinity in probability. Do not retry the
+universal-slab normalization as if it were this certificate's inactive target.
+Do not put inactive `φ(0)` back into the selection-margin ball of `φ(|Z|)`.
+Do not re-estimate `(L,H,q)` from `β^{(k)}` in order to force
+`(H−L)²/(4n) < 1`.
+
+## Re-estimating `(L,H,q)` in order to force `(H−L)²/(4n) < 1`
+
+`mkCertificate` still sets `H = largeH ≥ 2A` and `L < A`, so
+`H − L > κ n t` for every pilot, including every adaptive iterate.
+`learnHyperActiveCertificate_gap_sq_div_four_n_gt` gives
+`(H−L)²/(4n) > κ²(1+δ) log(max(p,2))/2`, and
+`eventually_emAdaptive_gap_gt_one` sends that ratio above `1` once `p → ∞`.
+Rebuilding the certificate from `β^{(k)}` does not enter the Banach regime.
+
+The verified route is the decision slab. Every rebuild satisfies
+`κ n t ≤ φ(t)` and `φ(2t) ≤ n t`
+(`learnHyperActiveCertificate_weight_ge_univ`,
+`learnHyperActiveCertificate_weight_le_two_scale`). Under `βmin ≥ 4t` and
+`|ω| ≤ t`, inactive coordinates of `emAdaptiveIter` are zero from step 1 and
+active magnitudes stay at least `2t`, so the true support is recovered at
+every finite step. The rate needs the stronger floor `βmin ≥ b0 > 0` with
+`t ≤ b0/4`: every active magnitude stays at least `b0/2` simultaneously,
+because the rebuilt target depends on the minimum. Then
+`φ/√n ≤ 4(1+δ) log(max(p,2))/(b0 √n)`. The margin `βmin ≥ 4t` alone still
+does not send `φ/√n` to `0`.
+
+Do not retry the global Lipschitz argument on this orbit. Do not put inactive
+`φ(0)` into the selection-margin ball of `φ(|Z|)`. The adaptive orbit and
+the rebuilt certificate are Borel (`measurable_emAdaptiveIter_along`,
+`measurable_learnHyperActiveCertificate_along`), and the coordinate limit
+is `tendstoInDistribution_active_emAdaptive_sqrt_error_stdNormal_of_betaMin_floor`.
+That argument is Slutsky on the laws on `ℝ`. It does not use independence
+of the shrinkage and `ω_j`, and it does not use `(H−L)²/(4n) < 1`.
+Do not treat measurability of this orbit as open. Uniqueness of the fixed
+point is still not claimed. Full NPMLE remains open.

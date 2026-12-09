@@ -311,8 +311,14 @@ open LeanWikiLib.Analysis.LaplaceTransform.Weight
 open LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
 open MeasureTheory
 
-/-- Near-gap / Lindsay-packaged finite-support rule tagged `nonparametricMLE`.
-Pathwise meets estimated scales; full NPMLE consistency remains open. -/
+/-- **Feasibility / scale-transfer certificate**, not an NPMLE maximizer.
+
+Historically tagged `LearningProcedure.nonparametricMLE` because the two-point
+support size matches Lindsay/Carathéodory packaging. The map
+`learnNearGapHyper` builds an admissible two-point certificate from pilots; it
+is **not** proved to maximize any marginal nonparametric likelihood. Treat all
+downstream theorems as feasibility and statistical-transfer results until a
+genuine marginal maximizer is formalized. -/
 noncomputable def npmleNearGapPipeline
     (δ κ : ℝ) (hδ : -1 < δ) (hκ : 2 ≤ κ)
     (hu : ∀ k,
