@@ -7,6 +7,7 @@ import GlmOracle.PriorFeasibility
 import GlmOracle.OracleMomentProblem
 import GlmOracle.OracleLearning
 import GlmOracle.DataDrivenLearning
+import GlmOracle.EmWeightLearnedGemCouple
 import LeanWikiLib.Analysis.LaplaceTransform.FiniteMixer
 import Mathlib.Tactic
 
@@ -125,5 +126,71 @@ theorem ebConsistencyGoal_holds
     (δ κ : ℝ) (hδ : 0 < δ) (hκ : 1 < κ) :
     EBConsistencyGoal :=
   ebConsistencyObligation_holds δ κ hδ hκ
+
+/-- Near-gap / feasibility two-point hypers are Lindsay-compatible
+(`supportCard = 2`) whenever there are at least two distinct observations. -/
+theorem twoPoint_lindsaySupportBound (K : ℕ) (hK : 2 ≤ K) :
+    LindsaySupportBound K 2 :=
+  lindsaySupportBound_two K hK
+
+/-- Package `learnHyper` as a finite mixer certificate (support size 2). -/
+noncomputable def learnHyperCertificate {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    FiniteMixerCertificate :=
+  let θ := DataDrivenLearning.learnHyper n δ κ pilot hn hδ hκ
+  let c := ConcreteLearning.mkCertificate
+    (DataDrivenLearning.scalesFromPilots n δ κ pilot hn hδ hκ)
+  { supportCard := 2
+    L := θ.L, H := θ.H, q := θ.q
+    hL := c.hL
+    hH := lt_trans c.hLB (lt_trans c.hBA c.hAH)
+    hq := c.hq }
+
+theorem learnHyperCertificate_lindsay {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ)
+    (K : ℕ) (hK : 2 ≤ K) :
+    LindsaySupportBound K (learnHyperCertificate n δ κ pilot hn hδ hκ).supportCard :=
+  twoPoint_lindsaySupportBound K hK
+
+theorem learnHyperCertificate_meets_estimated_scales {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 1 < κ) :
+    MeetsScales (learnHyperCertificate n δ κ pilot hn hδ hκ)
+      (DataDrivenLearning.scalesFromPilots n δ κ pilot hn hδ hκ) := by
+  dsimp [MeetsScales, learnHyperCertificate, AdmissibleTwoPoint]
+  set s := DataDrivenLearning.scalesFromPilots n δ κ pilot hn hδ hκ
+  set c := ConcreteLearning.mkCertificate s
+  refine ⟨c.hL, c.hLB, c.hBA, c.hAH, c.hq, ?_, ?_⟩
+  · exact PriorFeasibility.certificate_satisfies_inactive c
+  · exact PriorFeasibility.certificate_satisfies_active c
+
+/-- Package `learnNearGapHyper` as a finite mixer certificate (support size 2). -/
+noncomputable def learnNearGapCertificate {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * DataDrivenScales.universalNoiseScale n p δ *
+        DataDrivenScales.universalNoiseScale n p δ) :
+    FiniteMixerCertificate :=
+  let θ := EmWeightLearnedGemCouple.learnNearGapHyper n δ κ pilot hn hδ hκ hu
+  let c := EmWeightLearnedGemCouple.nearGapCertFromPilots n δ κ pilot hn hδ hκ hu
+  { supportCard := 2
+    L := θ.L, H := θ.H, q := θ.q
+    hL := c.hL
+    hH := lt_trans c.hLB (lt_trans c.hBA c.hAH)
+    hq := c.hq }
+
+theorem learnNearGapCertificate_lindsay {p : ℕ} [NeZero p]
+    (n : ℕ) (δ κ : ℝ) (pilot : Fin p → ℝ)
+    (hn : 0 < n) (hδ : -1 < δ) (hκ : 2 ≤ κ)
+    (hu : 2 * Real.log 2 ≤
+      (n : ℝ) * DataDrivenScales.universalNoiseScale n p δ *
+        DataDrivenScales.universalNoiseScale n p δ)
+    (K : ℕ) (hK : 2 ≤ K) :
+    LindsaySupportBound K
+      (learnNearGapCertificate n δ κ pilot hn hδ hκ hu).supportCard :=
+  twoPoint_lindsaySupportBound K hK
 
 end GlmOracle.EmpiricalBayesLearning

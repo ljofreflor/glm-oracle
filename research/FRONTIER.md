@@ -17,7 +17,7 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Two-point `w' = −Var` | **proved** | `FiniteMixer.hasDerivAt_twoPointWeight` |
 | EM `[T/2,T]` invariant (conditional) | **proved** | `EmInvariant.invariant_half_interval` |
 | Winkler extreme support bound | open | PDF pending; Carathéodory package ≤3 |
-| Data-driven `T` hitting `𝒜ₙ` w.p.→1 | **EB tag inhabited** (estimated scales); Lindsay packaging for 2-pt closed; NPMLE consistency open | `ebConsistencyObligation_holds`; `lindsaySupportBound_two` / `lindsay_two_of_caratheodory`; full NPMLE consistency still open |
+| Data-driven `T` hitting `𝒜ₙ` w.p.→1 | **EB tag inhabited** (estimated scales); Lindsay packaging for 2-pt closed; `learnHyperCertificate` meets estimated scales + Lindsay bound; NPMLE consistency open | `ebConsistencyObligation_holds`; `learnHyperCertificate_lindsay` / `_meets_estimated_scales`; full NPMLE consistency still open |
 
 ## Endogenous regularization / stability
 
@@ -38,15 +38,15 @@ Updated after monotone adaptive thresholding EM iteration and remote RQ8/C9–C1
 | Prior sensitivity `w` Lipschitz via `Var≤(H-L)²/4` | **proved** | `PriorSensitivity.twoPointWeight_lipschitz` (two-point); `FiniteWeightDeriv.finiteWeight_lipschitz` (finite) |
 | Thm VII: o_p weight error ⇒ support in prob | **proved** | `OracleTransferOp.tendsto_prob_supportEq_of_tendsto_prob_uniformError` |
 | EM coord. map Lipschitz / contraction | **proved** (fixed Z) | `EmContractivity.emCoordTwoPoint_lipschitz` / `tendsto_emCoord_iterate` (Banach) |
-| ECM-style coupled `(β,t)` contraction | **proved** | `EmCouple.emCoupleTwoPoint_lipschitz` (const `(H−L)²/(2n)`); learned `(L,H,q)` coupling still open |
+| ECM-style coupled `(β,t)` contraction | **proved** | `EmCouple.emCoupleTwoPoint_lipschitz`; frozen-θ learned near-gap/learnHyper ECM couple **proved** (`EmCoupleLearned`); joint adaptive `(β,θ)` open |
 | Fixed-Z EM iterates → support ID | **proved** | `EmIterateSupport.eventually_support_eq_of_emCoord_contraction` |
 | Prior gap restriction `|H−L|<2√(Δ/ε)` | **proved** (sufficient certificate; **not** necessary) | `PriorSensitivity.rate_gap_lt_of_stability_budget` |
 | Finite-mixer Popoviciu / Var identity | **proved** | `popoviciu_var_le_quarter_gap`; `finiteSizeBiasedVar_eq_prob_form` / `_nonneg` / `_le_quarter_gap'` |
 | Concrete scales → two-point certificate | **proved** | `ConcreteLearning.mkCertificate` / `learnedWeight_meets_*` (feasibility map, **not** EB) |
 | Stricter estimated scales ⇒ true targets | **proved** | `learnedWeight_meets_true_of_stricter_scales` (reduces learning to scale estimation) |
-| Data-driven scale interface (EM/ECME) | **inactive + active-pilot halves**; signal-dependent B̂ **proved** | `P(pilotMax≤t)→1`, `P(n·pilotMax≤Â)→1`, `P(t<activePilotMin)→1` under βmin; `estimatedActiveTarget` / `scalesFromPilotsActive`; `learnedWeight_meets_true_of_scalesFromPilotsActive`; learned `(L,H,q)` coupling still open |
+| Data-driven scale interface (EM/ECME) | **inactive + active-pilot halves**; signal-dependent B̂ **proved** | `P(pilotMax≤t)→1`, `P(n·pilotMax≤Â)→1`, `P(t<activePilotMin)→1` under βmin; `estimatedActiveTarget` / `scalesFromPilotsActive`; `learnedWeight_meets_true_of_scalesFromPilotsActive`; one-step learned `(L,H,q)` GEM couple closed |
 | EM weight concentration in region | **in-prob null/βmin/misspec/pilot-inflated/two-point/scale-learned/tilted-odds/near-gap inhabited**; large-H cert open | `…_tiltedOdds_iid` (vacuous on oracle scales); `admissible_of_pilotError_nearGap`; `qLo_le_qHi_nearGap` / `mkNearGapCertificate`; `…_nearGap_iid` / `…_mkNearGap_iid` |
-| GEM deletion budget under separation | **proved** (det. + in-prob + spike + pilot→0 + soft-threshold under separation, in-prob + frozen multi-iterate + monotone weight-refresh + EmWeight couple) | `…_softThreshold`; `…_weightRefresh`; `EmWeightGemCouple.…_softThreshold_couple` (endogenous `w(|β|)` refresh); `tendsto_prob_…_softThreshold`; learned `(L,H,q)` coupling still open |
+| GEM deletion budget under separation | **proved** (det. + in-prob + spike + pilot→0 + soft-threshold under separation, in-prob + frozen multi-iterate + monotone weight-refresh + EmWeight couple + learned hypers) | `…_softThreshold`; `…_weightRefresh`; `EmWeightGemCouple.…_softThreshold_couple`; `EmWeightLearnedGemCouple.…_learnHyper/…_learnNearGap_…`; multi-step `(β,θ)` still open |
 | Bridge: β-convergence ⇒ weight hypothesis | **proved** | `EmWeightBridge.emWeightConcentrationHypothesis_of_coef_tendsto` |
 | Lipschitz pilot→weight error transfer | **proved** | `uniformWeightError_le/lt_of_uniformPilotError*` (Popoviciu Lip) |
 | Data-driven learning interface | **defined**; ECME estimated-scale rule **inhabited** | `DataDrivenLearning.concreteLearningRule_emECME` / `learningConsistencyObligation_holds` |
@@ -133,7 +133,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 | Target | Status |
 | --- | --- |
 | Ordinary conditional Laplace-rate augmentation yields weighted-L1 only | **proved** (`g=0` ⇒ intrinsic = soft; `intrinsicHardSoft_eq_softCandidate_of_g_zero`) |
-| Normalized mixed-measure latent (rate, activation cost) witness and genuine EM inequality | **norm + auxiliary-Q M-step proved** (`mixedNorm`, `isMaxOn_auxiliary_of_intrinsicHardSoft`); **finite `(λ,c)` observed-data EM mono proved** (`MixedMeasureEM.observedLogLik_mono_of_intrinsicHardSoft_mstep`); **truncated Finset-support ELBO mono proved** (`elbo₀_mono_…`, `variational_mono_of_intrinsicHardSoft_finset_support`); continuous/general-measure exact observed mono still open |
+| Normalized mixed-measure latent (rate, activation cost) witness and genuine EM inequality | **norm + auxiliary-Q M-step proved**; **finite `(λ,c)` observed EM mono proved**; **truncated Finset ELBO proved**; continuous `log Z` continuity + compact integrability **proved**; finite/weighted-Dirac continuous mono **proved** (`observedLogLikCont_mono_of_finiteAtomMeasure`, `…_weighted_mono_…`); E-step means = coordinate integrals **proved**; general-measure posterior mono still open |
 | Exact orthogonal intrinsic hard/soft M-step, ties and reactivation | **global M-step optimality proved** (`isMinOn_intrinsicHardSoft`); ties/reactivation + learning open |
 | Mixed-reference MAP semantics and comparison with integrated model probabilities | open |
 | Continuous marginal scalar threshold, positive gap and ECME monotonicity | analytical threshold formula; characterization open |
@@ -143,9 +143,9 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 
 ## Next proof obligations
 
-0. Prioritize RQ8: continuous/general-measure exact observed EM mono (Finset-support ELBO + truncated variational mono + Dirac specialization `ContinuousMixedEM.finiteAtomicContinuousSpecialization_holds` closed; general-measure integrability still open); hyperparameter learning of intrinsic `(λ,c)` mixers. Do not treat post-M-step sparsification as the final algorithm.
-1. Extend `EmWeightConcentrationGoalInProb` to data-learned mixers: **scale-learned fixed-shape inhabited**; controlled-odds tilted Lip inhabited abstractly but **empty on oracle scales**. **Near-gap EmWeight closed in-prob** (`qLo_le_qHi_nearGap` / `mkNearGapCertificate` under `A/B≥2`, `Br≥2log2`; `…_nearGap_iid` / `…_mkNearGap_iid`). Remaining: endogenous weight-refresh GEM, continuous EM integrability, NPMLE consistency, signal-dependent B̂.
-1b. Couple GEM certificates to multi-step EM-iterate improvement budgets (first soft-threshold pilot→0 and softThreshold under separation closed in-prob; inactive-monotone weight-refresh GEM closed; endogenous EmWeight `w(|β|)` one-step couple closed; learned `(L,H,q)` coupling still open).
+0. Prioritize RQ8: continuous/general-measure exact observed EM mono (Finset ELBO + truncated variational + finite-Dirac continuous mono closed; `log Z` continuity/integrability closed; general-measure posterior mono still open); hyperparameter learning of intrinsic `(λ,c)` mixers. Do not treat post-M-step sparsification as the final algorithm.
+1. Extend `EmWeightConcentrationGoalInProb` to data-learned mixers: **scale-learned fixed-shape inhabited**; controlled-odds tilted Lip inhabited abstractly but **empty on oracle scales**. **Near-gap EmWeight closed in-prob** (`qLo_le_qHi_nearGap` / `mkNearGapCertificate` under `A/B≥2`, `Br≥2log2`; `…_nearGap_iid` / `…_mkNearGap_iid`). Signal-dependent B̂ closed. Remaining: continuous EM integrability, NPMLE consistency.
+1b. Couple GEM certificates to multi-step EM-iterate improvement budgets (first soft-threshold pilot→0 and softThreshold under separation closed in-prob; inactive-monotone weight-refresh GEM closed; endogenous EmWeight `w(|β|)` one-step couple closed; one-step learned `(L,H,q)` / near-gap couple closed via `EmWeightLearnedGemCouple`; frozen-θ learned ECM Lip/contraction closed via `EmCoupleLearned`; joint adaptive `(β,θ)` still open).
 2. ~~Inhabit `ConcreteLearningRule` / `LearningConsistencyObligation`~~ **done** for ECME estimated scales (`DataDrivenLearning`); prove true-scale consistency via stricter estimation (`learnedWeight_meets_true_of_stricter_scales` + active-scale concentration).
 3. ~~Inhabit `InactiveGaussianLawGoal`~~ **done** (`InactiveGaussianLawGoal_holds`).
 4. ~~Prove `GaussianMaxExtremeValueGoal`~~ **done**; ~~universal/Bonferroni/βmin/C9a + iid centered EV inhabitation~~ **done** (`EndogenousSeparationGoalIndexed` under eventual `βmin>2tₙ`).

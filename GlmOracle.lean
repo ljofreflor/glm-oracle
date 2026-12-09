@@ -32,3 +32,8 @@ import GlmOracle.EndogenousSeparationGaussian
 import GlmOracle.DataDrivenScales
 import GlmOracle.DataDrivenLearning
 import GlmOracle.EmWeightNullGaussian
+import GlmOracle.EmWeightGemCouple
+import GlmOracle.EmWeightLearnedGemCouple
+import GlmOracle.EmCoupleLearned
+import GlmOracle.EmWeightNearGapGaussian
+import GlmOracle.EmWeightScaleLearnedGaussian

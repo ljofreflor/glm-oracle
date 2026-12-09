@@ -1,5 +1,49 @@
 # glm-oracle worklog
 
+## 2026-12-09 — continuous EM analytic bridge + frozen-θ EmCouple
+
+### Verified (lean-wiki)
+- `ContinuousMixedEM.continuousOn_mixedNorm_ne_zero` /
+  `continuousOn_log_mixedNorm` / `completeLogMixedCont` /
+  `integrableOn_log_mixedNorm_of_isCompact` /
+  `integrableOn_completeLogMixedCont_of_isCompact`
+- `finiteAtomMeasure` / `observedLogLikCont` /
+  `integral_exp_completeLog_finiteAtomMeasure` /
+  `observedLogLikCont_mono_of_finiteAtomMeasure`
+- Weighted Dirac: `weightedAtomMeasure` /
+  `meanLamMixed_eq_integral_fst` / `meanCMixed_eq_integral_snd` /
+  `observedLogLik_weighted_mono_of_intrinsicHardSoft` /
+  `observedLogLikCont_weighted_mono_of_intrinsicHardSoft`
+  (axioms: propext / Classical.choice / Quot.sound).
+
+### Verified (glm-oracle)
+- `EmCoupleLearned.mkNearGapCertificate_gap_eq` /
+  `emCoupleTwoPoint_learnNearGap_lipschitz` / `_is_contraction` /
+  `emCoupleTwoPoint_learnHyper_*`
+  (same axiom audit).
+- `EmWeightLearnedGemCouple` one-step learned GEM couple (prior turn).
+
+### Also verified
+- `EmpiricalBayesLearning.learnHyperCertificate` /
+  `_lindsay` / `_meets_estimated_scales` (support-2 Lindsay package).
+
+### Still open
+- General-measure continuous EM posterior mono; NPMLE consistency
+  (existence/recovery beyond Lindsay packaging); Winkler extreme support;
+  joint adaptive `(β,θ)` trajectories.
+
+## 2026-12-08 — learned `(L,H,q)` EmWeight–GEM couple
+
+### Verified
+- `EmWeightLearnedGemCouple.monotoneDeletionCertificate_learnHyper_softThreshold_couple`
+- `learnNearGapHyper` / `nearGapCertFromPilots` under `κ≥2`, `n t²≥2log2`
+- `monotoneDeletionCertificate_learnNearGap_softThreshold_couple`
+  (axioms: propext / Classical.choice / Quot.sound).
+
+### Still open
+- Continuous EM integrability / general-measure mono; NPMLE Lindsay;
+  Winkler extreme support; multi-step joint `(β,θ)` trajectories.
+
 ## 2026-12-08 — signal-dependent B̂ scales
 
 ### Verified
@@ -13,10 +57,6 @@
   (same axiom audit).
 - Dependent modules `EmWeightNearGapGaussian`, `EmWeightGemCouple`,
   `EmWeightScaleLearnedGaussian` rebuild clean.
-
-### Still open
-- Continuous EM integrability / general-measure mono; NPMLE Lindsay;
-  Winkler extreme support; learned `(L,H,q)` couple into EmWeight/GEM.
 
 ## 2026-12-08 — monotone thresholding EM iteration (continued)
 

@@ -258,19 +258,27 @@ Scale-learned fixed-shape EmWeight is inhabited
 (\texttt{emWeightConcentrationGoalInProb\_scaleLearned\_iid});
 \texttt{learnHyper\_eq\_univ\_of\_pilotMax\_le} and
 \texttt{ebConsistencyGoal\_holds} closed; NPMLE open.
-Signal-dependent $\widehat B$
-(active-pilot envelope closed:
+Signal-dependent $\widehat B$ closed
+(\texttt{estimatedActiveTarget},
+\texttt{learnedWeight\_meets\_true\_of\_scalesFromPilotsActive};
+active-pilot envelope
 \texttt{tendsto\_prob\_activePilotMin\_gt\_universal\_iid}).
 First soft-threshold pilot$\to$0 / softThreshold-under-separation GEM surplus
 closed (including frozen-weight multi-iterate, inactive-monotone weight refresh,
-and endogenous EmWeight $w(|\beta|)$ one-step couple);
+endogenous EmWeight $w(|\beta|)$ one-step couple, and one-step learned
+$(L,H,q)$ / near-gap couple via \texttt{EmWeightLearnedGemCouple};
+frozen-$\theta$ learned ECM Lip/contraction via \texttt{EmCoupleLearned});
 controlled-odds tilted EmWeight inhabited under $qH/L\le 1/4$;
 near-gap EmWeight closed in probability
 (\texttt{mkNearGapCertificate}, \texttt{\ldots\_nearGap\_iid}).
-Still open: large-$H$ \texttt{mkCertificate} EmWeight; signal-dependent
-$\widehat B$; learned $(L,H,q)$ coupling; continuous/general-measure exact
-observed EM mono; NPMLE consistency; full $(\beta,\theta)$ contractivity;
-Winkler extremes; general-measure $w'=-\mathrm{Var}$; nonlinear GLM score gaps.
+Finite/weighted-Dirac continuous EM mono closed
+(\texttt{observedLogLikCont\_mono\_of\_finiteAtomMeasure},
+\texttt{observedLogLikCont\_weighted\_mono\_of\_intrinsicHardSoft};
+E-step means as coordinate integrals).
+Still open: large-$H$ \texttt{mkCertificate} EmWeight;
+general-measure continuous EM posterior mono; NPMLE consistency;
+joint adaptive $(\beta,\theta)$ contractivity; Winkler extremes;
+general-measure $w'=-\mathrm{Var}$; nonlinear GLM score gaps.
 
 \section{Numerical checks (executed)}
 Orthogonal deletion identity and general-design Bregman identity hold to
