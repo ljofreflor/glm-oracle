@@ -11,6 +11,7 @@ import GlmOracle.OracleLearning
 import GlmOracle.PriorAsymptotics
 import GlmOracle.EmInvariant
 import GlmOracle.EmpiricalBayesLearning
+import GlmOracle.LearnOracleSupport
 import GlmOracle.EmFixedPoint
 import GlmOracle.BetaMin
 import GlmOracle.EmSupportIdentification

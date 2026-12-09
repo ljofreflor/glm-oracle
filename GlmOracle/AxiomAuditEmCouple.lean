@@ -2,3 +2,7 @@ import GlmOracle.EmCouple
 
 #print axioms GlmOracle.EmCouple.emCoupleTwoPoint_lipschitz
 #print axioms GlmOracle.EmCouple.emCoupleTwoPoint_is_contraction
+#print axioms GlmOracle.EmCouple.emCoupleTwoPoint_abs_eq_emCoord
+#print axioms GlmOracle.EmCouple.emCoordLip_lt_one_of_emCoupleLip_lt_one
+#print axioms GlmOracle.EmCouple.existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone
+#print axioms GlmOracle.EmCouple.truncatedConeFixedPointExistenceObligation_holds

@@ -1,5 +1,281 @@
 # glm-oracle worklog
 
+## 2026-12-09 — Path LearnOracleSupport: active coefficients without global contraction
+
+### Gate / RAM
+`LEAN_NUM_THREADS=1` sole builder. `lake env lean`, `:olean`, and `AxiomAuditLearnOracleSupport` each EXIT=0.
+
+### Scientific target
+For the same frozen active-`B̂` iterates, in the regime where `φ/√n →ₚ 0` is already verified, prove coefficient convergence or the CLT gap. Do not assume `(H−L)²/(4n) < 1`. Do not re-estimate `(L,H,q)` from `β^{(k)}`. Do not retry inactive `φ(0)` in the selection-margin ball.
+
+### Argument
+On `φ(|β|) < n|Z|` the frozen step is the pilot shifted by `φ(|β|)/n`, so `√n |β^{(k+1)}−Z| = φ(|β^{(k)}|)/√n` and `|√n(β^{(k)}−β⁰)−√n ω|` equals that distance. Under `|Z| ≥ 3t` and `φ(2t) ≤ n t`, every iterate stays on this branch. `φ` antitone makes the magnitudes antitone and at least `2t`, so the orbit from `Z` converges to a fixed point of `emCoefStep`. The already proved envelope on `φ/√n` transfers to both gaps, pathwise and in probability, under the same nonvanishing `βmin` and `log p = o(√n)` hypotheses. Separately, `√n ω_j` has law `gaussianReal 0 1` when `ω` is i.i.d. `N(0,1/n)`.
+
+### New theorems (`GlmOracle/LearnOracleSupport.lean`)
+- `abs_emCoefStep_sub_pilot`
+- `emCoefStep_eq_pilot_sub_of_nonneg` / `emCoefStep_eq_pilot_add_of_neg`
+- `emCoefIter_weight_lt_pilot` / `emCoefIter_abs_eq_sub` / `emCoefIter_abs_sub_pilot`
+- `emCoefIter_sqrt_sub_pilot`
+- `emCoefIter_abs_succ_le` / `emCoefIter_abs_antitone`
+- `emCoefIter_nonneg` / `emCoefIter_nonpos`
+- `emCoefIter_tendsto_fixedPoint`
+- `emCoefIter_sqrt_noise_gap`
+- `sqrt_coord_hasLaw_stdNormal`
+- `emIterate_active_sqrt_sub_pilot_le_envelope`
+- `emIterate_active_sqrt_error_sub_noise_le_envelope`
+- `emIterate_active_tendsto_fixedPoint_sqrt_le_envelope`
+- `tendsto_prob_active_emIter_sqrt_sub_pilot_zero_iid`
+- `tendsto_prob_active_emIter_sqrt_error_sub_noise_zero_iid`
+- `tendsto_prob_active_emIter_sqrt_sub_pilot_zero_of_betaMin_floor`
+- `tendsto_prob_active_emIter_sqrt_error_sub_noise_zero_of_betaMin_floor`
+
+### Compile / audit
+- `LEAN_NUM_THREADS=1 lake env lean GlmOracle/LearnOracleSupport.lean` — **EXIT=0**
+- `lake build GlmOracle.LearnOracleSupport:olean --fail-fast` — **EXIT=0**
+- `lake env lean GlmOracle/AxiomAuditLearnOracleSupport.lean` — **EXIT=0**
+
+### Axioms
+All 76 declarations in `AxiomAuditLearnOracleSupport.lean`: `{propext, Classical.choice, Quot.sound}` only. No `sorry` / `admit`. The successful audit followed one failed map of a Mathlib olean in the same session.
+
+### Blockers
+Goal **open**. `TendstoInDistribution` is not proved: the active-`B̂` certificate depends on the pilot through a finite active-set filter, and that map is not yet shown `AEMeasurable`. Uniqueness of the monotone fixed point is not claimed. Hyperparameters are not re-estimated from `β^{(k)}`. The inactive rate and full NPMLE remain open. No commit.
+
+## 2026-12-09 — Path LearnOracleSupport: active `φ/√n`
+
+### Gate / RAM
+No stray `lean`/`lake`. `LEAN_NUM_THREADS=1` sole builder. Deps already oleans.
+
+### Scientific target
+On the recovered active set, prove `φ(|β^{(k)}|)/√n →ₚ 0` for frozen-hyperparameter EM iterates, strictly stronger than the decision slab `φ ≤ n t`. Do not put inactive `φ(0)` back into the selection-margin ball of `φ(|Z|)`.
+
+### Argument
+`slab_div_sqrt_eq` is `(n t)/√n = √(2(1+δ) log(max(p,2)))`, independent of `n`. Universal `learnHyper` sets `L = B/2` with `B = n t`, and `twoPointWeight ≥ L`, so `φ(u)/√n` is at least half that constant at every real `u`. No sequence of EM iterates from that certificate tends to `0`.
+
+Active-`B̂` sets `L = B̂/2`. When the active pilot minimum `m` exceeds `t`, `B̂/√n = (t/m)·(n t)/√n`, strictly below the slab ratio. Under `βmin ≥ 4t` and `|ω| ≤ t`, the putative active set is the true support and `m ≥ 3t`, so every active iterate satisfies `B̂/(2√n) ≤ φ/√n ≤ B̂/√n` and `φ/√n ≤` one third of the slab ratio. That bound is still `Θ(√log p)`. The boundary `p = 2`, `β ≡ 4t`, `ω = 0` keeps `φ/√n ≥ √(2(1+δ) log 2)/8` at every iteration.
+
+A quantitative floor `0 < b`, `3t ≤ b`, `b + t ≤ βmin` gives `φ/√n ≤ 2(1+δ) log(max(p,2))/(b √n)` on every active iterate. If that envelope tends to `0`, the pilot-max event (`P → 1` for `δ > 0` and `p → ∞`) forces the supremum over active coordinates and all iteration indices to be eventually `≤ ε`. The special case is a nonvanishing floor `βmin ≥ b0 > 0`, `n → ∞`, `p → ∞`, and `log(max(p,2))/√n → 0`: take `b = b0/2`. Then `t → 0`, the floor hypotheses hold eventually, and the envelope is `(4(1+δ)/b0)·(log/√n) → 0`.
+
+This is the weight-side condition `√n · (φ/n) →ₚ 0`. It is not a coefficient CLT. `(H−L)²/(4n) < 1` is still false at oracle-scale `H`. `(L,H,q)` stay frozen at the initial pilot.
+
+### New theorems (`GlmOracle/LearnOracleSupport.lean`)
+- `slab_div_sqrt_eq`
+- `learnHyper_L_eq_half_slab` / `learnHyper_weight_div_sqrt_ge`
+- `not_tendsto_learnHyper_emIter_weight_div_sqrt_zero`
+- `learnHyperActiveCertificate_L_eq_half_target`
+- `estimatedActivePilotMin_ge_of_pilotError`
+- `emIterate_active_weight_le_estimatedActiveTarget`
+- `emIterate_active_weight_div_sqrt_sandwich`
+- `estimatedActiveTarget_div_sqrt_eq_slab_mul` / `estimatedActiveTarget_div_sqrt_lt_slab`
+- `emIterate_active_weight_div_sqrt_le_third_slab`
+- `emIterate_active_weight_div_sqrt_le_envelope`
+- `tendsto_prob_active_emIter_weight_div_sqrt_zero_iid`
+- `tendsto_prob_active_emIter_weight_div_sqrt_zero_of_betaMin_floor`
+- `not_tendsto_four_scale_activeBhat_emIter_weight_div_sqrt_zero`
+
+### Compile / audit
+- `LEAN_NUM_THREADS=1 lake env lean GlmOracle/LearnOracleSupport.lean` — **EXIT=0**
+- `lake build GlmOracle.LearnOracleSupport:olean --fail-fast` — **EXIT=0**
+- `lake env lean GlmOracle/AxiomAuditLearnOracleSupport.lean` — **EXIT=0**
+
+### Axioms
+All 55 audited decls, including the new ones: `{propext, Classical.choice, Quot.sound}` only. No `sorry` / `admit`.
+
+### Blockers
+Goal **open**. The coefficient CLT is not proved. Coefficient convergence is still blocked by oracle-scale `(H−L)²/(4n) < 1`. Hyperparameters are not re-estimated from `β^{(k)}`. Full NPMLE remains open. Inactive weights are large by design. No commit.
+
+## 2026-12-09 — Path LearnOracleSupport: all frozen-hyperparameter iterates
+
+### Gate / RAM
+No stray `lean`/`lake`. FreePhysicalMemory ≈1.09–1.69 GB. `LEAN_NUM_THREADS=1` sole builder. Deps already oleans.
+
+### Scientific target
+Keep later EM weights `φ(|β^{(k)}|)` on the side of the soft-threshold that recovers support, starting from `β⁽⁰⁾ = Z` with `(L,H,q)` frozen. The one-shot ball around `φ(|Z|)` is not an invariant for inactive coordinates.
+
+### Argument
+`βmin ≥ 4t` and `|ω| ≤ t` give `|Z| ≥ 3t` on the active set. Antitonicity and `φ(2t) ≤ n t` make each active shrinkage at most `t`, so `{|β| ≥ 2t}` is forward-invariant and every active weight stays in the selection-margin ball of `φ(|Z|)`. Inactive coordinates are zero from step 1 on, and `φ(0) ≥ φ(t) ≥ n|Z|`. Those two sides are the decision slab. A numeric witness (`n = L = q = Z = 1`, `H = 3`, using `exp 2 > 7`) shows `φ(0)` can exit the ball of `φ(|Z|)` while both weights still soft-threshold to zero. `(κ+1)t < βmin` yields `βmin ≥ 4t` only for `κ ≥ 3`.
+
+### New theorems (`GlmOracle/LearnOracleSupport.lean`)
+- `betaMin_ge_four_scale_of_kappaMargin`
+- `emCoefStep` / `emCoefIter` / `emCoefIter_zero` / `emCoefIter_succ`
+- `emCoefStep_abs_ge_two_scale` / `emCoefIter_abs_ge_two_scale`
+- `weight_mem_selectionMargin_of_active_scale` / `emIterate_active_mem_selectionMargin`
+- `emCoefIter_inactive_weight_ge`
+- `orthogonalMap_support_iff_of_decisionSlab`
+- `emIterate_support_iff_of_weightBounds_of_pilotError_betaMin`
+- `trueSupport_betaMin_emAllIter_of_learnHyper(_Active)_of_pilotError`
+- `trueSupport_betaMin_emAllIter_of_learnHyper_of_pilotError_of_kappaMargin`
+- `tendsto_prob_trueSupport_learnHyper(_Active)Certificate_betaMin_emAllIter_iid`
+- `tendsto_prob_trueSupport_learnHyperCertificate_betaMin_emAllIter_iid_of_kappaMargin`
+- `inactive_zero_weight_not_mem_selectionMargin_ball`
+
+### Compile / audit
+- `LEAN_NUM_THREADS=1 lake env lean GlmOracle/LearnOracleSupport.lean` — **EXIT=0**
+- `lake build GlmOracle.LearnOracleSupport:olean --fail-fast` — **EXIT=0** (olean 14:08)
+- `lake env lean GlmOracle/AxiomAuditLearnOracleSupport.lean` — **EXIT=0**
+
+### Axioms
+All audited decls, including the new ones: `{propext, Classical.choice, Quot.sound}` only. No `sorry` / `admit`.
+
+### Blockers
+Goal **open**. The slab bound `φ ≤ n t` does not give active normality: `√n · t = Θ(√log p)` does not tend to 0. Coefficient convergence is still blocked by oracle-scale `(H−L)²/(4n) < 1`. Hyperparameters are frozen at the initial pilot, not re-estimated from `β^{(k)}`. Full NPMLE remains open. No commit.
+
+## 2026-12-09 — Path LearnOracleSupport: nonempty support under βmin
+
+### Gate / RAM
+Killed lean/lake. FreePhysicalMemory ≈1.11–1.31 GB. `LEAN_NUM_THREADS=1` sole `lake env lean` (deps already oleans). No parallel lake.
+
+### Scientific target
+Lift the Lip-free MeetsScales / pilot-error argument from the null soft-threshold to nonempty `trueSupportEventRand` under βmin, reusing `EmWeightBetaMin` / near-gap margin comparisons, then a finite EM re-evaluation if the one-shot closed.
+
+### Argument
+`trueScalesUniversal` gives `κ n t ≤ φ(t)` and `φ(2t) ≤ n t`. On `|ωⱼ| ≤ t` with `Z = β⁰ + ω`:
+- inactive: antitone ⇒ `n|Z| ≤ φ(|Z|)`;
+- active: `βmin ≥ 3t` ⇒ `|Z| ≥ 2t` ⇒ `φ(|Z|) ≤ n t < n|Z|`.
+`learnHyper` / `learnHyperActive` meet those bounds pathwise on signal pilots via stricter scales (`κ₀ = κ`), without `pilotMax ≤ t`. The `EmWeightBetaMin` hypothesis `(κ+1)t < βmin` at `κ ≥ 2` implies `βmin ≥ 3t`. The near-gap threshold is strictly larger than `(κ+1)t`, so it implies the same bound; the Lip-free proof does not need the extra `(H−L)/n` slack. `learnNearGap` true-universal meeting stays restricted to `pilotMax ≤ t` and is not used on signal pilots.
+
+### New theorems (`GlmOracle/LearnOracleSupport.lean`)
+Pathwise:
+- `betaMin_ge_three_scale_of_kappaMargin`
+- `orthogonalMap_support_iff_of_weightBounds_of_pilotError_betaMin`
+- `trueSupport_betaMin_of_weightBounds_of_pilotError`
+- `trueSupport_betaMin_of_meetsScales_of_pilotError`
+- `trueSupport_betaMin_of_learnHyper_of_pilotError`
+- `trueSupport_betaMin_of_learnHyperActive_of_pilotError`
+- `trueSupport_betaMin_of_learnHyper_of_pilotError_of_kappaMargin`
+- `trueSupport_betaMin_stable_of_margin` (weights inside the one-shot selection margin keep the support)
+
+Two-step (init `β = Z`, weight re-evaluated at the first soft-threshold; `βmin ≥ 4t` keeps the shrunk active magnitude ≥ `2t`):
+- `emTwoStep_support_iff_of_weightBounds_of_pilotError_betaMin`
+- `trueSupport_betaMin_emTwoStep_of_learnHyper_of_pilotError`
+
+In-prob:
+- `tendsto_prob_trueSupport_learnHyperCertificate_betaMin_iid`
+- `tendsto_prob_trueSupport_learnHyperActiveCertificate_betaMin_iid`
+- `tendsto_prob_trueSupport_learnHyperCertificate_betaMin_iid_of_kappaMargin`
+
+### Compile / audit
+- `LEAN_NUM_THREADS=1 lake env lean GlmOracle/LearnOracleSupport.lean` — **EXIT=0**
+- `lake build GlmOracle.LearnOracleSupport:olean --fail-fast` — **EXIT=0** (olean 13:47)
+- `lake env lean GlmOracle/AxiomAuditLearnOracleSupport.lean` — **EXIT=0**
+
+### Axioms (all new decls, and the previous null decls)
+`{propext, Classical.choice, Quot.sound}` only. No `sorry` / `admit`.
+
+### Blockers
+Goal **open**. Next obligation: put later EM weights `φ(|β^{(k)}|)` inside the one-shot selection-margin ball (the `3t` margin does not keep `|β¹| ≥ 2t`; the two-step uses `4t` and stops at step 2). Oracle-scale `(H−L)²/(4n) < 1` still fails, so Banach transfer does not apply. Active normality and full NPMLE remain open. No commit.
+
+## 2026-12-09 — Path LearnOracleSupport: learning→null soft-threshold support
+
+### Gate / RAM
+Killed lean/lake. FreePhysicalMemory ≈**1.30–2.18 GB** (≥1.3). Path EB-style compile (not EmCouple window-free).
+
+### Scientific target
+Wire certificate / learned weights meeting true scales ⇒ EM/soft-threshold
+support / reference recovery in probability (learning→oracle gap half-step).
+
+### Strategy
+Lip-free path: `MeetsScales` inactive bound `A ≤ φ(t)` + antitone + pilotMax
+`|Zⱼ|≤t` + `κ≥1` ⇒ `n|Zⱼ| ≤ φ(|Zⱼ|)` ⇒ soft-threshold zeros under null.
+Bypasses large-H Popoviciu / `AdmissibleWeightRegion` obstruction
+(`EmWeightCertificateObstruction`).
+
+### New module `GlmOracle/LearnOracleSupport.lean`
+Pathwise:
+- `orthogonalMap_eq_zero_of_inactiveWeightBound_of_pilotMax`
+- `orthogonalMap_eq_zero_of_meetsScales_of_pilotMax`
+- `trueSupport_null_of_meetsScales_of_pilotMax`
+- `supportEq_univRef_of_meetsScales_of_pilotMax`
+- `trueSupport_null_of_learnNearGap_of_pilotMax`
+- `trueSupport_null_of_learnHyper_of_pilotMax`
+
+In-prob (wires `tendsto_prob_pilotMaxAbs_le_universal_iid` +
+`trueSupportEventRand` / `supportEqEvent`):
+- `tendsto_prob_trueSupport_learnNearGapCertificate_null_iid`
+- `tendsto_prob_trueSupport_learnNearGapCertificate_null_iid_of_nonneg_delta`
+- `tendsto_prob_trueSupport_learnHyperCertificate_null_iid`
+- `tendsto_prob_supportEq_learnNearGapCertificate_univRef_null_iid`
+
+### Compile / audit
+- `LEAN_NUM_THREADS=1 lake env lean GlmOracle/LearnOracleSupport.lean` — **EXIT=0**
+- `lake build GlmOracle.LearnOracleSupport:olean --fail-fast` — **green**
+- `lake env lean GlmOracle/AxiomAuditLearnOracleSupport.lean` — **EXIT=0**
+
+### Axioms (all ten decls)
+`{propext, Classical.choice, Quot.sound}` only.
+
+### Docs
+`FRONTIER.md` / `CONJECTURES.md` C1/C6d updated; `GlmOracle.lean` imports new module.
+Goal remains **open** (nonempty-support / βmin / active normality / EM iterates / full NPMLE).
+No commit.
+
+## 2026-12-09 — Path EmCoupleLearned: adaptive truncated-cone existence verified
+
+### Gate / RAM
+Killed lean/lake. Rebuilt missing `GlmOracle.EmCouple:olean` + `LeanWikiLib.Optimization.SparsityBudget.olean`. Gate FreePhysicalMemory ≈**1.82–1.97 GB** (≥1.8).
+
+### Proof fixes (compile errors)
+- Invalid Unicode binders `s★`/`hs★` → `sStar`/`hsStar`
+- `abs_sub_le` argument order for `prodAbs` triangle inequality
+- `Set.MapsTo` (bare `MapsTo` autoImplicit)
+- Pilot-collapse uniqueness: `rwa [hFeq]` (not `←`)
+- `Knn`/`K` coercion via `hKnn_coe` + `NNReal.coe_lt_one`
+
+### Compile / audit
+- `LEAN_NUM_THREADS=1 lake env lean GlmOracle/EmCoupleLearned.lean` — **EXIT=0**
+- `lake build GlmOracle.EmCoupleLearned:olean --fail-fast` — **EXIT=0**
+- `lake env lean GlmOracle/AxiomAuditEmCoupleLearned.lean` — **EXIT=0**
+
+### Axioms (all four)
+`{propext, Classical.choice, Quot.sound}` only:
+- `TruncatedConeCarrier.restrictMap_val`
+- `existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone_of_pilotMax_bound`
+- `existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone`
+- `adaptiveTruncatedConeFixedPointExistenceObligation_holds`
+
+### Blockers
+Full NPMLE/oracle transfer; window-free joint `(β,θ)`. No commit.
+
+## 2026-12-09 — Path EmCouple: frozen-θ truncated-cone existence verified
+
+### Gate / RAM
+Killed lean/lake. FreePhysicalMemory initially ≈**1.74 GB** (<1.8) → polled; threshold met at ≈**1.81 GB**. Post-compile peaks ≈1.90–2.01 GB.
+
+### Compile / audit
+- `LEAN_NUM_THREADS=1 lake env lean GlmOracle/EmCouple.lean` — **EXIT=0** (≈9–12 s)
+- `#print axioms` on four existence decls — **green** (std axioms only)
+- `AxiomAuditEmCouple.lean` stubs updated (import needs `:olean` for standalone; axioms printed via in-file audit during typecheck)
+
+### Axioms (all four)
+`{propext, Classical.choice, Quot.sound}` only:
+- `emCoupleTwoPoint_abs_eq_emCoord`
+- `emCoordLip_lt_one_of_emCoupleLip_lt_one`
+- `existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone`
+- `truncatedConeFixedPointExistenceObligation_holds`
+
+### Blockers
+~~Adaptive `EmCoupleLearned` cone-∃~~ **verified** (same day Path EmCoupleLearned); full NPMLE/oracle. No commit.
+
+## 2026-12-09 — Path EB: active-B̂ certificate + joint active envelope
+
+### Gate / RAM
+Killed lean/lake; polled ~15 min then again after OOM. Gate FreePhysicalMemory ≈**1.38 GB** (≥1.3, <1.8) → **Path EB** (EmCouple deferred). Build OOMs at ~0.25–1.0 GB; successful rebuild at ≈1.50–1.67 GB.
+
+### Compile / audit
+- `LEAN_NUM_THREADS=1 lake build GlmOracle.EmpiricalBayesLearning:olean --fail-fast` — **green**
+- `lake env lean GlmOracle/AxiomAuditEmpiricalBayesLearning.lean` — **EXIT=0**
+
+### New theorems (`GlmOracle/EmpiricalBayesLearning.lean`)
+- `learnHyperActiveCertificate` / `_meets_estimated_scales`
+- `learnHyperActiveCertificate_trueUniversal_weight_bounds` — packages `learnedWeight_meets_true_of_scalesFromPilotsActive`
+- `tendsto_prob_learnHyperActiveCertificate_trueUniversal_weight_bounds_iid_of_stricter`
+- `tendsto_prob_learnHyperActive_weight_bounds_and_activeEnvelope_iid` — joint weight-bounds ∧ `B̂ < B_univ` under βmin
+
+### Axioms
+All new decls: `{propext, Classical.choice, Quot.sound}` only.
+
+### Blockers
+EmCouple cone-∃ still **written-unverified** (≥2.5 GB preferred); selection consistency / active normality for EM outputs; full NPMLE. No commit.
+
 ## 2026-12-09 — Source-only: learnHyper→trueUniversal weight bridge
 
 ### Gate / RAM

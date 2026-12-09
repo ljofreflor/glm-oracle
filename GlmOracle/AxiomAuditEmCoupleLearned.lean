@@ -1,0 +1,6 @@
+import GlmOracle.EmCoupleLearned
+
+#print axioms GlmOracle.EmCoupleLearned.TruncatedConeCarrier.restrictMap_val
+#print axioms GlmOracle.EmCoupleLearned.existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone_of_pilotMax_bound
+#print axioms GlmOracle.EmCoupleLearned.existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone
+#print axioms GlmOracle.EmCoupleLearned.adaptiveTruncatedConeFixedPointExistenceObligation_holds

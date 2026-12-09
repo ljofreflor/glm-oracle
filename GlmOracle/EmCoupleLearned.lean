@@ -2330,51 +2330,51 @@ theorem emCoupleAdaptiveNearGapMap_iterate_prodAbs_fixedPoint_le
         (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) hκ)
       2 * sc.B ≤ A₀ ∧ A₀ ≤ sc.A ∧ sc.A ≤ Amax)
     (hK1 : adaptiveNearGapAWindowMajorant n δ κ pilotOf C A₀ Amax T hn hδ hκ < 1)
-    (s s★ : ℝ × ℝ) (hs : s ∈ truncatedCone T) (hs★ : s★ ∈ truncatedCone T)
-    (hs★fix :
+    (s sStar : ℝ × ℝ) (hs : s ∈ truncatedCone T) (hsStar : sStar ∈ truncatedCone T)
+    (hsStarfix :
       Function.IsFixedPt
-        (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu) s★)
+        (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu) sStar)
     (k : ℕ) :
     ∃ K, 0 ≤ K ∧ K < 1 ∧
       prodAbs
-          ((emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu)^[k] s) s★ ≤
-        K ^ k * prodAbs s s★ := by
+          ((emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu)^[k] s) sStar ≤
+        K ^ k * prodAbs s sStar := by
   obtain ⟨K, hK0, hKlt, hiter⟩ :=
     emCoupleAdaptiveNearGapMap_iterate_prodAbs_le_of_A_window_majorant
       n δ κ Z pilotOf C A₀ Amax T hn hδ hκ hu hC hT hZ hP hWin hK1
   refine ⟨K, hK0, hKlt, ?_⟩
   have hfixIter :
-      (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu)^[k] s★ = s★ := by
+      (emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu)^[k] sStar = sStar := by
     induction k with
     | zero => rfl
     | succ k ih =>
       rw [Function.iterate_succ_apply', ih]
-      exact hs★fix
-  simpa [hfixIter] using hiter s s★ hs hs★ k
+      exact hsStarfix
+  simpa [hfixIter] using hiter s sStar hs hsStar k
 
 /-! ## Adaptive truncated-cone fixed-point existence
 
-Already written (awaiting recompile/axiom-audit under the RAM gate):
+Verified 2026-12-09 (`lake env lean` + `AxiomAuditEmCoupleLearned`; std axioms):
 - cone invariance: `…_mapsTo_truncatedCone` / iterate membership
 - uniqueness: `…_eq_of_isFixedPt_of_A_window_majorant`
 - decay *assuming* a cone fixed point: `…_iterate_prodAbs_fixedPoint_le`
+- existence: `TruncatedConeCarrier` + Banach FP + obligation inhabitation
 
 Existence route (mirrors frozen-θ `existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone`,
-but Lip is only on the cone, so we Banach-lift on the `prodAbs` cone subtype rather
+but Lip is only on the cone, so we Banach-lift on the `prodAbs` cone carrier rather
 than via global 1D `emCoordTwoPoint`):
 1. Package `truncatedCone T` as a metric space with `dist := prodAbs`.
 2. Prove completeness by coordinate Cauchy sequences in `ℝ` + closed `[0,T]`.
-3. Restrict the adaptive map via `MapsTo`; A-window majorant ⇒ `ContractingWith K`.
+3. Restrict the adaptive map via `Set.MapsTo`; A-window majorant ⇒ `ContractingWith K`.
 4. Invoke `ContractingWith.fixedPoint`; uniqueness via the cone contraction lemma.
 
 Pilot-collapse special case: when every readout has `pilotMax ≤ t`, the adaptive
 map equals a frozen near-gap couple and existence reduces to
 `existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone`.
 
-Compile / `#print axioms` blocked while FreePhysicalMemory < 2.5 GB.
 -/
 
-open Topology Metric Filter Function
+open Topology Metric Filter Function Set
 open scoped NNReal
 
 /-- Carrier for Banach FP on the truncated cone under the `prodAbs` metric.
@@ -2392,10 +2392,11 @@ noncomputable instance metricSpace (T : ℝ) : MetricSpace (TruncatedConeCarrier
   dist x y := prodAbs x.val y.val
   dist_self x := by simp [prodAbs]
   dist_comm x y := by
-    simp [prodAbs, abs_sub_comm, add_comm]
+    simp [prodAbs, abs_sub_comm]
   dist_triangle x y z := by
-    have hβ := abs_sub_le x.val.1 z.val.1 y.val.1
-    have ht := abs_sub_le x.val.2 z.val.2 y.val.2
+    -- `abs_sub_le a b c` is `|a - c| ≤ |a - b| + |b - c|`.
+    have hβ := abs_sub_le x.val.1 y.val.1 z.val.1
+    have ht := abs_sub_le x.val.2 y.val.2 z.val.2
     simp only [prodAbs]
     linarith
   eq_of_dist_eq_zero {x y} hxy := by
@@ -2441,12 +2442,12 @@ noncomputable instance completeSpace (T : ℝ) : CompleteSpace (TruncatedConeCar
 
 /-- Restrict an ambient cone MapsTo map to the `prodAbs` carrier. -/
 noncomputable def restrictMap {T : ℝ} (F : ℝ × ℝ → ℝ × ℝ)
-    (hF : MapsTo F (truncatedCone T) (truncatedCone T)) :
+    (hF : Set.MapsTo F (truncatedCone T) (truncatedCone T)) :
     TruncatedConeCarrier T → TruncatedConeCarrier T :=
   fun x => ⟨F x.val, hF x.property⟩
 
 theorem restrictMap_val {T : ℝ} (F : ℝ × ℝ → ℝ × ℝ)
-    (hF : MapsTo F (truncatedCone T) (truncatedCone T))
+    (hF : Set.MapsTo F (truncatedCone T) (truncatedCone T))
     (x : TruncatedConeCarrier T) :
     (restrictMap F hF x).val = F x.val :=
   rfl
@@ -2513,7 +2514,7 @@ theorem existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone_of_
   · rw [hFeq]
     exact hsStar
   · intro y hy
-    exact hsUnique y (by rwa [← hFeq] at hy)
+    exact hsUnique y (by rwa [hFeq] at hy)
 
 /-- Unique truncated-cone fixed point of the adaptive near-gap ECM map under
 A-window majorant contraction `K₀ < 1`, `|Z| ≤ T`, and cone MapsTo. -/
@@ -2538,28 +2539,31 @@ theorem existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone
     emCoupleAdaptiveNearGapMap_is_contraction_of_A_window_uniform_forall_of_majorant
       n δ κ Z pilotOf C A₀ Amax T hn hδ hκ hu hC hT hP hWin hK1
   set F := emCoupleAdaptiveNearGapMap n δ κ Z pilotOf hn hδ hκ hu
-  have hF : MapsTo F (truncatedCone T) (truncatedCone T) :=
+  have hF : Set.MapsTo F (truncatedCone T) (truncatedCone T) :=
     emCoupleAdaptiveNearGapMap_mapsTo_truncatedCone n δ κ Z pilotOf T
       hn hδ hκ hu hZ
   set Fcone := TruncatedConeCarrier.restrictMap F hF
   set Knn : ℝ≥0 := ⟨K, hK0⟩
-  have hKnn1 : Knn < 1 := (NNReal.coe_lt_one).2 (by simpa [Knn] using hKlt)
+  have hKnn_coe : (Knn : ℝ) = K := rfl
+  have hKnn1 : Knn < 1 := by
+    rw [← NNReal.coe_lt_one, hKnn_coe]
+    exact hKlt
   have hCW : ContractingWith Knn Fcone := by
     refine ⟨hKnn1, LipschitzWith.of_dist_le_mul fun x y => ?_⟩
-    change prodAbs (F x.val) (F y.val) ≤ (Knn : ℝ) * prodAbs x.val y.val
     have h := hLip x.val y.val x.property.1 x.property.2 y.property.1 y.property.2
-    simpa [Knn, F, Fcone, TruncatedConeCarrier.restrictMap_val] using h
+    -- `dist` on the carrier is `prodAbs` of underlying points; `↑Knn = K`.
+    simpa [dist, Fcone, TruncatedConeCarrier.restrictMap_val, hKnn_coe] using h
   have h0mem : (0, 0) ∈ truncatedCone T := by
     change 0 ≤ (0 : ℝ) ∧ (0 : ℝ) ≤ T
     exact ⟨le_rfl, hT⟩
-  letI : Nonempty (TruncatedConeCarrier T) := ⟨⟨(0, 0), h0mem⟩⟩
+  let : Nonempty (TruncatedConeCarrier T) := ⟨⟨(0, 0), h0mem⟩⟩
   set xStar : TruncatedConeCarrier T := ContractingWith.fixedPoint Fcone hCW
   set sStar : ℝ × ℝ := xStar.val
   have hsfp : IsFixedPt F sStar := by
-    have hx : IsFixedPt Fcone xStar := ContractingWith.fixedPoint_isFixedPt hCW
-    -- `Fcone xStar = xStar` ⇒ `F sStar = sStar` after projecting `.val`.
-    have hxval : (Fcone xStar).val = xStar.val := congrArg TruncatedConeCarrier.val hx
-    simpa [sStar, Fcone, TruncatedConeCarrier.restrictMap_val] using hxval
+    have hx : Fcone xStar = xStar := ContractingWith.fixedPoint_isFixedPt hCW
+    change F sStar = sStar
+    simpa [sStar, Fcone, TruncatedConeCarrier.restrictMap_val] using
+      congrArg TruncatedConeCarrier.val hx
   have hscone : sStar ∈ truncatedCone T := xStar.property
   refine ⟨sStar, ⟨hscone, hsfp⟩, ?_⟩
   intro y hy
@@ -2568,7 +2572,7 @@ theorem existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone
       n δ κ Z pilotOf C A₀ Amax T hn hδ hκ hu hC hT hZ hP hWin hK1
       sStar y hscone hy.1 hsfp hy.2).symm
 
-/-- Statement form retained for frontier tracking; now inhabited (source-level). -/
+/-- Statement form retained for frontier tracking; inhabited and axiom-audited. -/
 def AdaptiveTruncatedConeFixedPointExistenceObligation
     {p : ℕ} [NeZero p]
     (n : ℕ) (δ κ Z : ℝ) (pilotOf : ℝ × ℝ → Fin p → ℝ)

@@ -795,6 +795,7 @@ theorem tendsto_prob_learnHyperActiveCertificate_trueUniversal_weight_bounds_iid
   rw [hEvent k, probReal_univ]
 
 open GlmOracle.EndogenousBetaMin
+open GlmOracle.EndogenousSeparationGaussian
 
 /-- Joint inactive/active learning→oracle half-step: under eventual βmin,
 the active-`B̂` certificate meets true-universal *weight* bounds **and**

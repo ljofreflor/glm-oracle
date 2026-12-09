@@ -14,11 +14,43 @@ Status: **open for the full prior–learning → oracle pair**. Closed subproble
   (compiled at `e21c41a`):
   `tendsto_prob_learnNearGapCertificate_meets_trueUniversal_iid`.
 
-**Precise remaining learning→oracle gap:** true-universal near-gap scale meeting
-is not selection consistency or active oracle normality. Still required:
-(i) full NPMLE consistency for arbitrary mixing laws (beyond near-gap/universal
-scales); (ii) transfer of learned weights into simultaneous admissible-region /
-support events for the actual EM/ECM output; (iii) active asymptotic normality.
+**Precise remaining learning→oracle gap:** true-universal scale meeting
+is not the full oracle. Closed half-steps (2026-12-09, Lip-free):
+null `MeetsScales`∧pilotMax ⇒ soft-threshold `trueSupport` / univRef
+`supportEq` in probability; nonempty support under noise pilot-error and
+`βmin ≥ 3t` ⇒ one-shot `trueSupportEventRand` in probability
+(`tendsto_prob_trueSupport_learnHyper(_Active)Certificate_betaMin_iid`),
+with a two-step weight re-evaluation at `βmin ≥ 4t`.
+**All frozen-hyperparameter iterates** from `β⁽⁰⁾ = Z` recover support at
+every finite step under `βmin ≥ 4t`
+(`tendsto_prob_trueSupport_learnHyper(_Active)Certificate_betaMin_emAllIter_iid`).
+Active `φ(|β^{(k)}|)` stays in the selection-margin ball of `φ(|Z|)`.
+Inactive `φ(0)` need not
+(`inactive_zero_weight_not_mem_selectionMargin_ball`); support uses the
+decision slab instead. `(κ+1)t < βmin` gives this iterate regime only for
+`κ ≥ 3`.
+**Active weight rate (2026-12-09):** universal `learnHyper` (`B = n t`,
+`L = B/2`) has `φ(u)/√n` bounded below by half the slab ratio at every
+magnitude, so no EM iterate tends to `0`
+(`not_tendsto_learnHyper_emIter_weight_div_sqrt_zero`). The margin
+`βmin ≥ 4t` only yields active-`B̂` ratios at most one third of the slab,
+and the boundary `β ≡ 4t` does not tend to `0`
+(`not_tendsto_four_scale_activeBhat_emIter_weight_div_sqrt_zero`).
+Under a nonvanishing floor `βmin ≥ b0 > 0`, `n → ∞`, `p → ∞`, and
+`log(max(p,2))/√n → 0`, every active iterate of the frozen active-`B̂`
+certificate satisfies `φ(|β^{(k)}|)/√n →ₚ 0`, uniformly in the iteration
+index (`tendsto_prob_active_emIter_weight_div_sqrt_zero_of_betaMin_floor`).
+**Active coefficients (2026-12-09):** for `k ≥ 1` the same floor transfers the
+weight rate by the identity `√n |β^{(k)}−Z| = φ(|β^{(k−1)}|)/√n`. Magnitudes from
+`|Z|` are antitone and at least `2t`, so the frozen orbit converges to a
+fixed point without `(H−L)²/(4n)<1`
+(`emCoefIter_tendsto_fixedPoint`). Both `√n |β^{(k)}−Z|` and
+`|√n(β^{(k)}−β⁰)−√n ω|` tend to `0` in probability, uniformly in the
+iteration and the active coordinate, and `√n ω_j` is exactly `N(0,1)`
+(`sqrt_coord_hasLaw_stdNormal`). Still required: (i) full NPMLE consistency
+for arbitrary mixing laws; (ii) `TendstoInDistribution` packaging of this
+`o_p(1)` gap (the certificate is data-dependent); (iii) re-learning
+`(L,H,q)` along the path. Uniqueness of the fixed point is not claimed.
 Gamma is benchmark only.
 
 ## C1a. Finite-sample inverse feasibility (proved)
@@ -52,9 +84,14 @@ moment-image Carathéodory ≤3
 scales; in-prob true-universal meeting under iid null pilots **proved**
 (`tendsto_prob_learnNearGapCertificate_meets_trueUniversal_iid`, HEAD `e21c41a`).
 **Still open:** full NPMLE consistency for arbitrary mixing; boundary attainment
-at infinite rates; misspecification; and the learning→oracle transfer in C1
-(support consistency + active normality). Winkler extreme-point theorem for
-measures remains **open** (PDF blocked).
+at infinite rates; misspecification; and the rest of the learning→oracle
+transfer in C1 (`TendstoInDistribution` of the active iterates, and
+re-learned hyperparameters; one-shot null / `βmin ≥ 3t` support,
+frozen-`(L,H,q)` iterates at `βmin ≥ 4t`, active-`B̂` `φ/√n →ₚ 0`,
+pathwise convergence of the orbit from `Z` without a global contraction,
+and the `o_p(1)` gap `|√n(β^{(k)}−β⁰)−√n ω|` under nonvanishing `βmin`
+with `log p = o(√n)` are closed in `LearnOracleSupport`). Winkler
+extreme-point theorem for measures remains **open** (PDF blocked).
 
 ## C2. Candidate dimensionality learning window
 
@@ -88,7 +125,20 @@ $$
 $$
 These must be derived from $(\mathcal P,T)$, not imposed externally.
 
-Status: **open** (fixed-$p$ analogue partially bridged via Johnson C.2 in LeanWiki).
+Status: **partial**. The active half
+`max_{j ∈ S} φ(|β^{(k)}_j|)/√n →ₚ 0` is verified for frozen active-`B̂`
+iterates when `βmin ≥ b0 > 0`, `n → ∞`, `p → ∞`, `δ > 0`, and
+`log(max(p,2))/√n → 0`
+(`tendsto_prob_active_emIter_weight_div_sqrt_zero_of_betaMin_floor`),
+uniformly in the iteration index. Universal `learnHyper` fails that limit
+at every magnitude. `βmin ≥ 4t` alone fails it
+(`not_tendsto_four_scale_activeBhat_emIter_weight_div_sqrt_zero`).
+The same identity moves that rate onto the coefficients:
+`√n |β^{(k)}−Z| →ₚ 0` and `|√n(β^{(k)}−β⁰)−√n ω| →ₚ 0`
+(`tendsto_prob_active_emIter_sqrt_error_sub_noise_zero_of_betaMin_floor`).
+The inactive half
+`min_{j ∉ S} λ̂_{n,j} / √(n log p_n) →ₚ ∞` is open. Fixed-`p` Johnson C.2
+in LeanWiki does not supply the high-dimensional inactive rate.
 
 ## C6. Endogenous freezing and oracle transfer
 
@@ -126,10 +176,23 @@ Gaussian inhabitations are **proved**
 `emWeightConcentrationGoalInProb_dataDep_iid`;
 `emWeightConcentrationGoalInProb_twoPoint_iid` under `noiseScaleFitsLip`).
 Near-gap / scale-learned EmWeight inhabitations and true-universal near-gap
-meeting close *pieces* of concentration; they do **not** close C6d’s full
-oracle transfer for a general learned mixer. Remaining learning→oracle gap:
-admissible-region / support events for the actual learned EM/ECM output, then
-active normality. Pathwise `EmWeightConcentrationGoal` is over-strong for
+meeting close *pieces* of concentration. `LearnOracleSupport` now also
+closes one-shot soft-threshold `trueSupport` for the empty support and,
+under `βmin ≥ 3t`, for nonempty support (`learnHyper` / active-`B̂`
+certificates), plus a two-step re-evaluation at `βmin ≥ 4t`, plus
+every frozen-`(L,H,q)` iterate from `β⁽⁰⁾ = Z` at that same margin
+(`emIterate_support_iff_of_weightBounds_of_pilotError_betaMin`). They do
+**not** close C6d’s full oracle transfer for a general learned mixer.
+The decision slab only controls `φ ≤ n t`, and `√n · t` does not tend to 0.
+The active weight rate `φ(|β^{(k)}|)/√n →ₚ 0` is verified for the frozen
+active-`B̂` certificate when `βmin` is bounded below by a positive constant
+and `log p = o(√n)` with `p → ∞`. For `k ≥ 1` that rate is the coefficient gap:
+`|√n(β^{(k)}−β⁰)−√n ω| = φ(|β^{(k−1)}|)/√n →ₚ 0`, and `√n ω_j` has law
+`gaussianReal 0 1`. `TendstoInDistribution` of the data-dependent iterate
+is not yet packaged. Re-estimating `(L,H,q)` from later coefficients is
+also open. The selection-margin ball around `φ(|Z|)`
+contains the active iterate weights and does not contain every inactive
+`φ(0)`. Pathwise `EmWeightConcentrationGoal` is over-strong for
 unbounded Gaussian pilots (P0 correction). Soft-threshold support equality with
 an arbitrary reference is **not** oracle recovery of `Sₙ`. Fixed-`Z`
 algorithmic path closed by
@@ -145,13 +208,23 @@ with constant `(H−L)²/(2n)` (`EmCouple`). Adaptive near-gap A-window majorant
 contraction / cone MapsTo / uniqueness-and-decay *assuming* a cone fixed point
 were compiled before dirty cone-existence edits (`e21c41a` lineage;
 `adaptiveNearGapAWindowMajorant`, truncated-cone helpers).
-**Written-unverified (dirty working tree; not axiom-clean):** frozen-θ
-`existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone` /
-`truncatedConeFixedPointExistenceObligation_holds` and adaptive
+**Verified (2026-12-09; `lake env lean` + `#print axioms`):** frozen-θ
+`emCoupleTwoPoint_abs_eq_emCoord`, `emCoordLip_lt_one_of_emCoupleLip_lt_one`,
+`existsUnique_emCoupleTwoPoint_fixedPoint_mem_truncatedCone`,
+`truncatedConeFixedPointExistenceObligation_holds` (std axioms only).
+**Verified (2026-12-09 Path EmCoupleLearned):** adaptive
 `existsUnique_emCoupleAdaptiveNearGapMap_fixedPoint_mem_truncatedCone` /
-`adaptiveTruncatedConeFixedPointExistenceObligation_holds` — Lean source only;
-no successful recompile / `#print axioms` under RAM OOM. Do not treat these as
-verified. Full learned `(β,θ)` with `θ=(L,H,q)` window-free Lip remains **open**.
+`_of_pilotMax_bound` /
+`adaptiveTruncatedConeFixedPointExistenceObligation_holds`
+(`AxiomAuditEmCoupleLearned`; std axioms only).
+Full learned `(β,θ)` with `θ=(L,H,q)` window-free Lip remains **open**.
+Support recovery for the frozen coordinate iteration under `βmin ≥ 4t` does
+not use this contraction (`LearnOracleSupport.emIterate_support_iff_of_weightBounds_of_pilotError_betaMin`).
+Convergence of the orbit started at the pilot does not use it either:
+magnitudes are antitone and bounded below, so
+`emCoefIter_tendsto_fixedPoint` produces a fixed point without
+`(H−L)²/(4n)<1`. Uniqueness of that fixed point is not claimed, and the
+Banach route remains unavailable at oracle-scale `H`.
 The global Lipschitz bound is sufficient only; it can conflict with oracle-scale
 rate gaps. Local contraction using tilted variance and inactive KKT slack is an
 open extension.

@@ -102,6 +102,53 @@ Agreement of two soft-threshold supports is not selection consistency for
 contradiction marker. Replaced by precise uninhabited Props
 (`InactiveGaussianLawGoal`, indexed `EndogenousSeparationGoal`).
 
+## Putting every EM weight in the selection-margin ball of `φ(|Z|)`
+
+`support_stable_of_margin` keeps the soft-threshold decision when
+`|λ̂ − φ(|Z|)|` is strictly below `selectionMargin`. Active iterates under
+`βmin ≥ 4t` do land in that ball
+(`emIterate_active_mem_selectionMargin`). Inactive re-evaluation at `0`
+need not: `φ(0) − φ(|Z|)` can exceed `φ(|Z|) − n|Z|` while both weights
+still zero the coordinate. Witness
+`inactive_zero_weight_not_mem_selectionMargin_ball` (`n = L = q = Z = 1`,
+`H = 3`). Support of later iterates is the decision slab
+(inactive `λ ≥ n|Z|`, active `λ ≤ n t`), not ball membership for every
+coordinate.
+
+## Reading `φ/√n → 0` off the decision slab or off `βmin ≥ 4t`
+
+The slab `φ ≤ n t` divides by `√n` to `√(2(1+δ) log(max(p,2)))`
+(`slab_div_sqrt_eq`), which does not tend to `0`. Universal `learnHyper`
+sets `L = B/2` with that same `B = n t`, so `φ(u)/√n` is bounded below by
+half the slab ratio at every magnitude
+(`not_tendsto_learnHyper_emIter_weight_div_sqrt_zero`). Active-`B̂` under
+only `βmin ≥ 4t` improves the ratio by at most a factor `1/3`
+(`emIterate_active_weight_div_sqrt_le_third_slab`). The boundary
+`p = 2`, `β ≡ 4t`, `ω = 0` stays at least `√(2(1+δ) log 2)/8`
+(`not_tendsto_four_scale_activeBhat_emIter_weight_div_sqrt_zero`).
+The limit that does hold is the envelope
+`2(1+δ) log(max(p,2))/(b √n)` for a floor `b` with `3t ≤ b` and
+`b + t ≤ βmin`, in particular nonvanishing `βmin` and `log p = o(√n)`
+with `p → ∞`. Do not retry inactive `φ(0)` inside the selection-margin
+ball of `φ(|Z|)`.
+
+## Global Lipschitz `(H−L)²/(4n) < 1` as the route to active-coefficient convergence
+
+`EmContractivity.tendsto_emCoord_iterate` needs that constant strictly below
+`1`. At oracle-scale `H` the constant need not be below `1`, so the Banach
+argument does not apply to these frozen active-`B̂` iterates. The orbit
+initialized at the pilot is a different object: on the branch
+`φ(|β|) < n|Z|`, the step is `Z` minus the shrinkage `φ(|β|)/n`, `φ` is
+antitone, and `{|β| ≥ 2t}` is forward-invariant when `|Z| ≥ 3t` and
+`φ(2t) ≤ n t`. Magnitudes are therefore antitone and bounded below, and
+`emCoefIter_tendsto_fixedPoint` converges without the global Lipschitz
+hypothesis. Do not retry the Banach fixed-point argument for this orbit.
+Do not re-estimate `(L,H,q)` from `β^{(k)}` in order to force the constant
+below `1`. Uniqueness of the limit is not part of the monotone argument.
+Do not put inactive `φ(0)` back into the selection-margin ball of `φ(|Z|)`.
+`TendstoInDistribution` is still open, and the obstruction is measurability
+of the data-dependent active-`B̂` certificate, not the `o_p(1)` gap.
+
 ## Deterministic `Tendsto` as `→ₚ`
 
 `ExtremeValueMarker` is a real-sequence limit. Probabilistic EV requires
