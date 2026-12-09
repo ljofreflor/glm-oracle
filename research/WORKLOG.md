@@ -17,8 +17,11 @@ Close two-point `g=KL` and refined majorant identities; connect to intrinsic thr
 ### Axioms
 Audited ActivationCost + RefinedMajorant: `{propext, Classical.choice, Quot.sound}` only.
 
+### glm-oracle JointActiveL2 (committed `bd05ddf`)
+Deterministic `√n ‖v‖₂ ≤ √s δ` from coordinate `√n |v_j| ≤ δ`. Ready to attach to existing uniform active gap events; multivariate Slutsky/stopping still open.
+
 ### Remaining
-Joint glm packaging of `Fin s` CLT + stopping; authentic `J_n` rates; recalibrated two-step support lock; entropic transfer; nonparametric existence.
+In-prob joint packaging + stopping; authentic `J_n` rates; recalibrated two-step support lock; entropic transfer; nonparametric existence.
 
 ### Classification
 Calibrated active-`B̂` results remain **calibrated-prior oracle**, not NPMLE. Authentic marginal MAP still open.
