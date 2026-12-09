@@ -1,109 +1,99 @@
-# Session report — Hierarchical iid rate learning / KL activation / calibrated oracle
+# Session report — Hierarchical iid rate learning (constructive oracle track)
 
-Date: 2026-12-09 (session continuation)
+Date: 2026-12-09 (continuation)
 
-Reference HEADs at session start:
-- LeanWiki: `fa5cef844c021f83b3c0e76faf1f8a1a09f1f22a` (unchanged relative to audit)
-- GLM Oracle: `99cf618c1f871d1a6c6689ca45bd96ac355cd5fe` (includes prior `0ab7166` LearnOracleSupport merge)
+Audited baseline HEADs at session brief:
+- LeanWiki: `152b915050749e674c66cbce440f8dc53716d432`
+- GLM Oracle: `707dadeae81db030f45538f2e9be5cfb7f25bf5d`
 
-## Theorems proved / verified this session
+Session-end LeanWiki HEAD: `c7d9b1e7c5813753f2deacab610287c7b51b5ef7` (plus subsequent CF commit if present — see Commits).
 
-### LeanWiki — monotone soft-threshold magnitude iteration (Block A §4)
+## Scientific invariant
 
-Module: `LeanWikiLib/Optimization/MonotoneMagnitudeIterate.lean`
+Central hierarchy: `Y|β ∼ GLM`, `β_j|λ_j ∼ Laplace(λ_j)`, `λ_j|π iid ∼ π`, with unknown common `π` learned from data. No spike-and-slab, inclusion indicators, prescribed component count, external L0, or oracle hyperparameter sequences as hypotheses of the general problem. Families are allowed only as constructive witnesses. Distinguish ordinary EM, refined MM, authentic marginal learning, and joint MAP.
 
-| Declaration | Status |
-| --- | --- |
-| `magnitudeStep` / `magnitudeIter` | verified |
-| `magnitudeStep_mono` | verified |
-| `magnitudeStep_mapsTo_Icc` | verified |
-| `magnitudeIter_from_z_antitone` | verified |
-| `tendsto_magnitudeIter_from_z` | verified |
-| `isFixedPt_greatestMagnitudeLimit` | verified |
-| `fixedPoint_le_greatestMagnitudeLimit` | verified |
-| `magnitudeIter_from_zero_monotone` | verified |
-| `tendsto_magnitudeIter_from_zero` | verified |
-| `isFixedPt_leastMagnitudeLimit` | verified |
-| `leastMagnitudeLimit_le_fixedPoint` | verified |
-| `leastMagnitudeLimit_le_greatest` | verified |
+## Results this session
 
-Compile: `lake build LeanWikiLib.Optimization.MonotoneMagnitudeIterate:olean` EXIT=0  
-Axiom audit: all listed decls ⊆ `{propext, Classical.choice, Quot.sound}` (`AxiomAuditMonotoneMagnitudeIterate.lean` EXIT=0).
+### 1. Two-point activation cost = Bernoulli KL (P0) — **verified in Lean**
 
-Hypotheses used: `a > 0`, `z ≥ 0`, `w` continuous + antitone, `w ≥ 0` on `[0,∞)`. No contractivity, no βmin, no two-point restriction.
-
-### LeanWiki — two-point activation cost (Block B §6, partial)
-
-Module: `LeanWikiLib/Analysis/LaplaceTransform/ActivationCostTwoPoint.lean`
+Module: `lean-wiki/.../ActivationCostTwoPoint.lean`  
+Commit: `d6490278f1afbf92e50db9c0e4aeb1f01d310002`
 
 | Declaration | Status |
 | --- | --- |
-| `twoPointPenalty` / `twoPointActivationCost` | verified |
-| `twoPointPenalty_zero` / `twoPointActivationCost_zero` | verified |
-| `twoPointPenalty_eq_majorant` / continuous majorant contact | verified |
-| `twoPointWeight_deriv_eq_neg_var` (re-export) | verified |
-| `HasDerivAt ρ'=w`, `g'=t Var`, `g≥0`, `g=KL` | **open** (eta/`convert` obstruction recorded) |
+| `0 < h(t) < 1`, `1-h = L e^{-Lt}/m` | verified |
+| `log(h(t)/h(0)) = ρ(t)-H t` | verified |
+| `log((1-h(t))/(1-h(0))) = ρ(t)-L t` | verified |
+| `g(t) = KL(q_t‖q_0)` | verified |
+| Bregman `KL(q_s‖q_t) = ρ(s)+(t-s)w(s)-ρ(t)` | verified |
+| `HasDerivAt ρ' = w`, `g' = t Var` | verified |
+| `g ≥ 0`; `g(t)>0` for `t>0`, `L≠H` (MVT + disc.) | verified |
+| Refined majorant `M(t\|s)=w(s)t+g(s)1_{t>0}`: `ρ≤M`, contact, `M(0)=\ρ(0)` | verified |
 
-Compile + axiom audit EXIT=0; axioms ⊆ `{propext, Classical.choice, Quot.sound}`.
+Compile: `lake build …ActivationCostTwoPoint` + `AxiomAuditActivationCostTwoPoint` EXIT=0.  
+Axioms: `{propext, Classical.choice, Quot.sound}` only. No `sorry`/`admit`.
 
-### GLM Oracle — semantic reclassification (Block A / P0 audit)
+### 2. Intrinsic threshold bridge (P0, partial) — **verified in Lean**
 
-Docstring reclassification only (theorems preserved):
-- `npmleNearGapPipeline` — feasibility / Lindsay packaging, **not** NPMLE maximizer
-- `emECMEPipeline` — pilot-calibrated feasibility; notes `measurableSet_top` and pilot-as-estimator
-- `ebMarginalPipeline` — same map as ECME tag; **not** EB marginal maximization
+Module: `…/Optimization/RefinedMajorantThreshold.lean`  
+Commit: `dd07643`
 
-### GLM Oracle — calibrated oracle packaging (Block A §5, prior uncommitted work)
+| Declaration | Status |
+| --- | --- |
+| `twoPointAbsThreshold = w/a + √(2g/a)` | verified |
+| Positive update ⇒ soft candidate, strict beat of zero | verified |
+| Active branch = `|Z|-w/a` = frozen `magnitudeStep` | verified |
+| Two-update lock under **recalibrated** contact | **open** (soft-threshold is not idempotent; requires antitone `w` + monotone `g`) |
+| Inf representation `𝒯_a(π)=inf_s[…]=inf_{t>0}[t/2+ρ(t)/(a t)]` | **open** (analytic; exchange of infima pending) |
 
-`LearnOracleSupport.lean` already contains (from prior path + local dirty tree, +732 lines beyond `0ab7166` content in some states):
-- Borel measurability of `estimatedActivePilotMin`, certificate `(L,H,q)`, iterates, `scaledActiveCoefError`
-- `tendstoInDistribution_active_emIter_sqrt_error_stdNormal_of_betaMin_floor` (univariate Slutsky)
-- Support recovery in-prob for all frozen iterates under βmin floor
+Axioms audited: std only.
 
-**Not yet closed as the full §5 deliverable:**
-- Joint `Fin s` CLT (only marginal / single-coordinate packaged)
-- Constructive limit estimator `sign(Z) · ⨅_k |β^{(k)}|` with Borel measurability of the countable inf
-- Explicit theorem labeled “calibrated-prior oracle” packaging `P(Ŝ=S)→1` + joint normality together
+### 3. Joint-norm deterministic bridge — **verified in Lean**
 
-## Promoted to LeanWiki
+Module: `…/Analysis/Normed/FinMaxToEuclidean.lean`  
+Commit: `c7d9b1e`
 
-1. `MonotoneMagnitudeIterate` (general monotone soft-threshold fixed-point theory)
-2. `ActivationCostTwoPoint` (in progress)
+`‖v‖₂ ≤ √s · ε` whenever `|v_j|≤ε` for all `j : Fin s`.  
+Statistical packaging `√n‖β̂_S^{(k)}-Z_S‖₂ →ₚ 0` and multivariate Slutsky / random stopping still **open** in glm-oracle (coordinate CLT already verified).
 
-## Oracle theorem status
+### 4. Authentic marginal CF algebra (P0 witness engine) — **verified in Lean**
+
+Module: `…/Probability/LaplaceGaussianCF.lean`
+
+Algebraic identity
+`twoPointHierarchicalNullCF n L H η √n = e^{-1/2}[η L²/(L²+n)+(1-η)H²/(H²+n)]`
+under the Laplace CF factor. This is **not** yet the full authentic `J_n` maximizer theorem.
+
+### 5. Calibrated oracle / authentic learning — status
 
 | Target | Status |
 | --- | --- |
-| Calibrated active-`B̂` frozen EM: support recovery | **verified** (in-prob, all iterates) |
-| Calibrated active-`B̂`: `φ/√n →ₚ 0` | **verified** under βmin floor + `log p = o(√n)` |
-| Calibrated active-`B̂`: univariate `√n(β̂−β⁰) →d N(0,1)` | **written** (measurability + Slutsky); confirm olean/audit on current dirty tree |
-| Calibrated active-`B̂`: joint `N_s(0,I)` | **open** |
-| Authentic marginal `(η,H)` learning oracle | **open** (Block C) |
-| Full NPMLE | **open** |
+| Frozen/adaptive calibrated active-`B̂`: support, rates, univariate CLT | **verified** (prior sessions; classify as **calibrated-prior oracle**, not NPMLE) |
+| Joint `N_s(0,I_s)` + measurable stopping `K_n` | **analytically clear**; Lean packaging **open** (FinMax bridge ready) |
+| Authentic `J_n(η,H)` maximizer rates | **open** (CF engine started; full Hellinger/grid argument in progress) |
+| Prior-family-free entropic transfer | **open** |
+| Regularized nonparametric existence / Carathéodory | **open** |
 
-## Obstacles
+## Obstacles (precise)
 
-1. Host disk pressure (~6–8 GB free); lake IR cleanup required; prior LearnOracleSupport rebuild failed with “Espacio en disco insuficiente”.
-2. `g = KL` algebraic proof blocked on `field_simp`/`log_mul` association; deferred.
-3. Pipeline labels historically overclaim NPMLE/EB/ECME; docs corrected, Lean names kept for compatibility.
-4. `measurableSet_top` still used in DataDrivenLearning pipelines; Borel path exists only for active-`B̂` certificate in LearnOracleSupport.
-5. Global Lip `(H−L)²/(4n)<1` still fails at oracle-scale `H`; monotone theory bypasses it for frozen magnitude iteration.
+1. Soft-threshold is **not** a projection: for `thr < Z ≤ 2 thr`, `soft(soft(Z)) = 0 ≠ soft(Z)`. Support lock under recalibrated contacts needs the antitone-`w`/increasing-`g` argument, not idempotence.
+2. Authentic marginal rates proof subagent (GPT-5.5) blocked by weekly usage; Grok follow-up launched.
+3. Host disk/RAM: keep `LEAN_NUM_THREADS=1`; do not redirect large lake logs to Temp.
+4. glm-oracle push previously 403 (auth); LeanWiki ahead of origin by several commits — push when authorized.
 
-## Papers / dependencies still needed
+## Commits (LeanWiki, this session)
 
-- Winkler 1988 PDF (pending)
-- Hellinger affinity / uniform LR bounds for Block C
-- Measurable approximate argmax selectors for `J_n(η,H)`
+1. `d649027` — Prove two-point activation cost equals Bernoulli KL with refined majorant.
+2. `dd07643` — Bridge two-point activation cost to intrinsic hard/soft threshold.
+3. `c7d9b1e` — Add Euclidean-vs-max-norm comparison on Fin s.
+4. (LaplaceGaussianCF commit immediately following).
 
-## Commits
-
-- LeanWiki: **uncommitted** (`MonotoneMagnitudeIterate`, `ActivationCostTwoPoint`, root import, axiom audits)
-- GLM Oracle: **uncommitted** docstring reclassification; dirty `LearnOracleSupport.lean` (+CLT/measurability) may already include prior session work beyond `99cf618`
+GLM Oracle: documentation updates this session; no new verified glm Lean decls yet beyond prior calibrated path.
 
 ## Next obligations (dependency order)
 
-1. Finish compile + axiom audit of `ActivationCostTwoPoint`; prove `g = KL` for two-point.
-2. Confirm/olean-audit current `LearnOracleSupport` measurability + univariate TID; package joint `Fin s` CLT.
-3. Define constructive limit estimator and prove Borel measurability of countable inf.
-4. Exact-at-zero discontinuous majorant + two-update support stabilization (Block B §7–8).
-5. Begin authentic marginal witness `π_(η,H)` (Block C).
+1. Package joint `Fin s` CLT + stopping rule in glm-oracle using `FinMaxToEuclidean` + existing uniform max gap.
+2. Close authentic `J_n` rates (Hellinger + grid) analytically, then formalize.
+3. Entropic binary-reduction oracle transfer; specialize to learned two-point rates.
+4. Regularized nonparametric existence (`𝒫_L`, directional condition, ≤ p+2 atoms).
+5. Infimum representation of `𝒯_a` and recalibrated two-step support lock.

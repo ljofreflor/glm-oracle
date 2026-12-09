@@ -1,5 +1,28 @@
 # glm-oracle worklog
 
+## 2026-12-09 — Path KL / refined majorant / joint bridge / authentic CF
+
+### Gate / RAM
+`LEAN_NUM_THREADS=1`. LeanWiki builds only this path (no large glm rebuild). Disk adequate for targeted `lake env lean`.
+
+### Scientific target
+Close two-point `g=KL` and refined majorant identities; connect to intrinsic threshold; prepare joint `Fin s` normality and authentic marginal learning (constructive, not impossibility).
+
+### LeanWiki closures (committed)
+- `ActivationCostTwoPoint`: `g=KL`, Bregman, `ρ'=w`, `g'=tVar`, `g≥0`, strict positivity (`L≠H`), refined majorant `M(t|s)=w(s)t+g(s)1_{t>0}` — commit `d649027`.
+- `RefinedMajorantThreshold`: frozen-contact hard/soft map, positive-update beat-zero, `magnitudeStep` interface — commit `dd07643`.
+- `FinMaxToEuclidean`: `‖v‖₂ ≤ √s·ε` under coordinate abs bounds — commit `c7d9b1e`.
+- `LaplaceGaussianCF`: algebraic `√n` cosine-moment factorization for two-point hierarchical null — commit `362a900`.
+
+### Axioms
+Audited ActivationCost + RefinedMajorant: `{propext, Classical.choice, Quot.sound}` only.
+
+### Remaining
+Joint glm packaging of `Fin s` CLT + stopping; authentic `J_n` rates; recalibrated two-step support lock; entropic transfer; nonparametric existence.
+
+### Classification
+Calibrated active-`B̂` results remain **calibrated-prior oracle**, not NPMLE. Authentic marginal MAP still open.
+
 ## 2026-12-09 — Path LearnOracleAdaptiveLimit: Borel orbit and adaptive coordinate CLT
 
 ### Gate / RAM

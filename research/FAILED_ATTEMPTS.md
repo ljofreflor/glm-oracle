@@ -1,5 +1,20 @@
 # Failed attempts and precise obstructions
 
+## Soft-threshold idempotence as support lock (2026-12-09)
+
+Attempt: prove support lock by claiming `softThreshold` is a projection
+(`soft(soft(Z))=soft(Z)`). Obstruction: for `thr < Z ≤ 2 thr`,
+`soft(Z)=Z-thr ∈ (0,thr]` and `soft(soft(Z))=0`. Correct lock under frozen
+`(w,g)` is trivial replay of the same pilot map; under recalibrated contact it
+needs antitone `w` and increasing `g` (or MM monotonicity), not soft
+idempotence.
+
+## GPT-5.5 weekly limit blocking authentic-rate subagent (2026-12-09)
+
+Analytical rates proof for authentic `J_n(η,H)` delegated to GPT-5.5 hit weekly
+usage. Obstruction is infrastructural, not mathematical. Grok follow-up used;
+CF algebra formalized independently in LeanWiki.
+
 ## Inverse prior — prescribing named families
 
 Treating Gamma / horseshoe / finite mixtures / DP as the *definition* of the
