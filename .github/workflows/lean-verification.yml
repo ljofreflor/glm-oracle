@@ -19,7 +19,8 @@ jobs:
     # Dual library build (GlmOracle + pinned LeanWiki) needs headroom beyond 60m.
     timeout-minutes: 180
     env:
-      LEAN_NUM_THREADS: "2"
+      # Keep peak memory low on GitHub-hosted runners (dual-library builds OOM'd at 2).
+      LEAN_NUM_THREADS: "1"
     steps:
       - name: Checkout GLM Oracle
         uses: actions/checkout@v4
@@ -43,7 +44,18 @@ jobs:
           path: lean-wiki
           persist-credentials: false
 
-      - name: Install pinned Lean and restore Mathlib cache
+      - name: Install pinned Lean and restore Mathlib cache for LeanWiki
+        uses: leanprover/lean-action@v1.7.1
+        with:
+          lake-package-directory: lean-wiki/LeanWikiLib
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+          use-github-cache: false
+
+      - name: Install pinned Lean and restore Mathlib cache for GlmOracle
         uses: leanprover/lean-action@v1.7.1
         with:
           lake-package-directory: glm-oracle
@@ -54,6 +66,6 @@ jobs:
           use-mathlib-cache: true
           use-github-cache: false
 
-      - name: Build and audit all proof modules
+      - name: Build and audit LeanWiki then GlmOracle
         working-directory: glm-oracle
         run: bash scripts/verify-lean.sh
