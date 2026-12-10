@@ -21,46 +21,56 @@ cmp lean-toolchain "$wiki/LeanWikiLib/lean-toolchain"
 command -v lake >/dev/null
 lake --version
 
-# Independent LeanWiki verification (same script as lean-wiki CI).
-bash "$wiki/scripts/verify-lean.sh"
-
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 audit="$tmp/Audit.lean"
-targets=()
+glm_targets=()
+wiki_targets=()
 printf 'import Lean\n' > "$audit"
 
-# Build and audit GlmOracle modules. LeanWiki was already verified above; import the
-# umbrella so the axiom audit still sees LeanWikiLib declarations without rebuilding
-# every wiki target a second time (which OOM'd GitHub-hosted runners).
+# Explicit module targets include new and orphaned files, not just umbrella imports.
 while IFS= read -r file; do
   mod="${file%.lean}"
   mod="${mod//\//.}"
   printf 'import %s\n' "$mod" >> "$audit"
-  targets+=("+$mod")
+  glm_targets+=("+$mod")
 done < <({ printf '%s\n' GlmOracle.lean; find GlmOracle -type f -name '*.lean'; } | LC_ALL=C sort -u)
-printf 'import LeanWikiLib\n' >> "$audit"
+
+while IFS= read -r file; do
+  mod="${file%.lean}"
+  mod="${mod//\//.}"
+  printf 'import %s\n' "$mod" >> "$audit"
+  wiki_targets+=("@LeanWikiLib/+$mod")
+done < <(cd "$wiki/LeanWikiLib" && { printf '%s\n' LeanWikiLib.lean; find LeanWikiLib -type f -name '*.lean'; } | LC_ALL=C sort -u)
 
 sed '/^import Lean$/d' ci/AuditAxioms.lean >> "$audit"
 
-echo "Building GlmOracle modules..."
-# Keep Actions logs small: capture full log, stream only errors/sorry hits.
-set +e
-lake build "${targets[@]}" >"$tmp/build.log" 2>&1
-build_status=$?
-set -e
-if grep -E "error:|✘|✖" "$tmp/build.log" >/dev/null 2>&1; then
-  grep -E "error:|✘|✖|warning:.*sorry|declaration uses" "$tmp/build.log" || true
-fi
-if [[ "$build_status" -ne 0 ]]; then
-  echo "lake build failed (exit $build_status). Last 80 log lines:" >&2
-  tail -n 80 "$tmp/build.log" >&2
-  exit "$build_status"
-fi
-if grep -E "declaration uses 'sorry'|declaration uses 'admit'" "$tmp/build.log"; then
-  echo "Unfinished Lean proof detected." >&2
-  exit 1
-fi
+build_phase() {
+  local label="$1"
+  shift
+  echo "Building $label..."
+  set +e
+  lake build "$@" >"$tmp/build.log" 2>&1
+  local status=$?
+  set -e
+  if grep -E "error:|✘|✖" "$tmp/build.log" >/dev/null 2>&1; then
+    grep -E "error:|✘|✖|declaration uses" "$tmp/build.log" || true
+  fi
+  if [[ "$status" -ne 0 ]]; then
+    echo "lake build ($label) failed (exit $status). Last 80 log lines:" >&2
+    tail -n 80 "$tmp/build.log" >&2
+    exit "$status"
+  fi
+  if grep -E "declaration uses 'sorry'|declaration uses 'admit'" "$tmp/build.log"; then
+    echo "Unfinished Lean proof detected in $label." >&2
+    exit 1
+  fi
+}
+
+# Build through GlmOracle's Lake graph so TauCeti/Mathlib oleans live in one tree.
+# Two phases keep peak memory lower than one giant multi-target build.
+build_phase "LeanWikiLib modules" "${wiki_targets[@]}"
+build_phase "GlmOracle modules" "${glm_targets[@]}"
 
 lake env lean "$audit"
 git diff --exit-code -- lake-manifest.json lean-toolchain

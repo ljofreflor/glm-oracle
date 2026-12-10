@@ -44,18 +44,7 @@ jobs:
           path: lean-wiki
           persist-credentials: false
 
-      - name: Install pinned Lean and restore Mathlib cache for LeanWiki
-        uses: leanprover/lean-action@v1.7.1
-        with:
-          lake-package-directory: lean-wiki/LeanWikiLib
-          auto-config: false
-          build: false
-          test: false
-          lint: false
-          use-mathlib-cache: true
-          use-github-cache: false
-
-      - name: Install pinned Lean and restore Mathlib cache for GlmOracle
+      - name: Install pinned Lean and restore Mathlib cache
         uses: leanprover/lean-action@v1.7.1
         with:
           lake-package-directory: glm-oracle
