@@ -1,5 +1,19 @@
 # glm-oracle worklog
 
+## 2026-12-10 — Path infra/lean-ci-repair: delivery protocol + CI axiom audit
+
+### Gate / permissions
+GitHub CLI authenticated as Enterprise Managed User `leonardo-jofre_csld1` with scopes `repo`/`workflow`, but effective permissions on `ljofreflor/glm-oracle` and `ljofreflor/lean-wiki` are **pull-only** (`push=false`, `triage=false`). Issue creation fails with EMU unauthorized. Push/PR/label creation blocked until an account with write access to `ljofreflor/*` is authenticated (expected: personal `ljofreflor`).
+
+### CI root cause (Actions run `48128533022`)
+`lake build` succeeded. `ci/AuditAxioms.lean` failed elaborating mutable counters: unannotated `let mut … := 0` was inferred as `MessageData`, yielding `OfNat MessageData 0` / `HAdd MessageData ℕ MessageData`. Fix: explicit `Nat` annotations. Also refresh workflow/script from `origin/ci/lean-verification` onto current `main`, raise timeout to 180m, and pin `ci/lean-wiki-revision` to LeanWiki `8c757930562357eadc88327d559361d4ef72e317` (protocol + CI repair commit).
+
+### AGENTS.md
+Added permanent **Mandatory Research Delivery Protocol** (issue → branch → PR → remote CI → status update) without removing scientific objectives.
+
+### Delivery status
+Local branch `infra/lean-ci-repair` prepared. GitHub issue/PR deferred on auth blocker.
+
 ## 2026-12-10 — Path NpmleGaussConvLocation: sample-mean centering of one coefficient
 
 ### Gate
