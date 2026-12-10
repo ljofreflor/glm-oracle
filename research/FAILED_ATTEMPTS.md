@@ -1,5 +1,27 @@
 # Failed attempts and precise obstructions
 
+## Estimated centering is not the known-location pushforward (2026-12-10)
+
+Do not reduce `centerByMean` to `tendsto_measureReal_convSampleNpmle_of_shift` by treating the sample mean as a nonrandom location. For `n > 0`, `centerByMean n (centerPilot μ x) = centerByMean n x`, so the residuals do not have the centered product law: their first `n` coordinates sum to `0` (`sum_range_centerByMean`). The verified consistency theorem rebuilds the finite-net argument on the centered law and transports it only after that identity. Do not instantiate `tendsto_measureReal_convSampleNpmle_of_pilot` at a nonzero coefficient.
+
+One observation is an obstruction. `sampleMean 1 x = x 0`, so `centerByMean 1 x 0 = 0`. The pushforward of `centerByMean 1` is not `iidReal` of the centered convolution (`not_map_centerByMean_one_eq_iid`).
+
+Pooling distinct active coefficients is an obstruction. Centering at `(μ+μ')/2` restores the centered law if and only if `μ = μ'` (`center_at_pooledBarycenter_eq_centered_iff`). The average of the two sample means converges to that midpoint and not to either coefficient when they differ (`not_tendsto_pooledSampleMean_left`, `not_tendsto_pooledSampleMean_right`).
+
+Do not reopen the unconvolved maximizer. Do not integrate `exp((λ_max−λ_min)|x|)`. Do not force `(H−L)²/(4n)<1`.
+
+## Centered convolution selector at a nonzero coefficient (2026-12-09)
+
+Do not instantiate `tendsto_measureReal_convSampleNpmle_of_pilot` at a nonzero coefficient. The barycenter of `laplaceGaussMixtureLaw` is `0`. The pilot at `μ` is the translate by `μ`, whose barycenter is `μ`, so the laws agree if and only if `μ = 0` (`shiftedLaplaceGaussMixtureLaw_eq_center_iff`). The verified transfer centers each observation by the true coefficient (`tendsto_measureReal_convSampleNpmle_of_shift`). That location is not a sample mean. Distinct active coefficients are not one common shift, so the i.i.d. theorem does not pool them. Do not reopen `popLogLik_lt_slow_of_gaussConv`. Do not integrate `exp((λ_max−λ_min)|x|)`. Do not force `(H−L)²/(4n)<1`.
+
+## True mixing weight as the unconvolved maximizer under Gaussian convolution (2026-12-09)
+
+The selector `sampleNpmle` maximizes the average of `log` of the unconvolved Laplace mixture density. When the marginal is that mixture, Gibbs' inequality makes the true weight the unique maximizer. The same claim is false for the Gaussian convolution of the mixture. On rates `{1, 3}` with equal weights and noise variance `100`, the pure slow rate has strictly larger population log-likelihood (`popLogLik_lt_slow_of_gaussConv`). Do not instantiate `tendsto_measureReal_sampleNpmle_far` at the pilot's true weights. The identification theorem `finiteLaplaceGaussMixture_weight_unique` applies to the convolved density, which this selector does not maximize. The comparison does not integrate `exp((λ_max−λ_min)|x|)` and does not use `(H−L)²/(4n)<1`. The replacement criterion is now proved separately: `convPopLogLik_eq_iff_l1On_eq_zero` and `tendsto_measureReal_convSampleNpmle_of_pilot`. Do not reopen the unconvolved maximizer in order to recover the pilot weights.
+
+## Approximate net maximizer as the sample NPMLE (2026-12-09)
+
+An approximate maximizer on the finite `ℓ¹` net is not an exact `IsSampleMax`, so it does not sit inside the outer-measure bad set. A single penalty that vanishes at the same rate as the mesh does not force the net argmax onto the perturbed maximizer. The verified selector uses a double limit: the lexicographic argmax of a strictly concave quadratic penalty on the net, then the penalty sent to zero. That produces one exact maximizer. The set of all far maximizers remains only an outer measure.
+
 ## Soft-threshold idempotence as support lock (2026-12-09)
 
 Attempt: prove support lock by claiming `softThreshold` is a projection
@@ -171,7 +193,11 @@ sample space. Do not treat measurability of this certificate as open.
 is the resulting `N(0,1)` limit. Do not re-estimate `(L,H,q)` to force the
 Lipschitz constant. The inactive rate is now proved for this certificate
 (`tendsto_prob_inactive_emIter_weight_div_inactiveRateDenom_atTop_of_betaMin_floor`).
-Remaining: uniqueness of the fixed point, measurability of the adaptive orbit, and full NPMLE. Re-estimation that keeps the decision slab is verified in `LearnOracleAdaptive`; it does not put `(H−L)²/(4n)` below `1`.
+Remaining: uniqueness of the fixed point. Population identification of an arbitrary finite Laplace-rate mixer is verified in `NpmleFiniteMixture`. Sample NPMLE consistency in outer measure is verified for a well-specified finite mixture (`tendsto_measureReal_exists_farSampleMax_of_wellSpecified`). The general-marginal theorem `tendsto_measureReal_exists_farSampleMax` still assumes uniqueness. Do not treat that hypothesis as proved when the marginal is not the mixture law. Re-estimation that keeps the decision slab is verified in `LearnOracleAdaptive`; it does not put `(H−L)²/(4n)` below `1`.
+
+## 2026-12-09 — Lipschitz majorant for the mixture log-likelihood
+
+The pointwise bound `|log f_w(x) - log f_{w'}(x)| ≤ ‖w-w'‖_1 · (max_λ f_λ(x) / min_λ f_λ(x))` has ratio comparable to `exp((λ_max-λ_min)|x|)`. Under a Laplace component of rate `λ_min`, that function has infinite expectation once `λ_max ≥ 2 λ_min`. Do not use this comparison as a uniform law of large numbers on an arbitrary finite rate grid. The replacement that is formalized is the slab bound `empiricalLogAvg_abs_sub_le`: inside `|x| ≤ M` the log-likelihood is Lipschitz in the ℓ¹ distance of the weights, with constant `equicontinuityConst`, and off the slab the oscillation is charged to `logEnvelope`, of order `λ_max |x|`. That modulus is now a uniform law on a finite `ℓ¹` net: `exists_simplexNet_l1`, `ae_tendsto_empiricalLog`, `ae_tendsto_empiricalTrunc`, and `tendsto_measureReal_exists_farSampleMax`. The transfer assumes a unique population maximizer. That hypothesis is discharged when the marginal is the finite mixture (`l1On_eq_zero_of_popLogLik_eq`). Do not treat it as proved for any other marginal, and do not return to the ratio majorant. The Gaussian convolution of the mixture is identified separately in `LaplaceGaussianConvolution` / `NpmleGaussConv`; above a single component rate, `tendsto_scaled_conv_above` sends the scaled convolution to `+∞`, and `tendsto_scaled_gaussMixture_above` is the same divergence for a nonnegative mixture above its slowest rate.
 
 ## Deterministic `Tendsto` as `→ₚ`
 

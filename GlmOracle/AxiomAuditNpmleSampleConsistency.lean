@@ -1,0 +1,7 @@
+import GlmOracle.NpmleSampleConsistency
+
+#print axioms GlmOracle.NpmleSampleConsistency.simplex_l1_net
+#print axioms GlmOracle.NpmleSampleConsistency.empiricalLog_slln
+#print axioms GlmOracle.NpmleSampleConsistency.empiricalTrunc_slln
+#print axioms GlmOracle.NpmleSampleConsistency.popLogLik_gap_of_unique
+#print axioms GlmOracle.NpmleSampleConsistency.sampleMax_close_in_probability

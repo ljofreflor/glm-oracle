@@ -300,7 +300,20 @@ strictly positive Laplace-mixture weights.
   \texttt{adaptiveTruncatedConeFixedPointExistenceObligation\_holds}).
   Path~A recompile + \texttt{\#print axioms} blocked while
   FreePhysicalMemory $<2.5$\,GB.
-  \item \textbf{Still open:} full NPMLE consistency for arbitrary mixing;
+  \item \textbf{Verified:} population identification of an arbitrary finite positive-rate Laplace mixture
+  (\texttt{arbitraryFiniteLaplaceMixer\_identified}, tail trichotomy
+  \texttt{slowest\_rate\_mass\_from\_tail}).
+  \textbf{Verified:} well-specified finite-grid sample NPMLE consistency in outer measure
+  (\texttt{sampleMax\_close\_in\_probability\_of\_wellSpecified}).
+  \textbf{Verified:} one selected maximizer converges in probability
+  (\texttt{sampleNpmle\_close\_in\_probability\_of\_wellSpecified});
+  the quadratic penalty is only a tie-break.
+  Identification of the Gaussian-convolved pilot kernel (\texttt{NpmleGaussConv}), including the mixture tail
+  above the slowest rate (\texttt{scaled\_gaussMixture\_diverges\_above\_slowest}).
+  \textbf{Still open:} uniqueness of the population maximizer when the marginal is not the finite mixture
+  (in particular its Gaussian convolution);
+  the set of all far maximizers is still only an outer measure;
+  full NPMLE consistency for arbitrary mixing;
   full learning$\to$oracle transfer (selection consistency + active normality);
   Winkler extreme-point theorem for measures (PDF blocked; no paywall bypass);
   window-free joint $(\beta,\theta)$ Lip; RQ8 unrestricted half-plane Lebesgue;

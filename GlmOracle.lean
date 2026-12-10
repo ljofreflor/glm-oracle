@@ -11,6 +11,15 @@ import GlmOracle.OracleLearning
 import GlmOracle.PriorAsymptotics
 import GlmOracle.EmInvariant
 import GlmOracle.EmpiricalBayesLearning
+import GlmOracle.NpmleFiniteMixture
+import GlmOracle.NpmleGaussConv
+import GlmOracle.NpmleGaussConvMisspec
+import GlmOracle.NpmleGaussConvGibbs
+import GlmOracle.NpmleGaussConvShift
+import GlmOracle.NpmleGaussConvLocation
+import GlmOracle.NpmleSampleConsistency
+import GlmOracle.NpmlePopulationUnique
+import GlmOracle.NpmleMeasurableSelector
 import GlmOracle.LearnOracleSupport
 import GlmOracle.LearnOracleAdaptive
 import GlmOracle.LearnOracleAdaptiveLimit

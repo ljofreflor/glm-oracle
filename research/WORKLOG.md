@@ -1,5 +1,165 @@
 # glm-oracle worklog
 
+## 2026-12-10 — Path NpmleGaussConvLocation: sample-mean centering of one coefficient
+
+### Gate
+`LEAN_NUM_THREADS=1`, sole builder, no Temp lake log. `lake env lean` EXIT=0 on `LaplaceGaussMixtureLocation.lean`. `lake build` EXIT=0 for `LeanWikiLib.Probability.LaplaceGaussMixtureLocation` and `GlmOracle.NpmleGaussConvLocation`. Axiom audits `AxiomAuditLaplaceGaussMixtureLocation` and `AxiomAuditNpmleGaussConvLocation` EXIT=0. Every audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+### What was proved
+The Gaussian density `gaussianPDFReal 0 v` is Lipschitz, with constant `gaussPDFLip v = exp(-1/2) / (v √(2π))`, because `|t| exp(-t²/2)` is at most `exp(-1/2)`. The convolved mixture inherits the same constant (`finiteLaplaceGaussMixture_abs_sub`). On the slab `|z|, |z'| ≤ M`, `abs_convLog_location_le` bounds the log-density difference by `convLocConst v s hs M * |z - z'|`. The constant uses the exponential floor of the mixture, not the ratio `exp((λ_max−λ_min)|x|)`.
+
+`sampleMean n` is the average of the first `n` coordinates. `centerByMean n` subtracts it. For `n > 0` this is unchanged by a prior subtraction of the true coefficient (`centerByMean_centerPilot`), and the first `n` residuals sum to `0` (`sum_range_centerByMean`). Under the centered law the sample mean converges almost surely to `0` (`ae_tendsto_sampleMean_centered`). Under the shifted law it converges almost surely to the coefficient (`ae_tendsto_sampleMean_shifted`).
+
+`convEmp_shift_abs_sub` bounds the change in the empirical log-likelihood under a common shift of size at most `1`: the slab Lipschitz constant times that size, plus `(2 + 1/(M-1))` times the empirical truncated envelope at height `M-1`. On that modulus, `tendsto_measureReal_convSampleNpmle_of_sampleMean` says that i.i.d. replicates from one shifted pilot, centered by their sample mean, make `convSampleNpmle` converge in probability to the mixing weights. The centered half of the argument follows the finite-net strong law. It does not call `tendsto_measureReal_convSampleNpmle_of_pilot`. For `n > 0` the shifted probability equals the centered one because `centerByMean` absorbs the known coefficient.
+
+One observation used as its own location sets that coordinate to `0` (`centerByMean_one_zero`). The pushforward is not the centered i.i.d. law (`not_map_centerByMean_one_eq_iid`), because the centered law is atomless. Centering a pilot at `(μ+μ')/2` restores the centered law if and only if `μ = μ'` (`center_at_pooledBarycenter_eq_centered_iff`). The average of the two sample means converges to that midpoint (`ae_tendsto_pooledSampleMean`) and, when the coefficients differ, does not converge to either one (`not_tendsto_pooledSampleMean_left`, `not_tendsto_pooledSampleMean_right`).
+
+glm-oracle aliases: `convLog_location_lipschitz`, `empirical_shift_modulus`, `sampleMean_tendsto_zero`, `sampleMean_tendsto_coeff`, `centerByMean_sum_zero`, `one_observation_center_not_iid`, `center_at_pooled_barycenter_eq_centered_iff`, `pooled_barycenter_ne_left`, `pooled_barycenter_ne_right`, `pooledSampleMean_tendsto_barycenter`, `not_tendsto_pooledSampleMean_left`, `not_tendsto_pooledSampleMean_right`, `estimatedCenter_npmle_close_in_probability`.
+
+### What is not proved
+The positive theorem uses many replicates of one coefficient. It does not give a location for a single orthogonal coordinate. Centering that coordinate by itself is the `n = 1` obstruction above. Pooling another active coefficient is the barycenter obstruction above. A median is not formalized. The outer measure of every far maximizer of the estimated-centered criterion is not transferred. Full NPMLE consistency for an arbitrary mixing measure is not proved. Uniqueness of the EM fixed point is not claimed. The ratio `exp((λ_max−λ_min)|x|)` is not used. `(H−L)²/(4n)<1` is not used. The goal stays open. No commit.
+
+## 2026-12-09 — Path NpmleGaussConvShift: shifted orthogonal pilots
+
+### Gate
+`LEAN_NUM_THREADS=1`, sole builder, no Temp lake log. `lake env lean` EXIT=0 on `LaplaceGaussMixtureShift.lean`. `lake build` EXIT=0 for `LeanWikiLib.AxiomAuditLaplaceGaussMixtureShift` and `GlmOracle.AxiomAuditNpmleGaussConvShift` (building `NpmleGaussConvShift`). Axiom audits EXIT=0. Every audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+### What was proved
+`laplaceGaussMixtureLaw` is even, so its barycenter is `0` (`integral_id_laplaceGaussMixtureLaw`). `shiftedLaplaceGaussMixtureLaw μ` is the pushforward by `y ↦ y + μ`. Its barycenter is `μ` (`integral_id_shiftedLaplaceGaussMixtureLaw`), and it equals the centered law if and only if `μ = 0` (`shiftedLaplaceGaussMixtureLaw_eq_center_iff`). It is Lebesgue measure with density `finiteLaplaceGaussMixture (· − μ)` (`shiftedLaplaceGaussMixtureLaw_eq_withDensity`). Subtracting `μ` restores the centered law (`shiftedLaplaceGaussMixtureLaw_map_sub`). Equal shifted laws therefore have the same coefficient, and the centered identification theorem gives the same weights (`shiftedLaplaceGaussMixtureLaw_injective`). A known location does not change weight identification from the translated density (`shiftedLaplaceGaussMixture_weight_unique`).
+
+`shiftedConvPopLogLik` is the integral of `log (finiteLaplaceGaussMixture (· − μ))` against the shifted law. Translation reduces it to `convPopLogLik` (`shiftedConvPopLogLik_eq`). Gibbs' inequality and `ℓ¹` uniqueness transfer: `shiftedConvPopLogLik_le_of_wellSpecified`, `l1On_eq_zero_of_shiftedConvPopLogLik_eq`, `shiftedConvPopLogLik_eq_iff_l1On_eq_zero`.
+
+`centerPilot μ` subtracts `μ` from each sample coordinate. The shifted empirical criterion is definitionally `convEmp` on that centered sample (`shiftedConvEmp_eq`). `convSampleNpmle` of the centered sample is an exact maximizer (`convSampleNpmle_isShiftedSampleMax`), the selected far event is measurable (`measurableSet_shiftedConvSampleNpmle_far`), and `tendsto_measureReal_convSampleNpmle_of_shift` sends its probability to `0` under i.i.d. sampling from the shifted law. The product of the translate, pushed by coordinatewise centering, is the centered product (`iidReal_map_centerPilot`). glm-oracle aliases: `centeredPilot_mean_zero`, `shiftedPilot_mean_eq_coeff`, `shiftedPilotLaw_eq_centered_iff`, `shiftedPilotLaw_eq_withDensity`, `shiftedPilot_weight_unique`, `shiftedPilotLaw_identifies`, `shiftedPopulationLogLik_le`, `shiftedPopulationMaximizer_l1_unique`, `shiftedPopLogLik_eq_iff`, `centeredNpmle_is_shifted_maximizer`, `shiftedSampleNpmle_close_in_probability`.
+
+The unconvolved statement stays false: `popLogLik_lt_slow_of_gaussConv` still says the pure slow rate beats the true weight for `popLogLik` on `{1, 3}` with variance `100`.
+
+### What is not proved
+The centering location is the true coefficient. A sample-mean plug-in is not proved. Distinct nonzero coefficients are not one common shift, so the i.i.d. theorem does not pool them. The outer measure of every far maximizer of the shifted criterion is not transferred. Full NPMLE consistency for an arbitrary mixing measure is not proved. Uniqueness of the EM fixed point is not claimed. The ratio `exp((λ_max−λ_min)|x|)` is not used. `(H−L)²/(4n)<1` is not used. The goal stays open. No commit.
+
+## 2026-12-09 — Path NpmleGaussConvGibbs: convolved Gibbs inequality and measurable selector
+
+### Gate
+`LEAN_NUM_THREADS=1`, sole builder, no Temp lake log. `lake env lean` EXIT=0 on `LaplaceGaussMixtureMeasurableArgmax.lean` and `GlmOracle/NpmleGaussConvGibbs.lean`. `lake --old build` EXIT=0 for `LeanWikiLib.Probability.LaplaceGaussMixtureMeasurableArgmax` and `GlmOracle.NpmleGaussConvGibbs`. Axiom audits `AxiomAuditLaplaceGaussMixtureGibbs` and `AxiomAuditNpmleGaussConvGibbs` EXIT=0. Every audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+### What was proved
+`laplaceGaussMixtureLaw v s w` is the additive convolution of the finite Laplace mixture with `gaussianReal 0 v`. For `v ≠ 0` it equals Lebesgue measure with density `finiteLaplaceGaussMixture` (`laplaceGaussMixtureLaw_eq_withDensity`), that density integrates to `1`, and `|y|` is integrable. Gibbs' inequality `log t ≤ t − 1` gives `convPopLogLik_le_of_wellSpecified`. If the integrals agree, the continuous nonnegative gap vanishes, the convolved densities agree, and `finiteLaplaceGaussMixture_weight_unique` forces `l1On_eq_zero_of_convPopLogLik_eq`. The equivalence is `convPopLogLik_eq_iff_l1On_eq_zero`.
+
+`convSampleNpmle` is the double limit used for `sampleNpmle`, with `laplaceGaussConv` in place of the Laplace kernel and `convEmp` in place of the unconvolved empirical average. `convSampleNpmle_isSampleMax` says it is an exact maximizer of the convolved empirical log-likelihood. `measurable_convSampleNpmle` and `measurableSet_convSampleNpmle_far` make the selected far event measurable. `tendsto_measureReal_convSampleNpmle_of_pilot` sends its probability to `0` under `laplaceGaussMixtureLaw`. `tendsto_measureReal_exists_farConvMax_of_pilot` is the outer measure of every far maximizer. glm-oracle aliases: `convPopulationLogLik_le`, `convPopulationMaximizer_l1_unique`, `convPopLogLik_eq_iff`, `convSampleMax_close_in_probability_of_pilot`, `convSampleNpmle_is_maximizer`, `measurable_convSampleNpmle`, `measurable_convSampleNpmle_far`, `convSampleNpmle_close_in_probability`, `convSampleNpmle_close_in_probability_of_pilot`.
+
+The unconvolved statement stays false: `popLogLik_lt_slow_of_gaussConv` still says the pure slow rate beats the true weight for `popLogLik` on `{1, 3}` with variance `100`.
+
+### What is not proved
+The observations in this theorem are i.i.d. draws from the centered convolution. An orthogonal coefficient pilot is that law only at a zero coefficient. Active coefficients shift the convolution. The likelihood of the rate weights in those pilots is not formalized. Full NPMLE consistency for an arbitrary mixing measure is not proved. Uniqueness of the EM fixed point is not claimed. The ratio `exp((λ_max−λ_min)|x|)` is not used. `(H−L)²/(4n)<1` is not used. The goal stays open. No commit.
+
+## 2026-12-09 — Path NpmleGaussConvMisspec: unconvolved criterion under Gaussian convolution
+
+### Gate
+`LEAN_NUM_THREADS=1`, sole builder, no Temp lake log. `lake env lean` EXIT=0 on `LaplaceGaussianConvolutionMisspec.lean`. `lake --old build` EXIT=0 for `LeanWikiLib.Probability.LaplaceGaussianConvolutionMisspec` and `GlmOracle.NpmleGaussConvMisspec`. Axiom audits `AxiomAuditLaplaceGaussianConvolutionMisspec` and `AxiomAuditNpmleGaussConvMisspec` EXIT=0. Every audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+### What was proved
+The population criterion maximized by `sampleNpmle` is the integral of `log` of the unconvolved Laplace mixture density. On the grid `{1, 3}`, let `w*` put mass `1/2` on each rate and let `w_slow` put mass `1` on rate `1`. Let `Q` be the additive convolution of `laplaceMixtureLaw` at `w*` with `gaussianReal 0 (100 : ℝ≥0)`. `popLogLik_lt_slow_of_gaussConv` says `popLogLik Q w* < popLogLik Q w_slow`. `not_popLogLik_unique_maximizer_of_gaussConv` adds that both weights are probability weights and `0 < l1On`. The true mixing weight is therefore not a maximizer of this criterion, and `tendsto_measureReal_sampleNpmle_far` does not apply at `w*`.
+
+The gap is an integral of `log(2 / (1 + 3 exp(-2|y|)))`. On the product event `|x| ≤ 1` and `|z| ≥ 3` the observation satisfies `|x+z| ≥ 2`, so the log ratio is at least `3/5`. Off that event it is at least `-log 2 > -7/10`. The Laplace tail on `{|y| > 1}` is `(1/2)(exp(-1)+exp(-3)) < 8/35`, and the Gaussian center on `(-3, 3)` is strictly less than `6/25`, so the product probability is large enough that the piecewise lower bound has positive integral. glm-oracle aliases: `slowRate_beats_trueWeight_under_gaussConv`, `not_unique_popLogLik_maximizer_under_gaussConv`.
+
+### What is not proved
+Uniqueness of a maximizer of the unconvolved criterion, at some other weight, is not proved. `finiteLaplaceGaussMixture_weight_unique` is not used, because `sampleNpmle` does not maximize the convolved density. A Gibbs theorem for `∫ log(finiteLaplaceGaussMixture v s w)` under that convolved law is not proved. A measurable selector for the convolved empirical log-likelihood is not proved. Full NPMLE consistency for an arbitrary mixing measure is not proved. The ratio `exp((λ_max−λ_min)|x|)` is not used. `(H−L)²/(4n)<1` is not used. The goal stays open. No commit.
+
+## 2026-12-09 — Path NpmleMeasurableSelector: measurable sample NPMLE
+
+### Gate
+`LEAN_NUM_THREADS=1`, sole builder, no Temp lake log. `lake env lean` EXIT=0 on `LaplaceMixtureMeasurableArgmax.lean`. `lake --old build` EXIT=0 for `LeanWikiLib.Probability.LaplaceMixtureMeasurableArgmax` and `GlmOracle.NpmleMeasurableSelector`. Axiom audits `AxiomAuditLaplaceMixtureMeasurableArgmax` and `AxiomAuditNpmleMeasurableSelector` EXIT=0. Every audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+### What was proved
+`sampleNpmle` selects one maximizer of the empirical log-likelihood on a nonempty positive-rate grid. The construction is a double limit. For each penalty level `m`, `gridG = gridL - (1/(m+1)) gridQ` with `gridQ = ∑ wᵢ²` is strictly concave on the probability simplex, so it has a unique maximizer. On the finite `ℓ¹` net of level `N+1`, the lexicographically least score-maximizer is exactly one index, and the corresponding weight is a finite sum of measurable score comparisons. As `N → ∞` that net argmax converges in `ℓ¹` to the penalized maximizer, because the criterion is Lipschitz in `ℓ¹` with constant `slabLip + 2/(m+1)` and the mesh is `2(card-1)/(N+1)`. The truncation term in the slab bound is zero: every sample coordinate is bounded by the sample absolute sum. As `m → ∞` the penalized maximizer converges to the unique minimizer of `gridQ` on the set of unpenalized maximizers. That set is convex, sequentially closed, and compact. `sampleNpmle_isSampleMax` says the limit is an exact `IsSampleMax`.
+
+`measurable_sampleNpmle` makes each coordinate measurable. `measurableSet_sampleNpmle_far` makes `{ε ≤ ℓ¹(sampleNpmle, w*)}` measurable. That event is contained in the set of samples that admit some far maximizer, so `tendsto_measureReal_sampleNpmle_far` squeezes its probability to `0` against the existing outer-measure theorem, whenever the population maximizer is unique in `ℓ¹`. `tendsto_measureReal_sampleNpmle_far_of_wellSpecified` instantiates the marginal as `laplaceMixtureLaw s wstar` and uses the Gibbs uniqueness theorem. glm-oracle aliases: `sampleNpmle_is_maximizer`, `measurable_sampleNpmle`, `measurable_sampleNpmle_far`, `sampleNpmle_close_in_probability`, `sampleNpmle_close_in_probability_of_wellSpecified`.
+
+### What is not proved
+The set of all far maximizers is still controlled only by outer measure. Uniqueness of the population maximizer remains a hypothesis when the marginal is not the finite mixture. In particular it is not proved for the Gaussian convolution of that mixture. Full NPMLE consistency for an arbitrary mixing measure is not proved. Uniqueness of the EM fixed point is not claimed. The ratio `exp((λ_max−λ_min)|x|)` is not used. `(H−L)²/(4n)<1` is not used. The goal stays open. No commit.
+
+## 2026-12-09 — Path NpmlePopulationUnique: well-specified Gibbs uniqueness
+
+### Gate
+`LEAN_NUM_THREADS=1`, sole builder, no Temp lake log. `lake env lean` EXIT=0 on `LaplaceMixturePopulationGibbs.lean` and `LaplaceGaussianConvolutionTail.lean`. `lake --old build` EXIT=0 for `LeanWikiLib.Probability.LaplaceMixturePopulationGibbs`, `LaplaceGaussianConvolutionTail`, `GlmOracle.NpmlePopulationUnique`, and `GlmOracle.NpmleGaussConv`. Axiom audits `AxiomAuditLaplaceMixturePopulationGibbs`, `AxiomAuditNpmlePopulationUnique`, `AxiomAuditLaplaceGaussianConvolutionTail`, and `AxiomAuditNpmleGaussConv` EXIT=0. Every audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+### What was proved
+`laplaceMixtureLaw` is Lebesgue measure with density `finiteLaplaceMixtureDensity`. For `λ > 0`, `integral_laplaceRateKernel_eq_one` says the Laplace kernel integrates to `1`. A probability weight on a nonempty positive-rate grid has the same property (`integral_finiteLaplaceMixtureDensity_eq_one`), so the law is a probability measure (`isProbabilityMeasure_laplaceMixtureLaw`) and `|y|` is integrable under it (`integrable_abs_laplaceMixtureLaw`).
+
+Gibbs' inequality `log t ≤ t − 1` gives `popLogLik_le_of_wellSpecified`: under the true mixture, every other probability weight has smaller or equal population log-likelihood. If the values are equal, the continuous nonnegative gap integrates to `0`, hence vanishes, hence the densities agree. `finiteLaplaceMixtureDensity_weight_unique` then forces the weights to agree on the grid, so `l1On_eq_zero_of_popLogLik_eq`. The converse is `popLogLik_eq_of_l1On_eq_zero`, and the two directions are `popLogLik_eq_iff_l1On_eq_zero`.
+
+`tendsto_measureReal_exists_farSampleMax_of_wellSpecified` supplies those two facts to `tendsto_measureReal_exists_farSampleMax`. On the well-specified i.i.d. model, the outer measure of samples that admit a maximizer at `ℓ¹` distance at least `ε` tends to `0`. glm-oracle aliases: `populationLogLik_le`, `populationMaximizer_l1_unique`, `popLogLik_eq_iff`, `sampleMax_close_in_probability_of_wellSpecified`.
+
+`tendsto_scaled_gaussMixture_above` is the mixture form of the convolved tail: above the slowest rate, a nonnegative mixer with positive mass there sends the scaled Gaussian convolution to `+∞`. The alias is `scaled_gaussMixture_diverges_above_slowest`. The comparison is the slowest atom, which diverges, against the remaining nonnegative summands.
+
+### What is not proved
+The general consistency theorem still takes uniqueness as a hypothesis when the marginal is not the finite mixture. The well-specified theorem controls an outer measure and does not build a measurable argmax. Full NPMLE consistency for an arbitrary mixing measure is not proved. Uniqueness of the EM fixed point is not claimed. The ratio `exp((λ_max−λ_min)|x|)` is not used. `(H−L)²/(4n)<1` is not used. The goal stays open. No commit.
+
+## 2026-12-09 — Path NpmleSampleConsistency: finite-net strong law and argmax transfer
+
+### Gate
+`LEAN_NUM_THREADS=1`, sole builder, no Temp lake log. `lake env lean` EXIT=0 on `SimplexL1Net.lean`, `LaplaceMixtureUniformLLN.lean`, `LaplaceGaussianConvolutionTail.lean`, `GlmOracle/NpmleSampleConsistency.lean`, and `GlmOracle/NpmleGaussConv.lean`. `lake --old build` EXIT=0 for `LeanWikiLib.Probability.SimplexL1Net`, `LaplaceMixtureUniformLLN`, `LaplaceGaussianConvolutionTail`, `GlmOracle.NpmleSampleConsistency`, and `GlmOracle.NpmleGaussConv`. Axiom audits `AxiomAuditLaplaceMixtureUniformLLN`, `AxiomAuditLaplaceGaussianConvolutionTail`, `AxiomAuditNpmleSampleConsistency`, and `AxiomAuditNpmleGaussConv` EXIT=0. Every audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+### What was proved
+`exists_simplexNet_l1` places every probability weight within `2 (card ι − 1) / N` in `ℓ¹` of a finite net. `ae_tendsto_iid_average` is Mathlib's strong law on `Measure.infinitePi`. Specializing it gives `ae_tendsto_empiricalLog` at each fixed weight and `ae_tendsto_empiricalTrunc` for the truncated envelope. `tendsto_popTrunc_zero` sends the population integral of that envelope to `0` by dominated convergence; the dominant is `logEnvelope`, of order `λ_max |y|`. `abs_popLogLik_sub_le` is the same modulus for the population criterion. `exists_popLogLik_gap` turns uniqueness of a population maximizer into a quantitative drop off every `ℓ¹` ball. `sampleMax_l1_lt_of_uniformDev` pulls every sample maximizer inside that ball once the empirical criterion is uniformly close to the population criterion. `tendsto_measureReal_exists_farSampleMax` packages these facts: on the canonical i.i.d. model, the outer measure of the set of samples that admit a maximizer at `ℓ¹` distance at least `ε` from the unique population maximizer tends to `0`. glm-oracle aliases are `simplex_l1_net`, `empiricalLog_slln`, `empiricalTrunc_slln`, `popLogLik_gap_of_unique`, and `sampleMax_close_in_probability`.
+
+`tendsto_scaled_conv_above` is the single-component convolved tail above the rate. The alias is `scaled_gaussConv_diverges_above_rate`.
+
+### What is not proved
+Uniqueness of the population maximizer. The consistency theorem assumes a maximizer `w*` such that equal population log-likelihoods force `ℓ¹` distance `0`. A well-specified Gibbs or KL argument that produces that uniqueness is not formalized. The bad set is controlled by outer measure, so the theorem does not build a measurable argmax selector. The ratio `exp((λ_max−λ_min)|x|)` is not used. `(H−L)²/(4n)<1` is not used. Divergence of a convolved mixture above its slowest rate is not formalized. The goal stays open. No commit.
+
+## 2026-12-09 — Path NpmleGaussConv: equicontinuity modulus and Gaussian-convolution identification
+
+### Gate
+`LEAN_NUM_THREADS=1`, sole builder, no Temp lake log. `lake env lean` of `LaplaceGaussianConvolution.lean` EXIT=0. `lake --old build` of `LeanWikiLib.Probability.LaplaceGaussianConvolution` and `LaplaceMixtureEquicontinuity` EXIT=0. Axiom audits `AxiomAuditLaplaceGaussianConvolution` and `AxiomAuditLaplaceMixtureEquicontinuity` EXIT=0. Every audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`. `lake env lean` and `lake --old build` of `GlmOracle.NpmleGaussConv` EXIT=0.
+
+### What was proved
+The non-integrable component-density ratio is not used. On a finite positive-rate grid, `empiricalLogAvg_abs_sub_le` bounds the oscillation of the empirical average log-likelihood by `equicontinuityConst(s,M) · ℓ¹(w,w')` for samples inside `|x| ≤ M`, plus the average of `logEnvelope` off that slab. The envelope is of order `λ_max |x|`.
+
+The orthogonal pilot kernel is the Laplace density convolved with `N(0,v)`, `v ≠ 0`. `finiteLaplaceGaussMixture_weight_unique` and `finiteLaplaceGauss_weight_unique_support` recover the weights from that convolved density. `tendsto_scaled_conv_below` and `tendsto_scaled_conv_at` are the exponential-tail limits below and at a component rate. glm-oracle aliases live in `NpmleGaussConv.lean`.
+
+### What is not proved
+Convergence in probability of a sample NPMLE. The modulus above is deterministic. A uniform law still needs a finite ℓ¹ net of the probability simplex, the strong law at the net, and the strong law for the truncated envelope, then the transfer from a unique population maximizer to every sample maximizer. The ratio `exp((λ_max−λ_min)|x|)` remains unusable as a majorant once `λ_max ≥ 2 λ_min`. Divergence of the convolved tail above the component rate is not formalized. The goal stays open. No commit.
+
+## 2026-12-09 — Authentic two-point marginal MAP rates (analytical)
+
+Full proof in `research/authentic-marginal-map-proof.md`. Not Lean-verified.
+
+The marginal MAP of \((\eta,H)\) for \(\pi_{\eta,H}=\eta\delta_L+(1-\eta)\delta_H\), with log-hyperprior \(\log\eta+\log(1-\eta)-2\log(1+H)\), is well posed. A polynomial grid produces a Borel 1-approximate selector. Under fixed support size \(s\), \(\beta_{\min}\ge b_0>0\), bounded signals, and \(n^\alpha\le p\le n\), every 1-approximate maximizer satisfies
+\(P(\hat H>\sqrt n\, p^{1/4}(\log n)^{-1})\to 1\),
+\(P(\hat\eta<C_s\sqrt{(\log n)/p})\to 1\),
+\(\log(1+\hat H)=O_p(\log n)\), and \(-\log\hat\eta=O_p(\log n)\).
+The requested thresholds \(\sqrt n\, p^{1/8}\) and \(p^{-7/16}\) follow. The comparison point \((1/n,n)\) is a witness, not the estimator. This is not an NPMLE and not an EM fixed point.
+
+## 2026-12-09 — Path NpmleFiniteMixture: population identification of an arbitrary finite mixer
+
+### Gate / RAM
+`LEAN_NUM_THREADS=1` sole builder. No stdout redirected to a Temp lake log. Free disk stayed near 6.2 GB. `lake env lean` EXIT=0 on the LeanWiki module and on `GlmOracle/NpmleFiniteMixture.lean`. `lake --old build` of both `:olean` targets EXIT=0. Both axiom audits EXIT=0.
+
+### Scientific target
+Advance full NPMLE consistency for an arbitrary mixing law. Do not force `(H−L)²/(4n) < 1`. The finite-grid geometry in `MixtureNPMLE.lean` already gives a maximizer and a unique fitted mixture vector on a known grid. It does not identify the weights of an arbitrary finite Laplace-rate mixer, and it is not a consistency theorem.
+
+### Argument
+A linear combination of real exponentials `exp(-λ t)` with distinct rates that vanishes for every `t ≥ 0` has every coefficient zero: factor out the slowest decay and pass to the limit. The marginal density `∑ w_λ (λ/2) exp(-λ |y|)` is that combination on the positive ray, and `λ/2 ≠ 0` when `λ > 0`, so the weights on a fixed finite grid are unique. Extending both weights by zero off their supports puts two different finite supports on their union, so the mixers agree as functions. The same dominant-term limit reads the slowest rate: scaling by `exp(α t)` tends to `0` below it, to `w_λ λ/2` at it, and to `+∞` above it when every weight is nonnegative and that atom has positive mass.
+
+### New declarations
+LeanWiki `LaplaceMixtureIdentifiability.lean`: `expCoeff_eq_zero`, `finiteLaplaceMixtureDensity_weight_unique`, `finiteLaplaceMixture_weight_unique_support`, `tendsto_scaled_below_slowest`, `tendsto_scaled_slowest_rate`, `tendsto_scaled_above_slowest`.
+
+glm-oracle `NpmleFiniteMixture.lean`: `arbitraryFiniteLaplaceMixer_identified`, `fixedGrid_weights_identified`, `scaled_density_vanishes_below_slowest`, `slowest_rate_mass_from_tail`, `scaled_density_diverges_above_slowest`.
+
+### Compile / audit
+- `lake env lean LeanWikiLib/Probability/LaplaceMixtureIdentifiability.lean` — **EXIT=0**
+- `lake --old build LeanWikiLib.Probability.LaplaceMixtureIdentifiability:olean` — **EXIT=0**
+- `lake env lean LeanWikiLib/AxiomAuditLaplaceMixtureIdentifiability.lean` — **EXIT=0**
+- `lake env lean GlmOracle/NpmleFiniteMixture.lean` — **EXIT=0**
+- `lake --old build GlmOracle.NpmleFiniteMixture:olean` — **EXIT=0**
+- `lake env lean GlmOracle/AxiomAuditNpmleFiniteMixture.lean` — **EXIT=0**
+
+### Axioms
+All six LeanWiki declarations in the audit, and all five glm-oracle aliases: `{propext, Classical.choice, Quot.sound}` only. No `sorry` / `admit`.
+
+### Blockers
+Goal **open**. This is population identification of the coefficient-level Laplace mixture, not convergence in probability of a sample NPMLE. The natural Lipschitz ratio of component densities is `exp((λ_max−λ_min)|x|)`, which is not integrable under a Laplace component of rate `λ_min` once `λ_max ≥ 2 λ_min`, so that majorant does not yield a uniform law of large numbers on every finite grid. The orthogonal pilot is a Gaussian convolution of this marginal and is not the kernel identified here. Uniqueness of the EM fixed point is not claimed. `(H−L)²/(4n)` still exceeds `1` for large `p`. No commit.
+
 ## 2026-12-09 — Path KL / refined majorant / joint bridge / authentic CF
 
 ### Gate / RAM
