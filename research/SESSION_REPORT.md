@@ -1,5 +1,28 @@
 # Session report — Hierarchical iid rate learning (constructive oracle track)
 
+## Session 2026-12-11 (b) — Beyond orthogonality (issue #9)
+
+Heads:
+- LeanWiki PR #10, branch `research/8-weighted-lasso-design-em` (P0; issue #8).
+- LeanWiki PR #11, branch `research/9-gamma-exp-hyperparameter-nonexistence` (P1; issue #9).
+- glm-oracle branch `research/9-beyond-orthogonality`, pin `17bfb65`.
+
+| Item | Status |
+| --- | --- |
+| GLM / generalized-EM monotonicity (any log-likelihood) | **formalized** (PR #10) |
+| Weighted-LASSO optimality and uniqueness (`p > n` allowed) | **formalized** (PR #10) |
+| Oracle-region invariance under a restricted eigenvalue only | **formalized** (PR #10) |
+| Null-start entry under strict sign-irrepresentability | **formalized** (PR #10) |
+| Oracle event: probability → 1, `O(1/n)` to the restricted LS oracle uniformly in `m ≥ 2` | **formalized** (PR #10) |
+| Law transfer for deterministic indices | **formalized**; the oracle Gaussian limit is a hypothesis (analytic) |
+| Random indices; measurable selection; trajectory convergence; relaxed entry | analytic / open |
+| Joint MAP nonexistence for free `c` and free `a`; hyperprior results | **formalized** (PR #11) |
+| Non-identifiability of `c` | analytic |
+| P2 corrections (Theorems C, D; indices; estimator types) | applied |
+| Simulations, 7 designs | executed; not used as proof |
+
+Axiom audit: 23/23 (PR #10) and 10/10 (PR #11), standard axioms only, local. Remote CI: PR #10 passed; PR #11 see its checks.
+
 ## Session 2026-12-11 — Gamma–Exponential joint EM witness (directive P0)
 
 Heads:

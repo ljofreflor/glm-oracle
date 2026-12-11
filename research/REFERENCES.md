@@ -118,6 +118,21 @@ Literature:
 
 Wiki page: `lean-wiki/wiki/theorems/gamma-exp-joint-em-oracle.md`.
 
+## Joint EM beyond orthogonality (issue #9; comparison only, not digested into LeanWiki)
+
+The metadata below was verified on 2026-12-11 against publisher or arXiv records.
+
+- Zhao & Yu (2006). On model selection consistency of Lasso. *JMLR* 7:2541–2563. Irrepresentable condition; used for the entry condition.
+- Wainwright (2009). Sharp thresholds for high-dimensional and noisy sparsity recovery using ℓ1-constrained quadratic programming (Lasso). *IEEE TIT* 55(5), starting p. 2183. DOI 10.1109/TIT.2009.2016018; arXiv math/0605740. Primal–dual witness.
+- Candès, Wakin & Boyd (2008). Enhancing sparsity by reweighted ℓ1 minimization. *J. Fourier Anal. Appl.* 14:877–905. DOI 10.1007/s00041-008-9045-x; arXiv 0711.1612. The weight `1/(|β|+ε)` equals the EM weight with `ε = 1/H`.
+- Huang, Ma & Zhang (2008). Adaptive Lasso for sparse high-dimensional regression models. *Statistica Sinica* 18(4):1603–1618. Adaptive LASSO with `p ≫ n`.
+- Ročková & George (2018). The spike-and-slab LASSO. *JASA* 113(521):431–444. DOI 10.1080/01621459.2016.1260469. Detailed comparison pending a digest.
+- Castillo, Schmidt-Hieber & van der Vaart (2015). Bayesian linear regression with sparse priors. *Ann. Statist.* 43(5):1986–2018. DOI 10.1214/15-AOS1334; arXiv 1403.0735. Complexity priors on the model size.
+
+LeanWiki dependencies (not merged yet):
+- PR #10: `LeanWikiLib.Optimization.WeightedLassoDesign`, `LeanWikiLib.Shrinkage.GammaExpEMDesign`, `LeanWikiLib.Statistics.GammaExpEMDesignOracle`;
+- PR #11: `LeanWikiLib.Shrinkage.GammaExpHyper`.
+
 ## Provenance note
 
 Prefer Armagan et al. native arXiv LaTeX over PMC HTML: PMC mangled thresholding constants (`√(α+1)`) and oracle rates (`√n`).

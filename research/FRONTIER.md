@@ -21,8 +21,8 @@ Sources:
 | **Theorem A**: `P(every iterate m ≥ 1 oracle) → 1` when `√(n log p) ≪ p ≪ n` | proved (§5) | `GammaExpEMOracle.tendsto_prob_nullStart_oracle` | passed |
 | **CLT**: `√n(β̂^{M}_S − β⁰_S) ⇒ N_s(0, I)` for any deterministic `M_k ≥ 2` | proved (§7) | `GammaExpEMOracleCLT.tendsto_law_scaledActiveError` | passed |
 | Theorem B: coordinatewise start `{0, Z_j}` needs `a > 1/(2α−1)` | proved (§6) | open | — |
-| Theorem C: failure for `p/√n → 0` (includes fixed `p`) | proved (§8) | open | — |
-| Theorem D: global MAP not selection-consistent when `a ≤ 1/(2α−1)` | proved (§8) | open | — |
+| Theorem C: persistent false positives for `p/√n → 0` (includes fixed `p`); every local maximizer has a wrong support | proved (§8; local-maximizer extension 2026-12-11) | open | — |
+| Theorem D: global MAP not selection-consistent when `a < 1/(2α−1)` (strict; boundary open) | proved (§8) | open | — |
 | Contraction / convergence of the EM trajectory | proved (§9) | open (the CLT does not need it) | — |
 
 Next obligations, in order:
@@ -54,6 +54,33 @@ Updated 2026-12-09 (Path NpmleSampleConsistency: `LEAN_NUM_THREADS=1`, sole buil
 Updated 2026-12-09 (Path NpmleGaussConv: `LEAN_NUM_THREADS=1`, sole builder. `lake env lean` EXIT=0 on `LaplaceGaussianConvolution.lean`. `lake --old build` EXIT=0 for `LeanWikiLib.Probability.LaplaceGaussianConvolution` and `LaplaceMixtureEquicontinuity`. Axiom audits of both modules EXIT=0; every audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`. `empiricalLogAvg_abs_sub_le` is the slab Lipschitz / envelope oscillation bound and does not integrate `exp((?_max??_min)|x|)`. `finiteLaplaceGauss_weight_unique_support` identifies a finite positive-rate mixer from its convolution with `N(0,v)`, `v ? 0`, and `tendsto_scaled_conv_below` / `tendsto_scaled_conv_at` are the tail limits below and at a component rate. Sample NPMLE convergence in probability is not proved: the missing step is a finite-net strong law for the log-likelihood and for `logEnvelope`, plus the argmax transfer. `(H?L)�/(4n)<1` is not used. Goal remains open.
 
 Updated 2026-12-09 (Path NpmleFiniteMixture: `LEAN_NUM_THREADS=1 lake env lean` EXIT=0 on `LaplaceMixtureIdentifiability.lean` and `NpmleFiniteMixture.lean`; both `:olean` builds EXIT=0; both axiom audits EXIT=0, axioms `{propext, Classical.choice, Quot.sound}`. `arbitraryFiniteLaplaceMixer_identified` says two finitely supported positive-rate Laplace mixers with the same marginal density agree at every rate. `slowest_rate_mass_from_tail` recovers the slowest atom from the exponential tail, with vanishing below that rate and divergence above it for nonnegative weights. This does not use `(H-L)^2/(4n)<1`. Sample NPMLE convergence in probability remains open. The component-density Lipschitz ratio `exp((lam_max-lam_min)|x|)` is not a usable uniform-LLN majorant once `lam_max >= 2 lam_min`. The orthogonal pilot is a Gaussian convolution of this marginal and is not the kernel identified here. Prior Path KL/refined majorant/FinMax/CF: LeanWiki `362a900` — `g=KL`+refined majorant+intrinsic bridge+`‖·‖₂≤√s max`+hierarchical null CF algebra verified/audited. Joint `Fin s` CLT packaging and authentic `J_n(η,H)` rates remain open. Prior Path LearnOracleAdaptiveLimit: `LEAN_NUM_THREADS=1 lake env lean` EXIT=0; `lake --old build GlmOracle.LearnOracleAdaptiveLimit:olean` EXIT=0; `AxiomAuditLearnOracleAdaptiveLimit` EXIT=0, 9 decls, axioms ? {propext, Classical.choice, Quot.sound}. `learnHyperActiveCertificate` and `emAdaptiveIter` are Borel along the orbit. For every active coordinate and every iteration schedule, `?n (?^{(m)}_j ? ??_j) ?_d gaussianReal 0 1` (`tendstoInDistribution_active_emAdaptive_sqrt_error_stdNormal_of_betaMin_floor`). The argument does not use `(H?L)�/(4n)<1`. Prior same-day Path LearnOracleAdaptive: `LEAN_NUM_THREADS=1 lake env lean` EXIT=0; `lake --old build GlmOracle.LearnOracleAdaptive:olean` EXIT=0; `AxiomAuditLearnOracleAdaptive` EXIT=0, 28 decls, axioms ⊆ {propext, Classical.choice, Quot.sound}. Rebuilding `(L,H,q)` from the current coefficient vector preserves support, the active envelope, the coefficient gaps, and the inactive rate. The rebuilt ratio `(H−L)²/(4n)` still exceeds `1` for large `p`. Prior same-day Path LearnOracleSupport distributional limit: `LEAN_NUM_THREADS=1 lake env lean` EXIT=0; `lake --old build GlmOracle.LearnOracleSupport:olean` EXIT=0; `AxiomAuditLearnOracleSupport` EXIT=0, 87 decls, axioms ⊆ {propext, Classical.choice, Quot.sound}). Frozen active-`B̂` iterates from `Z`, in the regime where `φ/√n →ₚ 0` is already verified, satisfy `√n |β^{(k)}−Z| = φ(|β^{(k−1)}|)/√n` and `|√n(β^{(k)}−β⁰)−√n ω|` equal to that quantity. Magnitudes initialized at `|Z|` are antitone and at least `2t`, so the orbit converges to a fixed point of the frozen step without `(H−L)²/(4n)<1`. The same nonvanishing-`βmin` and `log p = o(√n)` regime sends both gaps to `0` in probability, uniformly in the iteration and the active coordinate. `√n ω_j` is exactly `N(0,1)`. The active-`B̂` certificate is Borel: `putativeActiveSupport` is a finite filter, and on each piece the active minimum is a minimum of absolute coordinates (`measurable_estimatedActivePilotMin`). For every active coordinate and every iteration schedule `m`, `√n (β^{(m)}_j − β⁰_j)` converges in distribution to `gaussianReal 0 1` (`tendstoInDistribution_active_emIter_sqrt_error_stdNormal_of_betaMin_floor`; a fixed iteration is `…_fixedIter_…`). The bridge is Slutsky on the laws on `ℝ`: `sqrt_coord_tendstoInDistribution_stdNormal` and the complement `tendsto_measureReal_active_emIter_sqrt_gap_ge_of_betaMin_floor`. It does not use independence of the shrinkage and `ω_j`. Uniqueness of the fixed point is not claimed, and no random fixed point is defined off the pilot-error event. Inactive rate verified for the same frozen active-`B̂` certificate: with nonempty support and `βmin ≥ b0 > 0`, every inactive iterate satisfies `φ(|β^{(m)}_j|)/√(n log(max(p,2))) →_p ∞` (`tendsto_prob_inactive_emIter_weight_div_inactiveRateDenom_atTop_of_betaMin_floor`; for `p ≥ 2` the denominator is `√(n log p)`). The lower bound is the signal-inflated target `κ n (βmin − t)`, not the universal slab `κ n t`. The null model, where the floor collapses to `t`, stays `Θ(1)`. Adaptive re-estimation of `(L,H,q)` from each coefficient vector is verified for support, the active rate, the coefficient gaps, and the inactive rate (`LearnOracleAdaptive`). The rebuilt ratio `(H−L)²/(4n)` still exceeds `1` for large `p`. The adaptive certificate and orbit are Borel, and the coordinate CLT is verified. Uniqueness of the fixed point and full NPMLE remain open. Prior same-day fact: universal `learnHyper` does not force `φ/√n → 0`; `βmin ≥ 4t` alone does not either.
+
+## Joint EM beyond orthogonality (issue #9; 2026-12-11)
+
+Analytic source: `research/joint-em-nonorthogonal-proof.md`. Simulation: `experiments/sim_gamma_exp_em_design.py` and `experiments/results_gamma_exp_em_design.json`.
+
+Lean status:
+- P0 is in LeanWiki PR #10 (issue #8; 23 declarations; local audit standard; remote CI passed). It is not merged.
+- P1 is in LeanWiki PR #11 (issue #9; 10 declarations; local audit standard; remote CI pending at the time of writing). It is not merged.
+- The glm-oracle pin stays at `17bfb65` until those PRs are merged.
+
+| Result | Status |
+| --- | --- |
+| Monotonicity for any log-likelihood (GLMs, generalized EM) | [F] `jointObjGen_le_of_surrogate` |
+| Weighted-LASSO KKT gap and uniqueness under injectivity on the support (`p > n` allowed) | [F] `wlObj_gap`, `eq_of_wlKKT_strict` |
+| Invariance of the oracle region under a restricted eigenvalue only, with no irrepresentable condition | [F] `designEMStep_region` |
+| Entry from the null start under strict sign-irrepresentability; `H^1 = p/c` | [F] `designEMStep_nullStart` |
+| `P(every exact trajectory is oracle for all m ≥ 1, at distance O(1/n) from the restricted LS oracle for all m ≥ 2) → 1` when `√(n log p) ≪ p ≪ n` | [F] `tendsto_prob_designEMOracleEvent` |
+| Law transfer to the EM for deterministic `M_k ≥ 2` | [F] `tendsto_law_designEM_of_oracle` (oracle law `hlaw` is a hypothesis) |
+| Oracle law `N(0, G⁻¹)`; random indices; measurable selection | [A] |
+| Relaxed entry under a restricted eigenvalue only | obstruction identified [A]: flat zone `c/p` ≪ first-step error `p/n` |
+| Free `c` or free `a`: joint MAP has no maximizer; `Gamma(α<p)` hyperprior on `c` does not fix it; hyperprior on `a` bounds it | [F] `GammaExpHyper.*` |
+| `c` not consistently estimable from data (single latent `H`, TV ≤ 1/4) | [A] |
+
+Smallest next steps:
+1. Formalize `hlaw`: the Gaussian law of `√n(X_SᵀX_S)⁻¹X_Sᵀε` and its limit.
+2. Relaxed entry: bound the first-step false positives by `O(c/p)`, or find a counterexample.
+3. GLM analogue of the invariance theorem under restricted strong concavity.
 
 ## Goal objective — evidence audit (do not mark complete)
 
