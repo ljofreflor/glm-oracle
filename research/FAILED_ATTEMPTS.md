@@ -1,5 +1,12 @@
 # Failed attempts and precise obstructions
 
+## Gamma–Exponential joint EM: initializations and regimes that fail (2026-12-11)
+
+- **Least-squares start.** For `|Z_j|` above a fixed level, no EM iterate ever zeroes coordinate `j` (`GammaExpEM.emIter_abs_ge_of_large`). Starting at `β = Z` therefore keeps all `p` coordinates with noise of order `√(log p / n)` alive once `H` adapts. Simulations: 3.8–151 false positives. Do not use LS pilots for this witness.
+- **Coordinatewise start `{0, Z_j}` with `a ≤ 1/(2α−1)`.** The directive condition `(a+1)(α−½) > α` is necessary for this start (Theorem B, analytic). With `a = 1`, `α = 0.6`, exact support has frequency 0.44 / 0.06. The resulting J exceeds the null-start J, so these runs reach a better maximizer that is not oracle.
+- **Global MAP as the target.** For `a ≤ 1/(2α−1)` the global maximizer of `J` is not selection-consistent (Theorem D). Proving oracle properties of the *global* MAP is therefore false in that range. The oracle object is the null-start EM local maximizer.
+- **Fixed or slowly growing `p`.** For `p/√n → 0` the null-start EM kills actives of size `O(1)` (Theorem C). The witness cannot be transferred to fixed-`p` regimes without a different learning rule.
+
 ## Estimated centering is not the known-location pushforward (2026-12-10)
 
 Do not reduce `centerByMean` to `tendsto_measureReal_convSampleNpmle_of_shift` by treating the sample mean as a nonrandom location. For `n > 0`, `centerByMean n (centerPilot μ x) = centerByMean n x`, so the residuals do not have the centered product law: their first `n` coordinates sum to `0` (`sum_range_centerByMean`). The verified consistency theorem rebuilds the finite-net argument on the centered law and transports it only after that identity. Do not instantiate `tendsto_measureReal_convSampleNpmle_of_pilot` at a nonzero coefficient.

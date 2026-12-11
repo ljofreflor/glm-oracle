@@ -270,6 +270,62 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   This is scale meeting, not full oracle recovery.
 \end{enumerate}
 
+\section{Joint EM witness: Gamma--Exponential rate hierarchy}
+\textbf{Estimator.} Orthogonal Gaussian design $Z_j=\beta^0_j+\omega_j$,
+$\omega_j\sim N(0,1/n)$ i.i.d. Prior:
+$\lambda_j\mid H\sim\mathrm{Gamma}(a,\text{rate }1/H)$ and $H\sim\mathrm{Exp}(c)$,
+with $a,c>0$ fixed. The EM treats the rates as latent and learns $(\beta,H)$
+jointly. This is joint MAP, not marginal learning integrating out $\beta$.
+The marginal prior is the generalized double Pareto density
+$\tfrac{aH}{2}(1+H|b|)^{-(a+1)}$. The E-step weight is
+$w_j=(a+1)/(1/H+|\beta_j|)=E[\lambda_j\mid\beta_j,H]$, and the H-step solves
+$cH^2+apH=\sum_j w_j$. The EM starts from the null point $(0,p/c)$.
+No hyperparameter depends on $n$, and none is chosen by cross-validation.
+
+\textbf{Labels.} [F] formalized in LeanWiki and axiom-audited locally
+(18/18 declarations use only \texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}; LeanWiki commit \texttt{a1d2a15}, PR~\#7; remote CI passed in both repositories);
+[A] analytic proof only (\texttt{research/joint-em-gamma-exp-proof.md});
+[N] numerical check (\texttt{experiments/sim\_gamma\_exp\_em.py}).
+\begin{enumerate}
+  \item {[F]} The joint objective is monotone along the EM, by an MM minorization
+  through $\log y\le y-1$ (\texttt{jointObj\_le\_emStep}).
+  The weight is the posterior mean (\texttt{gdpWeight\_eq\_gammaEmWeight}).
+  \item {[F]} Least-squares start obstruction: a coordinate with $|Z_j|$ above a
+  fixed level is never set to zero (\texttt{emIter\_abs\_ge\_of\_large}).
+  \item {[F]} \textbf{Selection consistency (Theorem A).} Assume
+  $p,n\to\infty$, $p/n\to0$ and $n\log p/p^2\to0$ (equivalently
+  $\sqrt{n\log p}\ll p\ll n$), $|S|\le s$ and $\min_S|\beta^0|\ge b_0>0$.
+  Then, with probability tending to one, every iterate $m\ge1$ has support exactly
+  $S$ and $H\ge p/(2c)$; every iterate $m\ge2$ has active bias at most
+  $2(a+1)/(b_0 n)$ (\texttt{tendsto\_prob\_nullStart\_oracle}).
+  \item {[F]} \textbf{Oracle CLT.} Under the same assumptions, for every
+  deterministic stopping index $M_n\ge2$,
+  $\sqrt n(\hat\beta^{(M_n)}_S-\beta^0_S)\Rightarrow N_s(0,I)$, which is the
+  oracle law (\texttt{tendsto\_law\_scaledActiveError}).
+  \item {[A]} Coordinatewise start $\{0,Z_j\}$: signals of order $n^{-\alpha}$
+  are recovered when $a>1/(2\alpha-1)$.
+  {[A]} If $p/\sqrt n\to0$ (in particular for fixed $p$), the null-start EM
+  removes active coefficients of order one.
+  {[A]} For $a\le1/(2\alpha-1)$ the global joint MAP is not selection-consistent,
+  so the oracle object is the EM local maximizer, not the global one.
+  {[A]} The EM trajectory contracts to a fixed point.
+  \item {[N]} Seed 20261211, 50 replications:
+  \begin{itemize}
+    \item null start: exact support in 98--100\% of runs for $\alpha<1$;
+    \item least-squares start: always fails;
+    \item coordinatewise start with $a=1$, $\alpha=0.6$: fails, and reaches a
+    higher objective than the null start;
+    \item fixed $p=20$: fails;
+    \item $cH/p\to1$ throughout.
+  \end{itemize}
+\end{enumerate}
+\textbf{Reading.} The primary question has a positive answer for this
+proper hierarchy and learning rule in the orthogonal Gaussian design \emph{with
+growing dimension}. The learned $H\approx(p-(a+1)s)/c$ is calibrated by $p$, and
+the same rule fails when $p/\sqrt n\to0$.
+Fixed $p$, correlated designs and GLMs remain open.
+
 \section{Literature audit}
 Zhang (2015) Bernstein Thm~17 uses \emph{prescribed} $(\eta_n,\alpha_n)$, not learned
 mixers. Zhang--Li (2013) subordinators/ECME require care with properness.

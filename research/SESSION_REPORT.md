@@ -1,5 +1,23 @@
 # Session report — Hierarchical iid rate learning (constructive oracle track)
 
+## Session 2026-12-11 — Gamma–Exponential joint EM witness (directive P0)
+
+Heads:
+- LeanWiki `a1d2a159bc0ca39a2379a540d775c917939c8891` (branch `research/6-gamma-exp-joint-em`, PR #7).
+- glm-oracle branch `research/6-gamma-exp-joint-em` (issue #6).
+
+| Item | Status |
+| --- | --- |
+| EM monotonicity, exact H-step, LS obstruction, null-start oracle region | **formalized** (LeanWiki); **remotely verified** |
+| Theorem A (selection consistency, every iterate `m ≥ 1`) | **formalized**; **remotely verified** |
+| Active-block CLT `N_s(0, I)` for any `M_k ≥ 2` | **formalized**; **remotely verified** |
+| Weight = posterior mean of `λ` (semantic anchor) | **formalized** |
+| Theorems B, C, D; trajectory contraction; existence of the global maximizer | **analytic only** (`research/joint-em-gamma-exp-proof.md`) |
+| Simulation checks | executed (`experiments/results_gamma_exp_em.json`) |
+| P1 (admissible `m_θ` families, GLMs) | pending |
+
+Axiom audit: 18/18 standard locally. Remote CI: lean-wiki run 48831925248 passed ("Axiom audit passed: 2274 LeanWikiLib declarations"); glm-oracle run 48832672391 passed ("1653 GlmOracle and 2274 LeanWikiLib declarations"). Local compile: `lake env lean` EXIT=0 on all three modules. Local `lake build` is blocked by the proofwidgets JS issue.
+
 Date: 2026-12-09 (continuation)
 
 Audited baseline HEADs at session brief:

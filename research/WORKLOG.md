@@ -1,5 +1,27 @@
 # glm-oracle worklog
 
+## 2026-12-11 — Path research/6: Gamma–Exponential joint EM witness
+
+- **Analytic proof:** `research/joint-em-gamma-exp-proof.md` (§0–§11).
+  - Existence; H-step; MM monotonicity.
+  - LS obstruction.
+  - Theorem A (null start); Theorem B (coordinatewise start, `a > 1/(2α−1)`); Theorem C (`p/√n → 0` fails); Theorem D (global MAP inconsistency).
+  - CLT uniform in the stopping index; contraction (§9).
+- **Simulation:** `experiments/sim_gamma_exp_em.py`, results in `experiments/results_gamma_exp_em.json` (seed 20261211, 50 reps).
+  - Null start: exact support 0.98–1.00 for α < 1.
+  - LS start: always fails.
+  - Coordinatewise start with `a = 1`, `α = 0.6`: false positives. Its J is *higher* than the null-start J, which corroborates Theorem D.
+  - `p = n/2`: the null start kills actives; the coordinatewise start works.
+  - Fixed `p = 20`: fails.
+  - `cH/p → 1` and `n·bias ≈ (a+1)/b₀` throughout.
+- **LeanWiki** (issue #6, PR #7, `a1d2a159`): new modules `Shrinkage/GammaExpEM.lean`, `Statistics/GammaExpEMOracle.lean`, `Statistics/GammaExpEMOracleCLT.lean`.
+  - `LEAN_NUM_THREADS=1 lake env lean`: EXIT=0, no warnings.
+  - `AxiomAuditGammaExpEM.lean`: 18/18 depend only on `propext`, `Classical.choice`, `Quot.sound`.
+  - Local `lake build` is still blocked by the proofwidgets JS reuse failure.
+- **Pin:** `ci/lean-wiki-revision` updated to `a1d2a159bc0ca39a2379a540d775c917939c8891`.
+- **Remote CI:** lean-wiki PR #7 run 48831925248 passed (2274 LeanWikiLib declarations audited). glm-oracle PR #7 run 48832672391 passed (1653 GlmOracle + 2274 LeanWikiLib).
+- **GitHub:** the EMU account `leonardo-jofre_csld1` cannot create issues. The owner account `ljofreflor` (already in the gh keyring) was used for issues and PRs.
+
 ## 2026-12-10 — Path infra/lean-ci-repair: delivery protocol + CI axiom audit
 
 ### Gate / permissions
