@@ -301,6 +301,15 @@ $$
 
 The scientific question is whether suitable **estimated** hyperparameters satisfy such rates in probability (or alternative sufficient conditions), not whether one can prescribe these sequences. Any restrictions, hyperprior, or design/sample-size-dependent tuning used to achieve this must be explicit and justified.
 
+## Joint EM versus marginal learning (clarification, 2026-12-11)
+
+Two hyperparameter-learning procedures are kept distinct.
+
+1. **Joint EM / joint MAP** in `(β, θ)` with the rates latent. It maximizes `log p(Y | β) + log p(β | θ) + log π(θ)`, and `β` is *not* integrated out. Example: the Gamma–Exponential witness (issue #6, `research/joint-em-gamma-exp-proof.md`). There the proper hyperprior `H = 1/b ~ Exp(c)` removes the `b ↓ 0` divergence of the unrestricted Gamma joint objective recorded above. Its oracle object is the EM local maximizer reached from the null start.
+2. **Marginal learning** of `θ` integrating out `β` (and the rates), then plugging it in (issue #5).
+
+Results for one estimator are not transferred to the other without proof.
+
 ## Literature and research frontier
 
 - Armagan–Dunson–Lee (2013), generalized double Pareto: Gamma mixing and Gaussian oracle benchmarks under sample-size-dependent hyperparameters.

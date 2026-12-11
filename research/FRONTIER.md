@@ -1,5 +1,42 @@
 # glm-oracle research frontier
 
+## Joint EM, Gamma–Exponential witness (issue #6; 2026-12-11)
+
+Model: Park–Casella individual rates `λ_j | H ~ Gamma(a, rate 1/H)`, `H ~ Exp(c)`, with `(a, c)` fixed. The EM keeps `λ` latent and learns `(β, H)` jointly. This is **not** marginal learning that integrates out `β` (issue #5).
+
+Setting: orthogonal Gaussian design `Z_j = β⁰_j + ω_j`, `ω_j ~ N(0, 1/n)`.
+
+Sources:
+- analytic proof: `research/joint-em-gamma-exp-proof.md`;
+- simulation: `experiments/sim_gamma_exp_em.py`;
+- Lean: LeanWiki issue #6, PR #7, commit `a1d2a159bc0ca39a2379a540d775c917939c8891`, pinned in `ci/lean-wiki-revision`.
+
+| Result | Analytic | Lean (LeanWiki) | Remote CI |
+| --- | --- | --- | --- |
+| GDP marginal; posterior `λ \| β, H ~ Gamma(a+1, 1/H + \|β\|)` | proved (§1) | weight = posterior mean: `GammaExpEM.gdpWeight_eq_gammaEmWeight` | pending (PR #7) |
+| Existence of the joint maximizer; `Ĥ ≤ p/c`; KKT at zero | proved (§2) | `nullStart_snd_le` only (along the null start) | — |
+| Exact H-step; EM monotonicity | proved (§3) | `hObj_le_hStep`, `hObj_gap`, `jointObj_le_emStep` | pending |
+| LS-start obstruction | proved (§4) | `emIter_abs_ge_of_large` | pending |
+| Deterministic oracle region for the null start; `O(1/n)` active bias | proved (§5) | `nullStart_oracle`, `nullStart_oracle_bias`, `nullStart_support_eq` | pending |
+| **Theorem A**: `P(every iterate m ≥ 1 oracle) → 1` when `√(n log p) ≪ p ≪ n` | proved (§5) | `GammaExpEMOracle.tendsto_prob_nullStart_oracle` | pending |
+| **CLT**: `√n(β̂^{M}_S − β⁰_S) ⇒ N_s(0, I)` for any deterministic `M_k ≥ 2` | proved (§7) | `GammaExpEMOracleCLT.tendsto_law_scaledActiveError` | pending |
+| Theorem B: coordinatewise start `{0, Z_j}` needs `a > 1/(2α−1)` | proved (§6) | open | — |
+| Theorem C: failure for `p/√n → 0` (includes fixed `p`) | proved (§8) | open | — |
+| Theorem D: global MAP not selection-consistent when `a ≤ 1/(2α−1)` | proved (§8) | open | — |
+| Contraction / convergence of the EM trajectory | proved (§9) | open (the CLT does not need it) | — |
+
+Next obligations, in order:
+1. Formalize Theorem C (small-ball lower bound). It is the negative boundary of the witness.
+2. Formalize the Theorem B concavity lemma.
+3. Formalize existence and `Ĥ ≤ p/c` for the global maximizer.
+4. Handle data-dependent stopping indices.
+5. P1: admissible families via `m_θ`, then GLMs.
+
+Scientific reading:
+- The witness answers the primary question **positively in growing dimension only**. The learned `Ĥ ≈ (p − (a+1)s)/c` is driven by `p`.
+- At fixed `p` the same EM fails (Theorem C). That is consistent with central obligation 2 in QUESTION.md.
+- The oracle solution is a *local* maximizer reached from the null start. It is not the global MAP.
+
 Updated 2026-12-10 (Path NpmleGaussConvLocation: `LEAN_NUM_THREADS=1`, sole builder, no Temp lake log. `lake env lean` EXIT=0 on `LaplaceGaussMixtureLocation.lean`. `lake build` EXIT=0 for `LeanWikiLib.Probability.LaplaceGaussMixtureLocation` and `GlmOracle.NpmleGaussConvLocation`. Axiom audits EXIT=0; every audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`. For i.i.d. replicates of one shifted pilot, the sample mean converges almost surely to that coefficient (`ae_tendsto_sampleMean_shifted`). Subtracting it, `tendsto_measureReal_convSampleNpmle_of_sampleMean` sends `convSampleNpmle` to the mixing weights in probability. The modulus is the slab Lipschitz constant `convLocConst` times the location error, plus a multiple of the truncated envelope (`convEmp_shift_abs_sub`); it does not integrate `exp((lam_max-lam_min)|x|)`. The centered proof is not an instance of `tendsto_measureReal_convSampleNpmle_of_pilot`, and the shifted statement is transported only for `n > 0` by `centerByMean_centerPilot`. Residuals of the first `n` coordinates sum to `0` (`sum_range_centerByMean`). One observation centered by itself is not the centered law (`not_map_centerByMean_one_eq_iid`). The average of two distinct coefficients restores the centered law if and only if they agree (`center_at_pooledBarycenter_eq_centered_iff`), and the pooled sample mean does not converge to either coefficient (`not_tendsto_pooledSampleMean_left`, `not_tendsto_pooledSampleMean_right`). glm-oracle aliases: `sampleMean_tendsto_coeff`, `estimatedCenter_npmle_close_in_probability`, `centerByMean_sum_zero`, `one_observation_center_not_iid`, `center_at_pooled_barycenter_eq_centered_iff`, `pooled_barycenter_ne_left`, `pooled_barycenter_ne_right`, `not_tendsto_pooledSampleMean_left`, `not_tendsto_pooledSampleMean_right`. The replicates are one coefficient. A single orthogonal coordinate, a median, and the outer measure of every far maximizer are not proved. `(H-L)^2/(4n)<1` is not used. The goal remains open: the next obligation is a location for one observation of one coefficient that neither centers that observation by itself nor pools a different active `beta^0_j`.
 
 Updated 2026-12-09 (Path NpmleGaussConvShift: `LEAN_NUM_THREADS=1`, sole builder, no Temp lake log. `lake env lean` EXIT=0 on `LaplaceGaussMixtureShift.lean`. `lake build` EXIT=0 for `LeanWikiLib.AxiomAuditLaplaceGaussMixtureShift` and `GlmOracle.AxiomAuditNpmleGaussConvShift`. Axiom audits EXIT=0; every audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`. The centered convolution has barycenter `0` (`integral_id_laplaceGaussMixtureLaw`). The pilot at coefficient `mu` is its translate (`shiftedLaplaceGaussMixtureLaw`), with barycenter `mu` (`integral_id_shiftedLaplaceGaussMixtureLaw`), so the two laws agree if and only if `mu = 0` (`shiftedLaplaceGaussMixtureLaw_eq_center_iff`). The translate is Lebesgue measure with density `finiteLaplaceGaussMixture (� - mu)` (`shiftedLaplaceGaussMixtureLaw_eq_withDensity`). Equal shifted laws have the same coefficient and the same weights (`shiftedLaplaceGaussMixtureLaw_injective`). The population integral of `log (finiteLaplaceGaussMixture (� - mu))` against the shifted law equals the centered `convPopLogLik` (`shiftedConvPopLogLik_eq`), so Gibbs and `l1` uniqueness transfer (`shiftedConvPopLogLik_le_of_wellSpecified`, `l1On_eq_zero_of_shiftedConvPopLogLik_eq`, `shiftedConvPopLogLik_eq_iff_l1On_eq_zero`). `convSampleNpmle` on the sample centered by the true coefficient maximizes the shifted empirical criterion (`convSampleNpmle_isShiftedSampleMax`) and converges in probability under the i.i.d. shifted law (`tendsto_measureReal_convSampleNpmle_of_shift`). glm-oracle aliases: `centeredPilot_mean_zero`, `shiftedPilot_mean_eq_coeff`, `shiftedPilotLaw_eq_centered_iff`, `shiftedPilotLaw_eq_withDensity`, `shiftedPilot_weight_unique`, `shiftedPilotLaw_identifies`, `shiftedPopulationLogLik_le`, `shiftedPopulationMaximizer_l1_unique`, `shiftedPopLogLik_eq_iff`, `centeredNpmle_is_shifted_maximizer`, `shiftedSampleNpmle_close_in_probability`. The centering location is the true coefficient, not a sample mean. Distinct active coefficients are not one common shift, so this theorem does not pool them. The outer measure of every far maximizer is not transferred. The unconvolved maximizer under the same convolution remains false (`popLogLik_lt_slow_of_gaussConv`). The argument does not integrate `exp((lam_max-lam_min)|x|)` and does not use `(H-L)^2/(4n)<1`. The goal remains open: the next obligation is to replace the known coefficient by an estimator of the location, without pooling distinct `beta^0_j`.
