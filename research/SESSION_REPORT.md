@@ -3,7 +3,7 @@
 ## Session 2026-12-11 — Gamma–Exponential joint EM witness (directive P0)
 
 Heads:
-- LeanWiki `a1d2a159bc0ca39a2379a540d775c917939c8891` (branch `research/6-gamma-exp-joint-em`, PR #7).
+- LeanWiki `17bfb65a3d531faf5563985a742c4a66a10602dc` (main; squash merge of PR #7, branch `research/6-gamma-exp-joint-em` at `4d718c6`; same Lean sources as the earlier branch pin `a1d2a159`).
 - glm-oracle branch `research/6-gamma-exp-joint-em` (issue #6).
 
 | Item | Status |

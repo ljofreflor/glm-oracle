@@ -9,7 +9,7 @@ Setting: orthogonal Gaussian design `Z_j = β⁰_j + ω_j`, `ω_j ~ N(0, 1/n)`.
 Sources:
 - analytic proof: `research/joint-em-gamma-exp-proof.md`;
 - simulation: `experiments/sim_gamma_exp_em.py`;
-- Lean: LeanWiki issue #6, PR #7, commit `a1d2a159bc0ca39a2379a540d775c917939c8891`, pinned in `ci/lean-wiki-revision`.
+- Lean: LeanWiki issue #6, PR #7 (squash-merged), main commit `17bfb65a3d531faf5563985a742c4a66a10602dc`, pinned in `ci/lean-wiki-revision`.
 
 | Result | Analytic | Lean (LeanWiki) | Remote CI |
 | --- | --- | --- | --- |
