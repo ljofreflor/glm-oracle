@@ -61,7 +61,7 @@ Analytic source: `research/joint-em-nonorthogonal-proof.md`. Simulation: `experi
 
 Lean status:
 - P0 is in LeanWiki PR #10 (issue #8; 23 declarations; local audit standard; remote CI passed). It is not merged.
-- P1 is in LeanWiki PR #11 (issue #9; 10 declarations; local audit standard; remote CI pending at the time of writing). It is not merged.
+- P1 is in LeanWiki PR #11 (issue #9; 10 declarations; local audit standard; remote CI passed, run 48875874913). It is not merged.
 - The glm-oracle pin stays at `17bfb65` until those PRs are merged.
 
 | Result | Status |

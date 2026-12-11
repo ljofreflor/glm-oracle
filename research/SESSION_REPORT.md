@@ -21,7 +21,7 @@ Heads:
 | P2 corrections (Theorems C, D; indices; estimator types) | applied |
 | Simulations, 7 designs | executed; not used as proof |
 
-Axiom audit: 23/23 (PR #10) and 10/10 (PR #11), standard axioms only, local. Remote CI: PR #10 passed; PR #11 see its checks.
+Axiom audit: 23/23 (PR #10) and 10/10 (PR #11), standard axioms only, local. Remote CI: LeanWiki PR #10 passed (run 48873681805); LeanWiki PR #11 passed (run 48875874913); glm-oracle PR #10 passed (run 48877322976).
 
 ## Session 2026-12-11 — Gamma–Exponential joint EM witness (directive P0)
 
