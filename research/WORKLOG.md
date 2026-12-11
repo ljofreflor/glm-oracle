@@ -1,5 +1,34 @@
 # glm-oracle worklog
 
+## 2026-12-11 — Path research/9: joint EM beyond orthogonality (issue #9)
+
+- **LeanWiki P0** (issue #8, branch `research/8-weighted-lasso-design-em`, PR #10):
+  - New modules `Optimization/WeightedLassoDesign.lean`, `Shrinkage/GammaExpEMDesign.lean`, `Statistics/GammaExpEMDesignOracle.lean`.
+  - Content: weighted-LASSO KKT gap and uniqueness; primal–dual witness; invariance under a restricted eigenvalue; entry under strict sign-irrepresentability; oracle event; Gaussian linear-form tails via `HasSubgaussianMGF.sum_of_iIndepFun`; law transfer.
+  - `lake env lean` EXIT=0, no warnings. `AxiomAuditGammaExpEMDesign.lean`: 23/23 standard. Remote CI passed (run 48873681805).
+- **LeanWiki P1** (issue #9, branch `research/9-gamma-exp-hyperparameter-nonexistence`, PR #11):
+  - `Shrinkage/GammaExpHyperNonexistence.lean`: free-`c` and free-`a` nonexistence; the `c` hyperprior with `α < p` stays unbounded; the `a` hyperprior is bounded.
+  - `AxiomAuditGammaExpHyper.lean`: 10/10 standard.
+- **Analytic:** `research/joint-em-nonorthogonal-proof.md`.
+  - Estimator taxonomy; GLM monotonicity scope.
+  - Entry versus invariance; relaxed-entry obstruction.
+  - Uniform-in-iteration oracle distance; random indices [A].
+  - Non-identifiability of `c` (TV ≤ 1/4) [A]; the `a`-hyperprior heuristic [H].
+  - Literature comparison.
+- **P2 corrections** in `joint-em-gamma-exp-proof.md` and the manuscript:
+  - Theorem D is strict (`a < 1/(2α−1)`).
+  - Theorem C is about persistent false positives (∃ j ∀ k), and it extends to local maximizers.
+  - Deterministic versus random indices are distinguished.
+  - Convergence to a local maximizer is labelled analytic.
+- **Simulation:** `experiments/sim_gamma_exp_em_design.py` (seed 20261211, `n = 4000`, `p = 400`, `s = 5`, 30 paired replications, 7 designs).
+  - The null-start EM is exact in 100% of runs for orth, AR(.3), AR(.6) and eq(.3), and in 93% for AR(.9) and eq(.6).
+  - eq(.6) fails at `m = 1` but is exact at `m = 2` in 27/30 runs, which is beyond the theory.
+  - The irrepresentable-violating design gives 0%: the decoy replaces two actives, a persistent wrong configuration.
+  - The LS start fails. LASSO-CV gives 0%. Adaptive LASSO-CV gives 23–67%.
+  - All EM runs were monotone, and every β-step was KKT-certified.
+- **Manuscript:** new sections "Joint EM with a general design" and "Learning the hyperparameters"; novelty note; `pdflatex` EXIT=0.
+- **Pin:** LeanWiki PRs #10 and #11 were squash-merged (main `a40ec39`, then `d28e597`); `ci/lean-wiki-revision` now pins `d28e597ac27dd8d5f84ec35e065d3b6ccb89f94c`.
+
 ## 2026-12-11 — Path research/6: Gamma–Exponential joint EM witness
 
 - **Analytic proof:** `research/joint-em-gamma-exp-proof.md` (§0–§11).

@@ -85,10 +85,36 @@ Under `√(n log p) ≪ p ≪ n`, `|S| ≤ s`, `min_S |β⁰| ≥ b₀`, it give
 This is formalized in LeanWiki (`GammaExpEMOracle.tendsto_prob_nullStart_oracle`, `GammaExpEMOracleCLT.tendsto_law_scaledActiveError`; issue #6).
 
 Limits (analytic, not formalized):
-- the same rule fails for `p/√n → 0` (Theorem C);
-- the global MAP is inconsistent for `a ≤ 1/(2α−1)` (Theorem D).
+- the same rule keeps persistent false positives for `p/√n → 0` (Theorem C);
+- the global MAP is inconsistent for `a < 1/(2α−1)`, a strict inequality whose boundary is open (Theorem D).
 
-C1 remains **open** for fixed `p`, non-orthogonal designs and GLMs.
+### C1 progress (2026-12-11, issue #9): general fixed design
+
+The witness extends to an arbitrary deterministic design `X` with the same learning rule and an exact weighted-LASSO β-step. The assumptions are:
+- a restricted eigenvalue `φn` on `S`;
+- column norms `≤ n`;
+- strict sign-irrepresentability with margin `γ`;
+- `√(n log p) ≪ p ≪ n`.
+
+Under these assumptions, with probability tending to one:
+- every exact null-start trajectory has support `S` at every iterate `m ≥ 1`;
+- it is within `O(1/n)` of the restricted LS oracle at every `m ≥ 2`;
+- the active law equals the oracle law in the limit.
+
+This is formalized in LeanWiki PR #10, with the oracle Gaussian limit as an analytic hypothesis. Irrepresentability is needed only to **enter** the oracle region; **remaining** in it needs only the restricted eigenvalue.
+
+C1 status:
+- **open** for fixed `p`, which fails for this family;
+- **open** for GLMs, where only monotonicity holds;
+- **open** for designs violating irrepresentability at entry. There a persistent wrong configuration is observed numerically.
+
+### C1 hyperparameters (2026-12-11, issue #9)
+
+Within this family, only `H` is learnable:
+- joint MAP learning of `c` or of `a` has no maximizer [F, LeanWiki PR #11];
+- `c` is not consistently estimable by any method [A].
+
+The constants `a` and `c` are fixed, independent of `n`, and untuned. Asking for a pair in which these constants are also learned is a **refinement of C1** and remains open.
 
 ## C1a. Finite-sample inverse feasibility (proved)
 

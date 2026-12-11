@@ -182,19 +182,29 @@ On the event of Theorem A or B, for every `k ≥ 2` and every `j ∈ S`,
 `√n(β_j^k - β⁰_j) = ε_j + r_j^k`, `|r_j^k| ≤ 2(a+1)/(b₀√n)`. Since `(ε_j)_{j∈S} ~ N_s(0,I_s)`
 exactly for each `n` (enumerate `S_n` by `Fin s`), Slutsky gives
 `√n(β̂_S - β⁰_S) ⇒ N_s(0, I_s) = N_s(0, I_SS^{-1})` (orthogonal design, unit dispersion), for
-`β̂ = β^{K_n}` with **any** (possibly random) iteration index `K_n ≥ 2`, and for any limit point
-of the trajectory. Together with `P(Ŝ = S) → 1` this is the oracle property of the joint EM.
+`β̂ = β^{K_n}` with any iteration index `K_n ≥ 2`. Together with `P(Ŝ = S) → 1` this is the
+oracle property of the finite EM iterates.
+
+*Status by index type (correction 2026-12-11).* For a **deterministic** index `M_n ≥ 2` the
+statement is formalized (`tendsto_law_scaledActiveError`). For a **random** index `K_n(ε) ≥ 2`
+it is analytic only: the remainder bound holds for all `k ≥ 2` simultaneously on the event, so
+it holds at `K_n`, provided `ε ↦ β^{K_n(ε)}` is measurable. Limit points of the trajectory are
+covered by the same bound, but their existence is the analytic contraction of §9.
 
 ## 8. Global maximizers versus EM solutions; the dimensional regime
 
 **Proposition 8.1.** Along the null-start EM, `H^k ≤ p/c` for all `k`: `W^k ≤ p(a+1)H^k`
 because `w_H(t) ≤ (a+1)H`, and `cy² + apy ≤ (a+1)p·(p/c)` forces `y ≤ p/c`.
 
-**Theorem C (low dimension: failure).** If `p_n/√n → 0` and `p_n - s ≥ 1`, then
-`P(β_j^k ≠ 0 for some j ∉ S and all k ≥ 1) → 1` for the null-start EM, and
-`P(Ŝ_MAP = S) → 0` for every global maximizer.
-*Proof.* By Props. 2.3 and 8.1 a null coordinate can be zero only if `|ε_j| ≤ (a+1)p/(c√n) → 0`,
-and `P(|N(0,1)| ≤ κ) ≤ 2κ/√(2π)`. ∎
+**Theorem C (low dimension: persistent false positives).** If `p_n/√n → 0` and `p_n - s ≥ 1`,
+then with probability tending to one **there exists** a null coordinate `j ∉ S` with
+`β_j^k ≠ 0` **for every** `k ≥ 1` (the same `j` for all `k`), for the null-start EM; and
+`P(Ŝ = S) → 0` for every global maximizer and, more generally, for every local maximizer.
+The theorem is about false positives; it says nothing about the removal of active coefficients.
+*Proof.* `β_j^k = 0` iff `n|Z_j| ≤ w_j^{k-1} ≤ (a+1)H^{k-1} ≤ (a+1)p/c` (Prop. 8.1), i.e. only if
+`|ε_j| ≤ (a+1)p/(c√n) → 0` for null `j`, and `P(|N(0,1)| ≤ κ) ≤ 2κ/√(2π)`. For a local
+maximizer, Prop. 2.3 uses only local optimality in `β_j`, and `∂_H J = 0` at an interior `Ĥ`
+gives `p/Ĥ - c ≥ 0`, i.e. `Ĥ ≤ p/c`, as in Prop. 2.2. ∎
 
 So information about `H` comes from the number of coordinates: the witness is oracle for
 `p_n/√(n log p_n) → ∞` (Theorem A) and fails for `p_n/√n → 0` (Theorem C). The window
@@ -210,9 +220,19 @@ By Prop. 2.2 `Ĥ ≤ p/c`, so it suffices that `ε_j²/2 > (a+1)log(1 + p|ε_j|/
 null `j`; the Gaussian maximum gives `max ε_j² ≥ 2(1-δ)log p` w.p. → 1 while the right side is
 `(a+1)(α - 1/2 + o(1)) log n`. ∎
 
-Consequently, for `1/2 < α < 1` and `a ≤ 1/(2α-1)`, **the null-start EM converges to an oracle
-local maximizer that is not the global maximizer**, and the global joint MAP is not selection
-consistent. Simulation (`a = c = 1`): whenever the coordinatewise start ends with false
+The hypothesis `α > (a+1)(α - 1/2)` is equivalent to the **strict** inequality `a < 1/(2α-1)`.
+At the boundary `a = 1/(2α-1)` both sides of the comparison are `α log n (1 + o(1))` and the
+argument is inconclusive; the boundary case is open.
+
+Consequently, for `1/2 < α < 1` and `a < 1/(2α-1)`, the global joint MAP is not selection
+consistent, while the finite null-start EM iterates are oracle (Theorem A, formalized). The
+stronger statement that the null-start trajectory **converges** to an oracle **local maximizer**
+that is not global combines three facts of different status: (i) the iterates stay in the oracle
+region [formalized]; (ii) the trajectory converges to a fixed point of the EM map, i.e. a
+stationary point of `J` (contraction of §9, analytic); (iii) that stationary point is a strict local
+maximizer (second-order check: strict KKT off `S`, and on `(β_S, H)` the Hessian
+`diag(-n + (a+1)/(1/H+|β_k|)², …)` with `∂²_H J ≈ -(p - (a+1)s)/H²` is negative definite for
+large `n`; analytic sketch). Simulation (`a = c = 1`): whenever the coordinatewise start ends with false
 positives, its final `J` exceeds that of the null-start EM (14/30, 23/30 runs at
 `(n,p) = (10⁴, 251), (10⁵, 1000)`).
 
@@ -240,8 +260,10 @@ of §5–7 do not need it (they hold uniformly in `k`).
 * `a` and `c` are fixed constants of the family; `H` is learned. `H ≈ (p - (a+1)s)/c` is driven
   by the number of coordinates; the window `√n ≲ p ≲ √(n log p)` and fixed `p` (Theorem C) show
   that this family needs growing dimension.
-* Open: global-MAP selection consistency when `a > 1/(2α-1)`; the window of Theorem C;
-  P1 characterization of admissible families through `m_θ`.
+* Open: global-MAP selection consistency when `a > 1/(2α-1)`; the boundary case
+  `a = 1/(2α-1)` of Theorem D; the window of Theorem C; P1 characterization of admissible
+  families through `m_θ`.
+* General designs: see `joint-em-nonorthogonal-proof.md` (issue #9).
 
 ## 11. Formalization map
 
