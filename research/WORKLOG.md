@@ -18,7 +18,7 @@
   - `LEAN_NUM_THREADS=1 lake env lean`: EXIT=0, no warnings.
   - `AxiomAuditGammaExpEM.lean`: 18/18 depend only on `propext`, `Classical.choice`, `Quot.sound`.
   - Local `lake build` is still blocked by the proofwidgets JS reuse failure.
-- **Pin:** `ci/lean-wiki-revision` updated to `a1d2a159bc0ca39a2379a540d775c917939c8891`.
+- **Pin:** `ci/lean-wiki-revision` updated to `a1d2a159bc0ca39a2379a540d775c917939c8891`, then to LeanWiki main `17bfb65a3d531faf5563985a742c4a66a10602dc` after PR #7 was squash-merged (identical Lean sources; only the wiki status line differs).
 - **Remote CI:** lean-wiki PR #7 run 48831925248 passed (2274 LeanWikiLib declarations audited). glm-oracle PR #7 run 48832672391 passed (1653 GlmOracle + 2274 LeanWikiLib).
 - **GitHub:** the EMU account `leonardo-jofre_csld1` cannot create issues. The owner account `ljofreflor` (already in the gh keyring) was used for issues and PRs.
 
