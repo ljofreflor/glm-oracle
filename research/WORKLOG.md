@@ -19,6 +19,7 @@
   - `AxiomAuditGammaExpEM.lean`: 18/18 depend only on `propext`, `Classical.choice`, `Quot.sound`.
   - Local `lake build` is still blocked by the proofwidgets JS reuse failure.
 - **Pin:** `ci/lean-wiki-revision` updated to `a1d2a159bc0ca39a2379a540d775c917939c8891`.
+- **Remote CI:** lean-wiki PR #7 run 48831925248 passed (2274 LeanWikiLib declarations audited). glm-oracle PR #7 run 48832672391 passed (1653 GlmOracle + 2274 LeanWikiLib).
 - **GitHub:** the EMU account `leonardo-jofre_csld1` cannot create issues. The owner account `ljofreflor` (already in the gh keyring) was used for issues and PRs.
 
 ## 2026-12-10 — Path infra/lean-ci-repair: delivery protocol + CI axiom audit

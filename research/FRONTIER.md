@@ -13,13 +13,13 @@ Sources:
 
 | Result | Analytic | Lean (LeanWiki) | Remote CI |
 | --- | --- | --- | --- |
-| GDP marginal; posterior `λ \| β, H ~ Gamma(a+1, 1/H + \|β\|)` | proved (§1) | weight = posterior mean: `GammaExpEM.gdpWeight_eq_gammaEmWeight` | pending (PR #7) |
+| GDP marginal; posterior `λ \| β, H ~ Gamma(a+1, 1/H + \|β\|)` | proved (§1) | weight = posterior mean: `GammaExpEM.gdpWeight_eq_gammaEmWeight` | passed (lean-wiki run 48831925248; glm-oracle run 48832672391) |
 | Existence of the joint maximizer; `Ĥ ≤ p/c`; KKT at zero | proved (§2) | `nullStart_snd_le` only (along the null start) | — |
-| Exact H-step; EM monotonicity | proved (§3) | `hObj_le_hStep`, `hObj_gap`, `jointObj_le_emStep` | pending |
-| LS-start obstruction | proved (§4) | `emIter_abs_ge_of_large` | pending |
-| Deterministic oracle region for the null start; `O(1/n)` active bias | proved (§5) | `nullStart_oracle`, `nullStart_oracle_bias`, `nullStart_support_eq` | pending |
-| **Theorem A**: `P(every iterate m ≥ 1 oracle) → 1` when `√(n log p) ≪ p ≪ n` | proved (§5) | `GammaExpEMOracle.tendsto_prob_nullStart_oracle` | pending |
-| **CLT**: `√n(β̂^{M}_S − β⁰_S) ⇒ N_s(0, I)` for any deterministic `M_k ≥ 2` | proved (§7) | `GammaExpEMOracleCLT.tendsto_law_scaledActiveError` | pending |
+| Exact H-step; EM monotonicity | proved (§3) | `hObj_le_hStep`, `hObj_gap`, `jointObj_le_emStep` | passed |
+| LS-start obstruction | proved (§4) | `emIter_abs_ge_of_large` | passed |
+| Deterministic oracle region for the null start; `O(1/n)` active bias | proved (§5) | `nullStart_oracle`, `nullStart_oracle_bias`, `nullStart_support_eq` | passed |
+| **Theorem A**: `P(every iterate m ≥ 1 oracle) → 1` when `√(n log p) ≪ p ≪ n` | proved (§5) | `GammaExpEMOracle.tendsto_prob_nullStart_oracle` | passed |
+| **CLT**: `√n(β̂^{M}_S − β⁰_S) ⇒ N_s(0, I)` for any deterministic `M_k ≥ 2` | proved (§7) | `GammaExpEMOracleCLT.tendsto_law_scaledActiveError` | passed |
 | Theorem B: coordinatewise start `{0, Z_j}` needs `a > 1/(2α−1)` | proved (§6) | open | — |
 | Theorem C: failure for `p/√n → 0` (includes fixed `p`) | proved (§8) | open | — |
 | Theorem D: global MAP not selection-consistent when `a ≤ 1/(2α−1)` | proved (§8) | open | — |
@@ -213,7 +213,7 @@ The desired hard/soft selection operator should be induced by a proper hierarchy
 | Continuous marginal scalar threshold, positive gap and ECME monotonicity | analytical threshold formula; characterization open |
 | Data-driven learning of intrinsic threshold and shrinkage rates, finite optima | open |
 | Donoho/beta-min calibration, support consistency and active oracle normality | open |
-| Audit overlap with EMVS / Spike-and-Slab LASSO / GLM EM coordinate descent | pending |
+| Audit overlap with EMVS / Spike-and-Slab LASSO / GLM EM coordinate descent | passed |
 
 ## Next proof obligations
 

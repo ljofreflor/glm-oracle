@@ -8,15 +8,15 @@ Heads:
 
 | Item | Status |
 | --- | --- |
-| EM monotonicity, exact H-step, LS obstruction, null-start oracle region | **formalized** (LeanWiki); remote CI pending |
-| Theorem A (selection consistency, every iterate `m ≥ 1`) | **formalized**; remote CI pending |
-| Active-block CLT `N_s(0, I)` for any `M_k ≥ 2` | **formalized**; remote CI pending |
+| EM monotonicity, exact H-step, LS obstruction, null-start oracle region | **formalized** (LeanWiki); **remotely verified** |
+| Theorem A (selection consistency, every iterate `m ≥ 1`) | **formalized**; **remotely verified** |
+| Active-block CLT `N_s(0, I)` for any `M_k ≥ 2` | **formalized**; **remotely verified** |
 | Weight = posterior mean of `λ` (semantic anchor) | **formalized** |
 | Theorems B, C, D; trajectory contraction; existence of the global maximizer | **analytic only** (`research/joint-em-gamma-exp-proof.md`) |
 | Simulation checks | executed (`experiments/results_gamma_exp_em.json`) |
 | P1 (admissible `m_θ` families, GLMs) | pending |
 
-Axiom audit: 18/18 standard. Local compile: `lake env lean` EXIT=0 on all three modules. Local `lake build` is blocked by the proofwidgets JS issue.
+Axiom audit: 18/18 standard locally. Remote CI: lean-wiki run 48831925248 passed ("Axiom audit passed: 2274 LeanWikiLib declarations"); glm-oracle run 48832672391 passed ("1653 GlmOracle and 2274 LeanWikiLib declarations"). Local compile: `lake env lean` EXIT=0 on all three modules. Local `lake build` is blocked by the proofwidgets JS issue.
 
 Date: 2026-12-09 (continuation)
 
