@@ -27,7 +27,7 @@
   - The LS start fails. LASSO-CV gives 0%. Adaptive LASSO-CV gives 23–67%.
   - All EM runs were monotone, and every β-step was KKT-certified.
 - **Manuscript:** new sections "Joint EM with a general design" and "Learning the hyperparameters"; novelty note; `pdflatex` EXIT=0.
-- **Pin:** unchanged (`17bfb65`). PRs #10 and #11 are not merged.
+- **Pin:** LeanWiki PRs #10 and #11 were squash-merged (main `a40ec39`, then `d28e597`); `ci/lean-wiki-revision` now pins `d28e597ac27dd8d5f84ec35e065d3b6ccb89f94c`.
 
 ## 2026-12-11 — Path research/6: Gamma–Exponential joint EM witness
 

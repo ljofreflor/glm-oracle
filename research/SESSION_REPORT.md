@@ -3,9 +3,9 @@
 ## Session 2026-12-11 (b) — Beyond orthogonality (issue #9)
 
 Heads:
-- LeanWiki PR #10, branch `research/8-weighted-lasso-design-em` (P0; issue #8).
-- LeanWiki PR #11, branch `research/9-gamma-exp-hyperparameter-nonexistence` (P1; issue #9).
-- glm-oracle branch `research/9-beyond-orthogonality`, pin `17bfb65`.
+- LeanWiki PR #10, branch `research/8-weighted-lasso-design-em` (P0; issue #8); squash-merged as `a40ec39`.
+- LeanWiki PR #11, branch `research/9-gamma-exp-hyperparameter-nonexistence` (P1; issue #9); squash-merged as `d28e597`.
+- glm-oracle branch `research/9-beyond-orthogonality`, pin LeanWiki main `d28e597`.
 
 | Item | Status |
 | --- | --- |

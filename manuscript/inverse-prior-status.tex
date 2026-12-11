@@ -342,7 +342,7 @@ deterministic and arbitrary. The $\beta$-step is an exact weighted LASSO with
 weights $w_j=(a+1)/(1/H+|\beta_j|)$; it is encoded as a relation, so every
 statement holds for every exact trajectory.
 
-\textbf{Labels.} [F] means formalized in LeanWiki PR~\#10
+\textbf{Labels.} [F] means formalized in LeanWiki PR~\#10 (merged; main \texttt{d28e597})
 (\texttt{WeightedLassoDesign}, \texttt{GammaExpEMDesign},
 \texttt{GammaExpEMDesignOracle}; 23 declarations, all using only
 \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Remote CI
@@ -395,7 +395,7 @@ passed on that PR; it is not yet merged into LeanWiki main. [A] refers to
 \end{enumerate}
 
 \section{Learning the hyperparameters $(a,c)$}
-{[F]} (LeanWiki PR~\#11, \texttt{GammaExpHyper}, 10 audited declarations.)
+{[F]} (LeanWiki PR~\#11, merged; \texttt{GammaExpHyper}, 10 audited declarations.)
 With every normalization term included, the joint log posterior in
 $(\beta,H,a,c)$ has no maximizer when $c$ is free ($p\ge2$, along
 $c=1/H$, $H\to\infty$) or when $a$ is free. A proper $\mathrm{Gamma}(\alpha,r)$

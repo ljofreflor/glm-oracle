@@ -60,9 +60,9 @@ Updated 2026-12-09 (Path NpmleFiniteMixture: `LEAN_NUM_THREADS=1 lake env lean` 
 Analytic source: `research/joint-em-nonorthogonal-proof.md`. Simulation: `experiments/sim_gamma_exp_em_design.py` and `experiments/results_gamma_exp_em_design.json`.
 
 Lean status:
-- P0 is in LeanWiki PR #10 (issue #8; 23 declarations; local audit standard; remote CI passed). It is not merged.
-- P1 is in LeanWiki PR #11 (issue #9; 10 declarations; local audit standard; remote CI passed, run 48875874913). It is not merged.
-- The glm-oracle pin stays at `17bfb65` until those PRs are merged.
+- P0 is in LeanWiki PR #10 (issue #8; 23 declarations; local audit standard; remote CI passed). Squash-merged into LeanWiki main as `a40ec39`.
+- P1 is in LeanWiki PR #11 (issue #9; 10 declarations; local audit standard; remote CI passed, run 48875874913). Squash-merged into LeanWiki main as `d28e597`.
+- glm-oracle pins LeanWiki main `d28e597ac27dd8d5f84ec35e065d3b6ccb89f94c` (both modules); LeanWiki main CI passed on it (run 48893725066).
 
 | Result | Status |
 | --- | --- |
