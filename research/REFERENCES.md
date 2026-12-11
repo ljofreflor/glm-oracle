@@ -102,6 +102,22 @@ Fan–Xue–Zou 2014; Bickel–Ritov–Tsybakov 2009.
 No claim that monotone sparsified GEM is original pending this audit;
 GEM monotonicity itself is classical (DLR/Wu).
 
+## Joint EM Gamma–Exponential witness (LeanWiki dependencies, issue #6)
+
+| LeanWiki declaration | Role |
+| --- | --- |
+| `LeanWikiLib.Shrinkage.GammaExpEM` | E/M steps, EM monotonicity, null-start oracle region, LS obstruction |
+| `LeanWikiLib.Shrinkage.gammaEmWeight_eq` (`EmWeight`) | the weight `(a+1)/(1/H+t)` is the posterior mean of `λ` |
+| `LeanWikiLib.Probability.GaussianMax.tendsto_prob_forall_abs_le_universal_iid` | noise event for Theorem A |
+| `LeanWikiLib.Statistics.GammaExpEMOracle.tendsto_prob_nullStart_oracle` | Theorem A |
+| `LeanWikiLib.Statistics.GammaExpEMOracleCLT.tendsto_law_scaledActiveError` | active-block CLT |
+
+Literature:
+- Armagan–Dunson–Lee (2013) for the GDP marginal and Gamma-mixer EM weight;
+- Park–Casella (2008) for the Laplace/rate hierarchy.
+
+Wiki page: `lean-wiki/wiki/theorems/gamma-exp-joint-em-oracle.md`.
+
 ## Provenance note
 
 Prefer Armagan et al. native arXiv LaTeX over PMC HTML: PMC mangled thresholding constants (`√(α+1)`) and oracle rates (`√n`).

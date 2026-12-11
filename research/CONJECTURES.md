@@ -72,6 +72,24 @@ probability
 Uniqueness of the fixed point is not claimed.
 Gamma is benchmark only.
 
+### C1 progress (2026-12-11): constructive witness in the orthogonal Gaussian model
+
+The class of pairs (proper prior, learning rule) is **nonempty in the orthogonal Gaussian design with growing dimension**. The witness:
+- prior: `λ_j | H ~ Gamma(a, rate 1/H)`, `H ~ Exp(c)`, with `a, c` fixed;
+- learning rule: joint EM in `(β, H)` with `λ` latent, started at `(0, p/c)`.
+
+Under `√(n log p) ≪ p ≪ n`, `|S| ≤ s`, `min_S |β⁰| ≥ b₀`, it gives:
+- `P(Ŝ = S) → 1` at every iterate;
+- `√n(β̂_S − β⁰_S) ⇒ N(0, I)` at any fixed iterate `≥ 2`.
+
+This is formalized in LeanWiki (`GammaExpEMOracle.tendsto_prob_nullStart_oracle`, `GammaExpEMOracleCLT.tendsto_law_scaledActiveError`; issue #6).
+
+Limits (analytic, not formalized):
+- the same rule fails for `p/√n → 0` (Theorem C);
+- the global MAP is inconsistent for `a ≤ 1/(2α−1)` (Theorem D).
+
+C1 remains **open** for fixed `p`, non-orthogonal designs and GLMs.
+
 ## C1a. Finite-sample inverse feasibility (proved)
 
 For all `0 < r < d` and `0 < B < A < ∞`, the set
