@@ -57,17 +57,17 @@ All Lean entries in this section are in LeanWiki **PR #18** (branch commit `da59
 
 ## Duality and certified β-steps (P1 §6), issue #14
 
-All Lean entries in this section are in LeanWiki **PR #20** (branch commit `54d0287`; remote CI passed; **not yet merged**).
+D1–D4 are merged on LeanWiki `main` as `1f37d9aefa67321ed59e76195fa5b2ff8d5d92c5` (PR #20, squash merge; PR CI passed before the merge; local axiom audit 11/11 standard).
 
 | ID | Statement | Status | LeanWiki reference (pending merge) | Analytic source |
 |---|---|---|---|---|
-| D1 | Weighted-LASSO gap identity, weak duality, and strong duality at KKT points | ANALYTICALLY_PROVED; Lean in PR #20 | `LeanWikiLib.Optimization.WeightedLassoDuality.dualGap_eq`, `dualGap_nonneg`, `dualGap_resid_eq_zero` | LeanWiki `wiki/theorems/weighted-lasso-duality-gap-safe.md` |
-| D2 | `‖u − u*‖² ≤ 2·gap` | ANALYTICALLY_PROVED; Lean in PR #20 | `...WeightedLassoDuality.dual_dist_sq_le` | same |
-| D3 | Gap Safe screening for every KKT point (weighted version) | ANALYTICALLY_PROVED; Lean in PR #20 | `...WeightedLassoDuality.gapSafe_screen` | same |
-| D4 | Certified inexact β-step: certified active set, plus `κ(β_j − β̂_j)² ≤ 2·gap` under a restricted eigenvalue on the unscreened set | ANALYTICALLY_PROVED; Lean in PR #20 | `...WeightedLassoDuality.certified_step` | same |
+| D1 | Weighted-LASSO gap identity, weak duality, and strong duality at KKT points | FORMALLY_VERIFIED | `LeanWikiLib.Optimization.WeightedLassoDuality.dualGap_eq`, `dualGap_nonneg`, `dualGap_resid_eq_zero` @ `1f37d9a` | LeanWiki `wiki/theorems/weighted-lasso-duality-gap-safe.md` |
+| D2 | `‖u − u*‖² ≤ 2·gap` | FORMALLY_VERIFIED | `...WeightedLassoDuality.dual_dist_sq_le` @ `1f37d9a` | same |
+| D3 | Gap Safe screening for every KKT point (weighted version) | FORMALLY_VERIFIED | `...WeightedLassoDuality.gapSafe_screen` @ `1f37d9a` | same |
+| D4 | Certified inexact β-step: certified active set, plus `κ(β_j − β̂_j)² ≤ 2·gap` under a restricted eigenvalue on the unscreened set | FORMALLY_VERIFIED | `...WeightedLassoDuality.certified_step` @ `1f37d9a` | same |
 | D5 | Inexact EM steps with `P(β') ≤ P(β)` are monotone (generalized EM) | FORMALLY_VERIFIED | `LeanWikiLib.Shrinkage.GammaExpEMDesign.jointObjGen_le_of_surrogate` @ `d28e597` | `joint-em-nonorthogonal-proof.md` |
 | D6 | The oracle region is invariant under certified inexact steps with gap `≤ κδ²/2`, with margins shrunk by `δ` | HEURISTIC (direct from D4 + H3; not written) | — | — |
 
 ## Legacy formalization in this repository
 
-`GlmOracle/` (984 declarations) is being migrated to LeanWiki as `LeanWikiLib.OracleLasso` (LeanWiki PR #14). Until that PR is merged, its declarations are cited by their LeanWiki names only after the merge SHA exists. The `GlmOracle/` sources are removed from this repository only after the migration is merged and verified (issue #12).
+The former `GlmOracle/` library (984 declarations) is now `LeanWikiLib.OracleLasso` on LeanWiki `main` @ `fa890bf` (PR #14). Modules `GlmOracle.X` became `LeanWikiLib.OracleLasso.X`, and the declaration namespace `GlmOracle` became `OracleLasso`; declaration names are otherwise unchanged. Its sources were removed from this repository in glm-oracle PR #16, after all 91 files were compared with the migrated copies modulo this renaming (issue #12). Earlier documents that cite `GlmOracle.*` declarations refer to the corresponding `OracleLasso.*` declarations @ `fa890bf`.

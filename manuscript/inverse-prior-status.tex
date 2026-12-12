@@ -419,7 +419,7 @@ local axiom audit using only \texttt{propext}, \texttt{Classical.choice},
 (\texttt{ImproperGammaExpPropriety}; remote CI passed). These results are not
 yet merged and are
 therefore not listed as formally verified in \texttt{research/THEOREMS.md}. [A]
-refers to \texttt{research/highdim-em-improper-proof.md}. All results below allow
+refers to \texttt{research/highdim-em-improper-proof.md}. [V] means merged on LeanWiki \texttt{main} at the cited commit; [N] means numerical evidence only. All results below allow
 $a\ge0$, so the improper hierarchy $\pi(d\lambda\mid H)=\lambda^{-1}e^{-\lambda/H}d\lambda$
 is included; its EM step is $w_j=1/(1/H+|\beta_j|)$ and $H^+=\sqrt{\sum_jw_j/c}$.
 \begin{enumerate}
@@ -459,6 +459,38 @@ is included; its EM step is $w_j=1/(1/H+|\beta_j|)$ and $H^+=\sqrt{\sum_jw_j/c}$
   every $X$ and $y$ (\texttt{lintegral\_margLik\_mul\_eq\_top}). A proper
   hyperprior on $H$ therefore cannot be dropped. {[A]} The marginal likelihood
   satisfies $C'(\log(1+H))^p\le m(y\mid H)\le CH$.
+  \item {[V]} \textbf{Duality certificates for inexact $\beta$-steps.} For the
+  weighted LASSO with weights $w$, the dual is $D(u)=\tfrac12\|y\|^2-\tfrac12\|y-u\|^2$
+  on $\{|X_j^\top u|\le w_j\}$. The gap $P(\beta)-D(u)$ is nonnegative and vanishes
+  at KKT points, and $\|u-u^\star\|^2\le2\,\mathrm{gap}$. Weighted Gap Safe
+  screening (Ndiaye et al., 2017) then certifies $\hat\beta_j=0$ for every
+  minimizer when $|X_j^\top u|+\|X_j\|\sqrt{2\,\mathrm{gap}}<w_j$. Under a restricted
+  eigenvalue $\kappa$ on the unscreened set, $\kappa(\beta_j-\hat\beta_j)^2\le
+  2\,\mathrm{gap}$. Merged on LeanWiki \texttt{main} at \texttt{1f37d9a}
+  (\texttt{LeanWikiLib.Optimization.WeightedLassoDuality}: \texttt{dualGap\_eq},
+  \texttt{dual\_dist\_sq\_le}, \texttt{gapSafe\_screen},
+  \texttt{certified\_step}). Inexact steps with $P(\beta')\le P(\beta)$ keep the
+  objective $J$ monotone (\texttt{jointObjGen\_le\_of\_surrogate}). Invariance
+  of the oracle region under certified inexact steps (margins reduced by
+  $\delta$ when $\mathrm{gap}\le\kappa\delta^2/2$) is a direct consequence, but it
+  has not been written out or formalized.
+  \item {[N]} \textbf{Simulations} (\texttt{experiments/sim\_gamma\_exp\_em\_highdim.py},
+  20 replications per cell, $s=5$, $\sigma=1$, $c=1$, i.i.d.\ and AR(0.3)
+  designs, $a\in\{0,1\}$, $b_0\in\{0.5,1\}$, 25 exact EM steps with KKT-checked
+  weighted-LASSO solves). (i)~The null start $(0,p/c)$ never moved: the
+  absorption condition held and $\beta=0$ in every replication of every cell,
+  for $(n,p)\in\{(200,1000),(200,4000),(1000,10000)\}$. (ii)~For
+  $(n,p)=(1000,10000)$ the intrinsic start recovered the exact support in
+  $20/20$ replications in every cell. The median $\|\beta^m-\beta^{\mathrm{or}}\|_\infty$
+  was $0.0011$ ($a=0,b_0=1$), $0.0022$ ($a=1,b_0=1$ and $a=0,b_0=0.5$), and
+  $0.0045$ ($a=1,b_0=0.5$). This matches the $(a+1)/(nb_0)$ scale of item~2.
+  (iii)~For $n=200$ and $b_0=1$ the exact-support rate was $0.95$--$1$. For
+  $n=200$ and $b_0=0.5$ it was $0$--$0.10$; the first step missed signals, and
+  the support then stayed fixed because $H$ grows towards $p/c$. This is
+  consistent with the slow condition $b_0\gg(\log p/n)^{1/4}$ of item~3. A
+  heuristic start with first-step penalty $2T$, which is below the
+  $L\gg\sqrt{n\log p}$ condition, did no better. All runs were monotone in $J$.
+  Artifact: \texttt{experiments/results\_gamma\_exp\_em\_highdim.json}.
   \item {[A]} \textbf{Open.} Entry without irrepresentability, and propriety and
   the primal--dual witness argument for GLMs, remain open.
 \end{enumerate}
