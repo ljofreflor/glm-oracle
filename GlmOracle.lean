@@ -17,6 +17,9 @@ import GlmOracle.NpmleGaussConvMisspec
 import GlmOracle.NpmleGaussConvGibbs
 import GlmOracle.NpmleGaussConvShift
 import GlmOracle.NpmleGaussConvLocation
+import GlmOracle.NpmleGaussConvSplit
+import GlmOracle.NpmleGaussConvForeign
+import GlmOracle.NpmleGaussConvInactive
 import GlmOracle.NpmleSampleConsistency
 import GlmOracle.NpmlePopulationUnique
 import GlmOracle.NpmleMeasurableSelector
