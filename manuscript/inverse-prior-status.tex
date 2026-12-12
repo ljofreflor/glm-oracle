@@ -346,7 +346,7 @@ statement holds for every exact trajectory.
 (\texttt{WeightedLassoDesign}, \texttt{GammaExpEMDesign},
 \texttt{GammaExpEMDesignOracle}; 23 declarations, all using only
 \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Remote CI
-passed on that PR; it is not yet merged into LeanWiki main. [A] refers to
+passed on that PR. [A] refers to
 \texttt{research/joint-em-nonorthogonal-proof.md}.
 \begin{enumerate}
   \item {[F]} \textbf{Monotonicity for any log-likelihood.} If $\beta'$ does not
@@ -410,6 +410,90 @@ active bias is of order $p/(n\log p)$, which preserves $\sqrt n$-normality only
 in a narrow window. This is not reported as successful learning.
 The scale $H$ is learned. The constants $a$ and $c$ are fixed, do not depend on
 $n$, and are not tuned.
+
+\section{High dimension ($p\gg n$) and the improper prior $a=0$}\label{sec:highdim}
+\textbf{Labels.} [V] means a Lean proof merged on LeanWiki \texttt{main} at the
+cited commit, with remote CI passed and an axiom audit using only
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}. Items~1--3 are at
+\texttt{36d7cf6} (\texttt{GammaExpEMHighDim}, \texttt{GammaExpEMHighDimOracle}),
+item~4 at \texttt{257949a} (\texttt{ImproperGammaExpPropriety}), and item~5 at
+\texttt{1f37d9a}. [A] refers to an analytic proof in
+\texttt{research/highdim-em-improper-proof.md} that is not formalized. [N] means
+numerical evidence only. All results below allow
+$a\ge0$, so the improper hierarchy $\pi(d\lambda\mid H)=\lambda^{-1}e^{-\lambda/H}d\lambda$
+is included; its EM step is $w_j=1/(1/H+|\beta_j|)$ and $H^+=\sqrt{\sum_jw_j/c}$.
+\begin{enumerate}
+  \item {[V]} \textbf{The null start fails when $p\gg n$.} If
+  $\|X^\top y\|_\infty<(a+1)p/c$, every exact EM step from $(0,p/c)$ returns
+  $(0,p/c)$. With column norms $\le n$ and bounded $\|\beta^*\|_1$, this
+  happens with probability tending to one whenever $n/p\to0$, whatever the
+  signal (\texttt{tendsto\_prob\_nullAbsorbed}). The initialization of
+  Section~\ref{sec:design} is therefore valid only for $p\ll n$.
+  \item {[V]} \textbf{Generalized region.} The region is $L\le H\le p/c$. If
+  $cL\le p-(a+1)|S|$, it is invariant without irrepresentability
+  (\texttt{genEMStep\_region}). It is entered from $(0,L)$ under strict
+  sign-irrepresentability (\texttt{genEMStep\_entry}). With
+  $\sqrt{n\log p}\ll L\ll\min(nb_0,p)$, $b_0\gg\sqrt{\log p/n}$ and
+  $nb_0^2\to\infty$, every exact trajectory has the exact support and satisfies
+  $\|\beta^m-\beta^{\mathrm{or}}\|_\infty\le2\sqrt s(a+1)/(\varphi nb_0)$ for all
+  $m\ge2$, with probability tending to one
+  (\texttt{tendsto\_prob\_lowStartOracleEvent}). No relation between $p$ and $n$
+  is imposed, and the beta-min may vanish. This answers the vanishing beta-min
+  question: the deviation from the oracle is $O_p(1/(nb_0))$, uniformly in
+  $m\ge2$.
+  \item {[V]} \textbf{Intrinsic start.} Take
+  $H_0=\min\bigl(\sqrt{T\|X^\top y\|_\infty}/(a+1),\,p/(2c)\bigr)$ with
+  $T=\sqrt{4n\log p}$. This start uses no external tuning parameter. For fixed
+  beta-min and bounded $\|\beta^*\|_1$, the oracle event holds with probability
+  tending to one when $\log p/n\to0$ and $n\log p/p^2\to0$
+  (\texttt{tendsto\_prob\_intrinsicOracleEvent}). If
+  $0<\|X^\top y\|_\infty<T$, the first step returns $\beta=0$, so the global null
+  is detected. {[A]} For a vanishing beta-min the same start works when
+  $b_0\gg(\log p/n)^{1/4}\sqrt{\|\beta^*\|_1}$.
+  \item {[V]} \textbf{Posterior propriety for $a=0$.} With $H\sim\mathrm{Exp}(c)$,
+  the posterior of $(\beta,H)$ is proper if and only if every column of $X$ is
+  nonzero. This holds for any $n$, $p$ and rank of $X$
+  (\texttt{evidence\_lt\_top\_iff}). The marginal of each coefficient,
+  $H/(2(1+H|t|))$, is itself improper. Any hyperprior on $H$ with infinite mass
+  on $(1,\infty)$, in particular $dH$ and $dH/H$, gives infinite evidence for
+  every $X$ and $y$ (\texttt{lintegral\_margLik\_mul\_eq\_top}). A proper
+  hyperprior on $H$ therefore cannot be dropped. {[A]} The marginal likelihood
+  satisfies $C'(\log(1+H))^p\le m(y\mid H)\le CH$.
+  \item {[V]} \textbf{Duality certificates for inexact $\beta$-steps.} For the
+  weighted LASSO with weights $w$, the dual is $D(u)=\tfrac12\|y\|^2-\tfrac12\|y-u\|^2$
+  on $\{|X_j^\top u|\le w_j\}$. The gap $P(\beta)-D(u)$ is nonnegative and vanishes
+  at KKT points, and $\|u-u^\star\|^2\le2\,\mathrm{gap}$. Weighted Gap Safe
+  screening (Ndiaye et al., 2017) then certifies $\hat\beta_j=0$ for every
+  minimizer when $|X_j^\top u|+\|X_j\|\sqrt{2\,\mathrm{gap}}<w_j$. Under a restricted
+  eigenvalue $\kappa$ on the unscreened set, $\kappa(\beta_j-\hat\beta_j)^2\le
+  2\,\mathrm{gap}$. Merged on LeanWiki \texttt{main} at \texttt{1f37d9a}
+  (\texttt{LeanWikiLib.Optimization.WeightedLassoDuality}: \texttt{dualGap\_eq},
+  \texttt{dual\_dist\_sq\_le}, \texttt{gapSafe\_screen},
+  \texttt{certified\_step}). Inexact steps with $P(\beta')\le P(\beta)$ keep the
+  objective $J$ monotone (\texttt{jointObjGen\_le\_of\_surrogate}). Invariance
+  of the oracle region under certified inexact steps (margins reduced by
+  $\delta$ when $\mathrm{gap}\le\kappa\delta^2/2$) is a direct consequence, but it
+  has not been written out or formalized.
+  \item {[N]} \textbf{Simulations} (\texttt{experiments/sim\_gamma\_exp\_em\_highdim.py},
+  20 replications per cell, $s=5$, $\sigma=1$, $c=1$, i.i.d.\ and AR(0.3)
+  designs, $a\in\{0,1\}$, $b_0\in\{0.5,1\}$, 25 exact EM steps with KKT-checked
+  weighted-LASSO solves). (i)~The null start $(0,p/c)$ never moved: the
+  absorption condition held and $\beta=0$ in every replication of every cell,
+  for $(n,p)\in\{(200,1000),(200,4000),(1000,10000)\}$. (ii)~For
+  $(n,p)=(1000,10000)$ the intrinsic start recovered the exact support in
+  $20/20$ replications in every cell. The median $\|\beta^m-\beta^{\mathrm{or}}\|_\infty$
+  was $0.0011$ ($a=0,b_0=1$), $0.0022$ ($a=1,b_0=1$ and $a=0,b_0=0.5$), and
+  $0.0045$ ($a=1,b_0=0.5$). This matches the $(a+1)/(nb_0)$ scale of item~2.
+  (iii)~For $n=200$ and $b_0=1$ the exact-support rate was $0.95$--$1$. For
+  $n=200$ and $b_0=0.5$ it was $0$--$0.10$; the first step missed signals, and
+  the support then stayed fixed because $H$ grows towards $p/c$. This is
+  consistent with the slow condition $b_0\gg(\log p/n)^{1/4}$ of item~3. A
+  heuristic start with first-step penalty $2T$, which is below the
+  $L\gg\sqrt{n\log p}$ condition, did no better. All runs were monotone in $J$.
+  Artifact: \texttt{experiments/results\_gamma\_exp\_em\_highdim.json}.
+  \item {[A]} \textbf{Open.} Entry without irrepresentability, and propriety and
+  the primal--dual witness argument for GLMs, remain open.
+\end{enumerate}
 
 \section{Literature audit}
 Zhang (2015) Bernstein Thm~17 uses \emph{prescribed} $(\eta_n,\alpha_n)$, not learned
