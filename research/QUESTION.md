@@ -1,47 +1,90 @@
 # Research question
 
-## Primary research problem
+## Primary research problem (revised 2026-12-12)
 
-Can we derive and learn a proper hierarchical prior over coefficient-specific LASSO rates such that the resulting EM/ECM estimator in a generalized linear model is well posed, converges to an oracle-compatible solution, and satisfies selection consistency and efficient active-coefficient asymptotic normality **without cross-validation or externally prescribed sample-size-dependent regularization hyperparameters**?
+Can we **derive** a statistically optimal, coordinatewise affine-invariant hierarchical prior on individual LASSO rates such that an associated EM/ECM estimator
 
-A central extension (RQ8) is to characterize proper hierarchical representations and latent augmentations whose EM/ECM M-step itself induces an adaptive selection threshold, without post-M-step deletion patches or externally prescribed threshold sequences. Both the selection operator and its calibration should arise from the probabilistic model and learning rule. Monotone deletion under the original objective (RQ4–RQ7) remains a comparison track, not the preferred final construction.
+- learns its regularization parameters from the observed data,
+- performs exact variable selection and is selection consistent,
+- has efficient asymptotic normality on the active coefficients,
+- works in genuinely high-dimensional designs,
+- approaches optimal beta-min conditions,
+- needs no cross-validation, and
+- contains no arbitrarily fixed numerical hyperparameters?
 
-The prior family is fixed, but its shared hyperparameters are unknown and must be estimated from the data. The effective prior may therefore change with sample size through its estimated hyperparameters. Derive this behavior from the estimation procedure; do not assume the desired oracle rates as a substitute for proving them.
+Such a prior might develop a spike-and-slab structure as a consequence of the optimization. That structure must be **derived, not assumed**. The same holds for an $L_0$ penalty, the number of mixture components, the slab distribution, and the location and mass of any singular component. A spike-and-slab prior is not presumed optimal. A rigorous counterexample or impossibility theorem is a valid answer.
 
-A second primary objective (RQ9) is to **derive, rather than assume, spike-and-slab structure**. Start from one unknown common law for the individual rates, with no inclusion indicator, prescribed number of components, or imposed $L_0$ term. Characterize when separate rate regimes follow from the induced penalty or are selected by a data-driven learning rule. Allow the active component to be a general distribution, not necessarily a single Laplace slab.
+The Gamma–Exponential hierarchy is a benchmark and an existence witness (see the benchmark section below). It is not the final assumed prior family. No Dirichlet-process or unrelated Bayesian nonparametric track is part of this question.
 
-## Inverse prior design: primary existence and construction problem
+## Structure of the inverse problem
 
-Do not assume a Gamma or any other named family. Find a proper prior family $\mathcal P=\{\pi_\theta:\theta\in\Theta\}$ and a well-posed data-driven learning rule $T$ such that $\widehat\theta_n=T(X_n,Y_n)$ produces oracle-compatible weights under explicitly stated design and likelihood regularity. Determine whether the class of such pairs $(\mathcal P,T)$ is nonempty, characterize it where possible, and construct at least one example or establish an impossibility theorem.
+The primary problem has four interconnected parts. They are not independent tracks.
 
-Work backward from sufficient (and, when justified, necessary) statistical conditions to constraints on Laplace transforms and admissible probability measures. Both the prior and its induced weight function are outputs of the inverse problem, not prescribed functional forms. Characterize the admissible class before introducing an optimization criterion. For a positive rate mixture, define $m_\theta(t)=\int\lambda e^{-t\lambda}\,d\pi_\theta(\lambda)$; when differentiable and positive, $w(t;\theta)=-(\log m_\theta)'(t)$. Investigate inverse construction via complete monotonicity and Laplace representation. A representing measure $\mu_\theta$ for a candidate function must admit recovery of a proper prior on positive rates: no mass at zero and $0<\int_{(0,\infty)}\lambda^{-1}\,d\mu_\theta<\infty$. Audit the relevant boundary and moment assumptions, including the behavior of weights at zero. Prove that the actual learning rule achieves the required stochastic conditions; do not encode desired rates into the rule and present them as learned.
+| Part | Question | Section |
+|---|---|---|
+| RQ1 | Which rate laws are admissible? Inverse Laplace characterization of the EM weight, including singular boundary behavior, and the variational problem that selects among admissible laws | RQ1 and "Variational problem" |
+| RQ8 | Which hierarchical representation and EM/ECM augmentation realize the selection operator, with exact zeros and reactivation? | RQ8 |
+| RQ9 | When does spike-and-slab or $L_0$ structure emerge from the optimization or learning problem? | RQ9 |
+| RQ10 | How is coordinatewise affine invariance preserved by the prior, the learning rule and the algorithm? | RQ10 |
 
-Distinguish regularity of the prior-induced penalty and estimation procedure from regularity of the likelihood/design: a prior does not in general make an unidentifiable design identifiable. Study joint conditions and state which assumptions are imposed on the design versus derived from the prior and learning rule.
+RQ2–RQ7 are supporting tracks (dimension, oracle transfer, monotone deletion, convergence, finite-sample evidence, noise calibration).
+
+Throughout, keep three mathematical objects separate:
+
+1. the rate law $\pi$ on the rate space;
+2. its size-biased law $\nu(d\lambda)=\lambda\,\pi(d\lambda)/\mathbb E_\pi[\lambda]$, whose Laplace transform is $e^{-\rho}$ for the normalized marginal penalty $\rho$;
+3. the induced law of the coefficients.
 
 ## RQ1. Inverse prior characterization and statistical learning
 
-For a proper probability measure $\pi$ on $(0,\infty)$, let
+### Inverse Laplace characterization
 
-$
-L_\pi(t)=\int e^{-t\lambda}\,\pi(d\lambda),\qquad
-w_\pi(t)=-L_\pi''(t)/L_\pi'(t),\quad t>0.
-$
+For a positive rate measure $\pi$ and $\beta\mid\lambda\sim\mathrm{Laplace}(\lambda)$, let, for $t>0$,
+$$
+L_\pi(t)=\int e^{-t\lambda}\pi(d\lambda),\qquad
+m_\pi(t)=\int\lambda e^{-t\lambda}\pi(d\lambda)=-L_\pi'(t),\qquad
+w_\pi(t)=\frac{\int\lambda^2e^{-t\lambda}\pi(d\lambda)}{m_\pi(t)}=-\frac{L_\pi''(t)}{L_\pi'(t)}.
+$$
+The weight is the EM conditional mean of the latent rate. It is an output of the inverse problem, not an independently chosen penalty. The inverse problem is governed by $L''+wL'=0$, equivalently $m'+wm=0$. In the regular case $m(t)=C\exp(-\int_{t_0}^tw)$, and $L(t)=\int_t^\infty m(u)\,du$.
 
-The ratio is the EM conditional mean of the latent rate, not an independently chosen penalty. Study the boundary $t=0$ separately, allowing infinite moments only with a mathematically meaningful update.
+Establish a precise inverse representation theorem:
 
-For $0<r<d$ and $0<B<A$, characterize the admissible set
+- Which candidate weights $w$ induce a positive completely monotone $m$?
+- Which induce a representing measure $\mu=\lambda\pi$?
+- Which induce a proper law $\pi$ on finite rates, or a possibly improper but posterior-admissible rate measure?
+- Which give a finite EM conditional expectation where it is needed?
 
-$
+Use Bernstein–Widder and recover $\pi$ from $\mu$ by inverse size weighting. For proper priors, characterize the role of $0<\int\lambda^{-1}\mu(d\lambda)<\infty$. Distinguish sufficient conditions based on Bernstein functions from necessary and sufficient conditions based on complete monotonicity. Derive the hierarchy of differential inequalities implied by complete monotonicity ($m'=-wm$, $m''=(w^2-w')m$, …), and investigate characterizations through moment positivity and through the exponential-tilting semigroup $T_t(\nu)(d\lambda)\propto e^{-t\lambda}\nu(d\lambda)$, under which $w(t)=\mathbb E_t[\lambda]$ and $w'(t)=-\mathrm{Var}_t(\lambda)$.
+
+### Singular boundary behavior
+
+Do not require differentiability or continuity of the limiting penalty at $t=0$. Allow penalties $\rho(t)=\kappa\,1\{t>0\}+\rho_{ac}(t)$ with $\kappa\ge0$, $\rho(0)=0$, lower semicontinuous and nondecreasing, with $e^{-\rho}$ completely monotone on $(0,\infty)$. Describe the measure-valued derivative $D\rho=\kappa\delta_0+w_{ac}\,dt$ with an explicit boundary convention. Work on the compactified rate space $(0,\infty]$ with $e^{-t\infty}=0$ for $t>0$. The boundary mass is $\pi(\{\infty\})=L_\pi(0)-L_\pi(0+)$. Treat the boundary $\lambda=0$ separately, and do not impose an arbitrary positive lower bound on rates. Study tightness, nonattainment and escape of mass.
+
+### Oracle-compatible constraints
+
+For $0\le r<d$ and $0<B<A$, the admissible set
+$$
 \mathcal A(r,d,A,B)=
 \left\{\pi:\int\lambda(\lambda-A)e^{-r\lambda}\,d\pi\ge0,\ 
-\int\lambda(\lambda-B)e^{-d\lambda}\,d\pi\le0\right\},
-$
+\int\lambda(\lambda-B)e^{-d\lambda}\,d\pi\le0\right\}
+$$
+encodes $w_\pi(r)\ge A$ and $w_\pi(d)\le B$. Study convexity, extreme points, weak closure, compactness and asymptotic constraints, using complete monotonicity, generalized moment geometry, Carathéodory-type bounds and convex duality. Two inequality constraints do not by themselves imply that two components are optimal. Investigate sharper conditions than $A_n/\sqrt{n\log p}\to\infty$ and $B_n/\sqrt n\to0$, based on Gaussian maximum quantiles, beta-min separation, strict dual feasibility, design geometry and minimax support-recovery boundaries.
 
-where $\pi$ ranges over proper probability measures on positive rates. These constraints are equivalent to $w_\pi(r)\ge A$ and $w_\pi(d)\le B$. Study convexity, extreme points, weak closure, compactness, and asymptotic constraints using complete monotonicity, generalized moment geometry and, when justified, Tauberian theory. Do not assume that all admissible negative log densities are Bernstein functions.
+**Current formalized core:** the two-point feasibility witness `PriorFeasibility.admissible_nonempty` shows that these finite-sample weight inequalities are simultaneously attainable for any such scales. It does not establish that a data-driven rule learns the scales or the measure, that extrema are attained in general, or that the full EM is oracle.
 
-**Current formalized core:** the two-point feasibility witness `PriorFeasibility.admissible_nonempty` establishes that these finite-sample weight inequalities are simultaneously attainable for any such scales. It does not establish that a data-driven rule learns the scales or the corresponding measure, that extrema are attained in general, or that the full EM is oracle.
+### Actual learning
 
-The main open question is whether an actual measurable learning rule, defined on observed data and linked to a proper prior family and its objective, reaches an oracle-compatible region with probability tending to one. Compare joint marginal MAP, empirical Bayes marginal likelihood, nonparametric mixture MLE and hierarchical learning. Explicitly address boundary degeneracy, normalizing constants, misspecification under fixed sparse true coefficients and identifiability of shared hyperparameters. Sample size and design information may be used transparently; a prescribed oracle tuning sequence is a benchmark, not an automatically learned solution.
+The main open question is whether a measurable learning rule, defined on the observed data and linked to a proper prior family and its objective, reaches the oracle-compatible region with probability tending to one. Compare joint marginal MAP, empirical Bayes marginal likelihood, nonparametric mixture maximum likelihood on the compactified rate space, and hierarchical learning. Address boundary degeneracy, normalizing constants, misspecification under fixed sparse true coefficients, and identifiability of the mixing law and of its boundary mass. With a fixed number of active coefficients there may not be enough information to learn an unrestricted slab consistently. Distinguish consistent estimation of a population hyperparameter from learning an effective regularization parameter that adapts to the problem. A large learned rate atom does not by itself imply a large effective EM weight.
+
+## Variational problem (part of RQ1 and RQ9)
+
+The inverse equation reconstructs a prior from an admissible weight; it does not say which weight is statistically optimal. Define and solve a variational problem.
+
+1. **Benchmark model.** The orthogonal Gaussian sequence model $Z_j=\beta^*_j+\varepsilon_j/\sqrt n$, in standardized coefficient units.
+2. **One estimator per risk.** The exact marginal penalized minimizer, the one-step weighted LASSO, finite EM iterates, EM fixed points, or posterior inclusion / model-probability estimators. A risk functional refers to one of them; optimality is not transferred between them without proof.
+3. **Objectives.** Probability of incorrect support recovery, false-positive and false-negative risks, active estimation risk, excess risk relative to the restricted oracle, prediction risk, and the minimum detectable signal. A concrete starting point is a constrained minimax problem over sparse classes with explicit signal bounds, together with the Pareto frontier between selection and estimation risk. Avoid arbitrary numerical weights combining these risks unless they have a statistical interpretation.
+4. **Separation.** Distinguish the oracle variational benchmark, which may use the unknown sparsity and beta-min, from the feasible learning criterion, which may not, and from the transfer proof.
+5. **Optimality conditions.** First variations in measure space, KKT conditions and complementary slackness, convex dual certificates, and boundary optimality at $\lambda=\infty$. Determine whether singular components are necessary at an optimum, merely admissible, optimal only for particular risks, artifacts of a non-attained infimum, or excluded.
 
 ## Candidate hierarchical model
 
@@ -240,6 +283,12 @@ For \(t>0\), \(e^{-t\lambda}\) extends continuously by zero at infinity; uniquen
 
 **Verification.** Formalize the representation and its converse under stated conditions in Lean; test the marginal-likelihood criterion in small Gaussian sequence problems; then address transfer to the learned GLM/EM estimator. Keep these claims separate: (i) a limiting penalty, (ii) a learned spike, (iii) optimization and support recovery, and (iv) active-coefficient oracle normality. For rate continuation, first compare with exact \(L_0+L_1\) solutions in small models; an EM warm start can lock a coordinate at zero and is not a certificate of global convergence. Brownian first-passage rates and prescribed spike-and-slab LASSO are benchmarks, not assumptions or originality claims.
 
+**Emergence of an $L_0+L_1$ penalty and the inverse-size-weighting obstruction.** For $\nu_M=(1-\omega)\delta_L+\omega\delta_M$, the penalty $\rho_M(t)=-\log[(1-\omega)e^{-Lt}+\omega e^{-Mt}]$ converges pointwise to $\kappa1\{t>0\}+Lt$ with $\kappa=-\log(1-\omega)$. Prove this convergence, the corresponding measure convergence of $\rho_M'\,dt$, the general representation with an arbitrary finite-rate part $G$, and its converse. Pointwise convergence of penalties does not give convergence of minimizers, so investigate epi- or $\Gamma$-convergence of the penalized objectives. The rate laws behind $\nu_M$ are $\pi_M\propto\lambda^{-1}\nu_M$, and $\pi_M(\{M\})\to0$. A boundary atom of the size-biased limit therefore does not imply a boundary atom of the rate law. Prove the general obstruction: if the size-biased laws keep positive mass on a compact set of finite positive rates, the rate laws cannot retain escaping mass at infinity. Conversely, determine what a genuine positive mass of $\pi$ at infinity does to the size-biased laws and to the normalized penalty. A finite activation cost and a genuine probabilistic spike may need different limiting regimes or different normalizations.
+
+**Genuine probabilistic spike-and-slab.** For $\pi=\omega\delta_\infty+(1-\omega)G$, the coefficient law is $\omega\delta_0+(1-\omega)\int\mathrm{Laplace}(\lambda)\,G(d\lambda)$. Do not impose a positive spike probability, two components, a fixed slab rate or law, an external activation cost or a prescribed asymptotic spike mass. Determine when this structure follows from the learning criterion. Distinguish a posterior model probability from a density MAP, and fix the mixed reference measure in standardized units before writing a penalty.
+
+**Marginal likelihood on the compactified rate space.** In the Gaussian sequence model, let $K_n(z,\lambda)=\int\varphi_n(z-b)\,\mathrm{Laplace}(b;\lambda)\,db$ and $K_n(z,\infty)=\varphi_n(z)$. Study $\ell_n(\pi)=\sum_j\log\int K_n(Z_j,\lambda)\,\pi(d\lambda)$ over probability measures on $(0,\infty]$: existence of maximizers; the directional score $S_\pi(\lambda)=\sum_jK_n(Z_j,\lambda)/\int K_n(Z_j,r)\,\pi(dr)$ with $S_\pi\le p$ and equality on the support; and whether a boundary atom is required, compatible or excluded. Equality of the score at infinity alone does not establish a positive spike. Compare against all finite-rate mixtures. Study identifiability of the mixing law and of its boundary mass, estimability of the slab with fixed or growing support, and transfer to the oracle weights and estimator.
+
 ## RQ10. Coordinatewise affine invariance as a prior-design requirement
 
 **Research question (open; [issue #18](https://github.com/ljofreflor/glm-oracle/issues/18)).** Which families of distributions over coefficient-specific regularization rates, together with data-driven learning rules, yield a well-posed, affine-invariant variable-selection estimator with the oracle property and regularization learned by EM/ECM, without cross-validation or externally prescribed sample-size-dependent tuning?
@@ -257,6 +306,8 @@ with all other columns unchanged and an unpenalized intercept. Under the paramet
 3. **Invariant oracle theory.** Express beta-min in standardized units, $\min_{j\in S}s_j|\beta_j^*|$. State compatible design, likelihood, dispersion and noise assumptions; investigate transfer of support recovery and active-block oracle normality, including high-dimensional designs. Invariance alone does not imply oracle properties.
 4. **Dual certificates.** With an unpenalized intercept, account for the dual constraint $\mathbf 1^\top u=0$. Investigate invariance of weighted-LASSO dual feasibility and safe-screening certificates, including the effect of translation on norm bounds (use centered column norms on the intercept-orthogonal dual subspace where justified).
 5. **Validation.** Address constant columns separately, rank deficiency and ties explicitly. Prove the elementary theorem analytically, formalize exclusively in LeanWiki, and test paired affine transformations (including negative rescaling and shifts) in Python/R. Register verified declarations and immutable CI references in the theorem registry.
+
+6. **Standardized formulation.** Formulate the inverse Laplace and variational problems in standardized magnitudes $t_j=s_j|\beta_j|$, and prove invariance of the prior representation, of its singular boundary component, of hyperparameter learning and of stopping rules.
 
 This is an open research requirement, not a claim that the current estimator already satisfies it. Keep the scope on hierarchical EM-LASSO with proper or improper individual rate priors.
 
@@ -277,7 +328,23 @@ This is an open research requirement, not a claim that the current estimator alr
 7. Replace vacuous learning markers with explicit estimator/model interfaces and measurable events, including random pilots and growing dimensions; prove the actual learning and oracle guarantees rather than existential statements disconnected from the data.
 8. Verify the orthogonal and general Bregman deletion identities, endogenous threshold selection, GEM monotonicity, summability and approximate fixed-point equivalence. Determine which conclusions remain valid for the original monotonicity-only algorithm.
 
-## Gamma mixing prior: optional benchmark and counterexample (not a preferred family)
+## Gamma–Exponential benchmark (not a preferred family)
+
+The benchmark hierarchy is $\beta_j\mid\lambda_j\sim\mathrm{Laplace}(\lambda_j)$, $\lambda_j\mid H\sim\mathrm{Gamma}(a,\ \mathrm{rate}=1/H)$, $H\mid c\sim\mathrm{Exp}(c)$. Its weight and penalty are $w(t)=(a+1)/(1/H+t)$ and $\rho(t)=(a+1)\log(1+Ht)$. Compare three versions:
+
+1. fixed $a$ and $c$, only to reproduce established results;
+2. the improper $a=0$ version, only as a mathematical and numerical benchmark;
+3. the proper hierarchy with $a$ and $c$ genuinely estimated from the data.
+
+Hard-coded $a$ or $c$ are not a solution of the research problem.
+
+**Limitations to characterize.**
+
+- For $0<r<d$, $w(r)/w(d)=(1/H+d)/(1/H+r)<d/r$. So the constraints $w(r)\ge A$ and $w(d)\le B$ require $A/B<d/r$. Determine when the desired oracle separation cannot be reached within the family, and for which estimators (weights evaluated at noisy pilots or at exact zeros).
+- Determine whether a sequence of plug-in Gamma penalties with $a\ge0$ can converge pointwise to a finite penalty with a positive jump at zero, distinguishing unscaled and rescaled limits. Use the existing Gamma oracle theorem as evidence that oracle properties alone need neither a finite $L_0$ activation cost nor a nondegenerate spike.
+- Estimation of $a$ and $c$: finite conditional moments, existence of marginal maximizers, identifiability, consistency where possible, boundary degeneracy, and oracle-compatible learned rates. Account for the single-realization information obstruction for $c$ and the joint-MAP nonexistence results. The fixed-point identity $cH=p-(a+1)\sum_jH|\beta_j|/(1+H|\beta_j|)$ gives $p-(a+1)s\le cH\le p$ on the oracle support. Distinguish a characterization of admissible parameter sequences from an estimator of them.
+
+### Earlier Gamma-mixing notes (shape–rate parameterization)
 
 For $\pi_\theta=\mathrm{Gamma}(a,b)$ in shape-rate parameterization,
 
@@ -341,6 +408,7 @@ Results for one estimator are not transferred to the other without proof.
 - Zhang (2015), Zhang–Li, Winkler, Bertsimas–Popescu and Lindsay: Bernstein/tauberian tools, generalized moment geometry and mixture likelihood learning. Distinguish source theorems from formalized fragments and prescribed rates from learned rates.
 - Fan–Xue–Zou, Hjort–Pollard, Bickel–Ritov–Tsybakov, Dempster–Laird–Rubin, Wu, Zhou and van de Geer–Bühlmann–Zhou: support stability, beta-min, GEM and thresholded LASSO. Audit whether monotone sparsification is already known before making originality claims.
 - Donoho–Johnstone, Donoho, Butucea–Ndaoud–Stepanova–Tsybakov, She (TISP and GLM extensions), Blumensath–Davies, Ndaoud–Tsybakov and Qian–Field: noise thresholds, beta-min phase transitions, iterative identification and strong consistency. See the priority bibliography in `REFERENCES.md`.
+- Inverse-problem literature to audit before claiming novelty: Bernstein–Widder and Bernstein functions (Schilling–Song–Vondraček), infinite divisibility on the half-line (Steutel–van Harn), generalized moment problems and extreme measures, Lindsay mixture-likelihood geometry, Johnstone–Silverman empirical Bayes thresholding, Polson–Scott hierarchical duality, generalized double Pareto, spike-and-slab LASSO, $L_0+L_1$ penalties, variational convergence of sparse penalties, minimax support recovery, and boundary estimation in mixtures.
 - Use LeanWiki for verified dependencies; see research/FRONTIER.md and research/REFERENCES.md. Inverse prior design and existence/characterization of admissible prior–learning-rule pairs are primary research directions. Fixed-prior impossibility and named-family examples provide supporting results. Diverging dimensionality is a separate extension track.
 
 ## Deliverables
