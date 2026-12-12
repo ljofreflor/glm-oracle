@@ -1,0 +1,73 @@
+# Theorem registry (glm-oracle)
+
+This repository contains no Lean. Formal results live in [LeanWiki](https://github.com/ljofreflor/lean-wiki) and are cited here by module, declaration name and an **immutable commit SHA on LeanWiki `main`**. This repository never compiles or imports LeanWiki.
+
+## Status categories
+
+| Status | Meaning |
+|---|---|
+| `CONJECTURED` | Precisely stated, with no proof |
+| `HEURISTIC` | A plausible argument, not a proof |
+| `ANALYTICALLY_PROVED` | A complete pen-and-paper proof in this repository |
+| `FORMALLY_VERIFIED` | A Lean proof merged on LeanWiki `main`; CI passed; axiom audit uses only `propext`, `Classical.choice`, `Quot.sound` |
+| `NUMERICALLY_SUPPORTED` | Reproducible experiments in `experiments/`; not a proof |
+| `REFUTED` | A counterexample or impossibility result |
+| `SUPERSEDED` | Replaced by a stronger or corrected result (link the replacement) |
+
+A result is `FORMALLY_VERIFIED` only after its LeanWiki PR is merged and the registry cites the merge SHA. While a LeanWiki PR is open, the result keeps its analytic status, and the open PR is noted in the table.
+
+## Gamma–Exponential joint EM (Gaussian linear model)
+
+| ID | Statement | Status | LeanWiki reference | Analytic source |
+|---|---|---|---|---|
+| T1 | EM monotonicity of `J` (orthogonal design) | FORMALLY_VERIFIED | `LeanWikiLib.Shrinkage.GammaExpEM.jointObj_le_emStep` @ `d28e597ac27dd8d5f84ec35e065d3b6ccb89f94c` | `joint-em-gamma-exp-proof.md` |
+| T2 | Null-start oracle region, orthogonal design (Theorem A) | FORMALLY_VERIFIED | `LeanWikiLib.Shrinkage.GammaExpEM.nullStart_oracle`, `nullStart_oracle_bias` @ `d28e597` | `joint-em-gamma-exp-proof.md` |
+| T3 | Monotonicity for any log-likelihood (surrogate condition) | FORMALLY_VERIFIED | `LeanWikiLib.Shrinkage.GammaExpEMDesign.jointObjGen_le_of_surrogate` @ `d28e597` | `joint-em-nonorthogonal-proof.md` |
+| T4 | General design: region invariance without irrepresentability; null-start entry; oracle trajectories | FORMALLY_VERIFIED | `LeanWikiLib.Shrinkage.GammaExpEMDesign.designEMStep_region`, `designEMStep_nullStart`, `designEM_trajectory_oracle` @ `d28e597` | `joint-em-nonorthogonal-proof.md` |
+| T5 | Selection consistency for a general design, regime `√(n log p) ≪ p ≪ n` | FORMALLY_VERIFIED | `LeanWikiLib.Statistics.GammaExpEMDesignOracle.tendsto_prob_designEMOracleEvent` @ `d28e597` | `joint-em-nonorthogonal-proof.md` |
+| T6 | Oracle law transfer, given the classical oracle law (`hlaw`) | FORMALLY_VERIFIED (conditional on `hlaw`) | `LeanWikiLib.Statistics.GammaExpEMDesignOracle.tendsto_law_designEM_of_oracle` @ `d28e597` | `joint-em-nonorthogonal-proof.md` |
+| T7 | Joint MAP in `(a, c)` is unbounded for free `c` (`p ≥ 2`) and for free `a` | FORMALLY_VERIFIED | `LeanWikiLib.Shrinkage.GammaExpHyper.freeC_unbounded`, `freeA_unbounded`, `hyperC_unbounded`, `hyperA_bounded` @ `d28e597` | `joint-em-nonorthogonal-proof.md` |
+
+## High dimension (p ≫ n), issue #14
+
+All entries in this section are formalized in LeanWiki **PR #16** (branch commit `24f0bd5`; remote CI passed, runs 48936616925 and 48936640718; **not yet merged**).
+
+| ID | Statement | Status | LeanWiki reference (pending merge) | Analytic source |
+|---|---|---|---|---|
+| H1 | Monotonicity of `J` for `a ≥ 0`, including the improper `a = 0` | ANALYTICALLY_PROVED; Lean in PR #16 | `LeanWikiLib.Shrinkage.GammaExpEMHighDim.jointObjGen_le_designEMStep_nonneg` | `highdim-em-improper-proof.md` §0 |
+| H2 | The null start `(0, p/c)` is absorbing when `‖Xᵀy‖∞ < (a+1)p/c`; with probability → 1 when `n/p → 0` | ANALYTICALLY_PROVED; Lean in PR #16 | `...GammaExpEMHighDim.designEMStep_nullStart_absorbing`; `LeanWikiLib.Statistics.GammaExpEMHighDimOracle.tendsto_prob_nullAbsorbed` | §1 |
+| H3 | Generalized region `L ≤ H ≤ p/c`, under `cL ≤ p − (a+1)s`: invariance (no irrepresentability) and entry from `(0, L)` | ANALYTICALLY_PROVED; Lean in PR #16 | `...GammaExpEMHighDim.genEMStep_region`, `genEMStep_entry`, `genEM_trajectory_oracle` | §2 |
+| H4 | Oracle property from `(0, L)` with `√(n log p) ≪ L ≪ min(n b₀, p)`, no condition on `p/n`, vanishing `b₀ ≫ √(log p/n)` allowed; `‖β^m − β^{or}‖∞ = O(1/(n b₀))` | ANALYTICALLY_PROVED; Lean in PR #16 | `...GammaExpEMHighDimOracle.tendsto_prob_lowStartOracleEvent` | §2, §3 |
+| H5 | Intrinsic start `H₀ = min(√(T‖Xᵀy‖∞)/(a+1), p/(2c))`: oracle property for fixed `b₀` when `log p/n → 0` and `n log p/p² → 0` | ANALYTICALLY_PROVED; Lean in PR #16 | `...GammaExpEMHighDimOracle.tendsto_prob_intrinsicOracleEvent` | §4 |
+| H6 | Intrinsic start with vanishing beta-min, `b₀ ≫ (log p/n)^{1/4}√‖β*‖₁` | ANALYTICALLY_PROVED | — | §4 |
+| H7 | The intrinsic start detects the global null: if `0 < ‖Xᵀy‖∞ < T`, the first step is `β = 0` | ANALYTICALLY_PROVED; Lean in PR #16 | `...GammaExpEMHighDim.intrinsic_first_step_zero` | §4 |
+| H8 | Entry without irrepresentability | CONJECTURED (open) | — | FRONTIER |
+
+## Improper a = 0 prior, issue #15
+
+All Lean entries in this section are in LeanWiki **PR #18** (branch commit `da59740`; remote CI passed, runs 48938369024 and 48938390855; **not yet merged**).
+
+| ID | Statement | Status | LeanWiki reference (pending merge) | Analytic source |
+|---|---|---|---|---|
+| P1 | λ-marginal: `∫(λ/2)e^{−λ|t|}λ⁻¹e^{−λ/H}dλ = H/(2(1+H|t|))` | ANALYTICALLY_PROVED; Lean in PR #18 | `LeanWikiLib.Statistics.ImproperGammaExpPropriety.integral_laplace_improper` | `highdim-em-improper-proof.md` §5 |
+| P2 | Posterior with `H ~ Exp(c)` is proper iff every column of `X` is nonzero (any `n`, `p`, rank) | ANALYTICALLY_PROVED; Lean in PR #18 | `...ImproperGammaExpPropriety.evidence_lt_top_iff`, `evidence_pos` | §5 |
+| P3 | Hyperpriors on `H` with infinite mass on `(1, ∞)` (flat, `dH/H`) give infinite evidence for every `X`, `y` | ANALYTICALLY_PROVED; Lean in PR #18 | `...ImproperGammaExpPropriety.lintegral_margLik_mul_eq_top`, `flat_hyperprior_evidence_eq_top`, `scaleInvariant_hyperprior_evidence_eq_top` | §5 |
+| P4 | Sharp tail: `C'(log(1+H))^p ≤ m(y|H) ≤ C·H` | ANALYTICALLY_PROVED | — | §5, remark 3 |
+| P5 | Propriety for GLMs (logistic, Poisson) | CONJECTURED (open) | — | — |
+
+## Duality and certified β-steps (P1 §6), issue #14
+
+All Lean entries in this section are in LeanWiki **PR #20** (branch commit `54d0287`; remote CI passed; **not yet merged**).
+
+| ID | Statement | Status | LeanWiki reference (pending merge) | Analytic source |
+|---|---|---|---|---|
+| D1 | Weighted-LASSO gap identity, weak duality, and strong duality at KKT points | ANALYTICALLY_PROVED; Lean in PR #20 | `LeanWikiLib.Optimization.WeightedLassoDuality.dualGap_eq`, `dualGap_nonneg`, `dualGap_resid_eq_zero` | LeanWiki `wiki/theorems/weighted-lasso-duality-gap-safe.md` |
+| D2 | `‖u − u*‖² ≤ 2·gap` | ANALYTICALLY_PROVED; Lean in PR #20 | `...WeightedLassoDuality.dual_dist_sq_le` | same |
+| D3 | Gap Safe screening for every KKT point (weighted version) | ANALYTICALLY_PROVED; Lean in PR #20 | `...WeightedLassoDuality.gapSafe_screen` | same |
+| D4 | Certified inexact β-step: certified active set, plus `κ(β_j − β̂_j)² ≤ 2·gap` under a restricted eigenvalue on the unscreened set | ANALYTICALLY_PROVED; Lean in PR #20 | `...WeightedLassoDuality.certified_step` | same |
+| D5 | Inexact EM steps with `P(β') ≤ P(β)` are monotone (generalized EM) | FORMALLY_VERIFIED | `LeanWikiLib.Shrinkage.GammaExpEMDesign.jointObjGen_le_of_surrogate` @ `d28e597` | `joint-em-nonorthogonal-proof.md` |
+| D6 | The oracle region is invariant under certified inexact steps with gap `≤ κδ²/2`, with margins shrunk by `δ` | HEURISTIC (direct from D4 + H3; not written) | — | — |
+
+## Legacy formalization in this repository
+
+`GlmOracle/` (984 declarations) is being migrated to LeanWiki as `LeanWikiLib.OracleLasso` (LeanWiki PR #14). Until that PR is merged, its declarations are cited by their LeanWiki names only after the merge SHA exists. The `GlmOracle/` sources are removed from this repository only after the migration is merged and verified (issue #12).

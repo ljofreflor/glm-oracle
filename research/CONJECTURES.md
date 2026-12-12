@@ -422,3 +422,27 @@ Status: **open**. Control all error events, not only Gaussian noise. In particul
 **Alternative continuous representation:** investigate the exact marginal coordinate threshold $\inf_{t>0}\{t/2+(\phi_\pi(t)-\phi_\pi(0))/(at)\}$ and positive-gap behavior, where $\phi_\pi=-\log p_\pi$ and $p_\pi(0)$ is finite and positive. Distinguish marginal coordinate/ECME maximization from the ordinary EM M-step.
 
 **Central open conjecture:** a proper hierarchy and well-posed data-driven learning/augmentation pair produces an intrinsic threshold between noise and signal, achieves support recovery in probability or almost surely (under appropriate sampling and summable failures), and retains active oracle asymptotic normality without CV or imposed sample-size-dependent tuning. No prior family or threshold function is prescribed as the solution. See RQ8 for details. Audit overlap with EMVS and Spike-and-Slab LASSO before claiming originality.
+
+## C11. Posterior propriety of the improper a = 0 hierarchy (resolved analytically; Lean in LeanWiki PR #18)
+
+The model is `y | β ~ N(Xβ, I)`, `β_j | λ_j ~ Laplace(λ_j)`, `π(dλ_j | H) = λ_j⁻¹e^{−λ_j/H}dλ_j` and `H ~ Exp(c)`.
+
+**Statement:** the posterior is proper ⟺ every column of `X` is nonzero. No condition on `n`, `p` or rank is needed.
+
+**Corollary:** hyperpriors on `H` with infinite mass on `(1, ∞)` give infinite evidence. See `research/highdim-em-improper-proof.md` §5.
+
+The GLM analogue is open (THEOREMS P5).
+
+## C12. Entry without irrepresentability when p ≫ n (open)
+
+**Question:** is there a tuning-free initialization or first step under which the hierarchical EM enters the oracle region under a restricted eigenvalue condition alone, with no irrepresentable condition?
+
+**Known so far:**
+- Invariance holds without irrepresentability (THEOREMS H3).
+- Entry from `(0, L)` and from the intrinsic start needs strict sign-irrepresentability, because the first step is a LASSO.
+- Every active coordinate missed at the first step stays at zero, because the off-support weights grow to `≈ (a+1)p/c`.
+
+**Candidate first steps:**
+- screening by `|X_jᵀy|` followed by restricted least squares;
+- a thresholded LASSO;
+- a non-convex (GDP-weighted) first step from a small `H`.

@@ -411,6 +411,58 @@ in a narrow window. This is not reported as successful learning.
 The scale $H$ is learned. The constants $a$ and $c$ are fixed, do not depend on
 $n$, and are not tuned.
 
+\section{High dimension ($p\gg n$) and the improper prior $a=0$}\label{sec:highdim}
+\textbf{Labels.} [L] means a Lean proof in an open LeanWiki pull request with a
+local axiom audit using only \texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}: PR~\#16 (\texttt{GammaExpEMHighDim},
+\texttt{GammaExpEMHighDimOracle}; remote CI passed) and PR~\#18
+(\texttt{ImproperGammaExpPropriety}; remote CI passed). These results are not
+yet merged and are
+therefore not listed as formally verified in \texttt{research/THEOREMS.md}. [A]
+refers to \texttt{research/highdim-em-improper-proof.md}. All results below allow
+$a\ge0$, so the improper hierarchy $\pi(d\lambda\mid H)=\lambda^{-1}e^{-\lambda/H}d\lambda$
+is included; its EM step is $w_j=1/(1/H+|\beta_j|)$ and $H^+=\sqrt{\sum_jw_j/c}$.
+\begin{enumerate}
+  \item {[L]} \textbf{The null start fails when $p\gg n$.} If
+  $\|X^\top y\|_\infty<(a+1)p/c$, every exact EM step from $(0,p/c)$ returns
+  $(0,p/c)$. With column norms $\le n$ and bounded $\|\beta^*\|_1$, this
+  happens with probability tending to one whenever $n/p\to0$, whatever the
+  signal (\texttt{tendsto\_prob\_nullAbsorbed}). The initialization of
+  Section~\ref{sec:design} is therefore valid only for $p\ll n$.
+  \item {[L]} \textbf{Generalized region.} The region is $L\le H\le p/c$. If
+  $cL\le p-(a+1)|S|$, it is invariant without irrepresentability
+  (\texttt{genEMStep\_region}). It is entered from $(0,L)$ under strict
+  sign-irrepresentability (\texttt{genEMStep\_entry}). With
+  $\sqrt{n\log p}\ll L\ll\min(nb_0,p)$, $b_0\gg\sqrt{\log p/n}$ and
+  $nb_0^2\to\infty$, every exact trajectory has the exact support and satisfies
+  $\|\beta^m-\beta^{\mathrm{or}}\|_\infty\le2\sqrt s(a+1)/(\varphi nb_0)$ for all
+  $m\ge2$, with probability tending to one
+  (\texttt{tendsto\_prob\_lowStartOracleEvent}). No relation between $p$ and $n$
+  is imposed, and the beta-min may vanish. This answers the vanishing beta-min
+  question: the deviation from the oracle is $O_p(1/(nb_0))$, uniformly in
+  $m\ge2$.
+  \item {[L]} \textbf{Intrinsic start.} Take
+  $H_0=\min\bigl(\sqrt{T\|X^\top y\|_\infty}/(a+1),\,p/(2c)\bigr)$ with
+  $T=\sqrt{4n\log p}$. This start uses no external tuning parameter. For fixed
+  beta-min and bounded $\|\beta^*\|_1$, the oracle event holds with probability
+  tending to one when $\log p/n\to0$ and $n\log p/p^2\to0$
+  (\texttt{tendsto\_prob\_intrinsicOracleEvent}). If
+  $0<\|X^\top y\|_\infty<T$, the first step returns $\beta=0$, so the global null
+  is detected. {[A]} For a vanishing beta-min the same start works when
+  $b_0\gg(\log p/n)^{1/4}\sqrt{\|\beta^*\|_1}$.
+  \item {[L]} \textbf{Posterior propriety for $a=0$.} With $H\sim\mathrm{Exp}(c)$,
+  the posterior of $(\beta,H)$ is proper if and only if every column of $X$ is
+  nonzero. This holds for any $n$, $p$ and rank of $X$
+  (\texttt{evidence\_lt\_top\_iff}). The marginal of each coefficient,
+  $H/(2(1+H|t|))$, is itself improper. Any hyperprior on $H$ with infinite mass
+  on $(1,\infty)$, in particular $dH$ and $dH/H$, gives infinite evidence for
+  every $X$ and $y$ (\texttt{lintegral\_margLik\_mul\_eq\_top}). A proper
+  hyperprior on $H$ therefore cannot be dropped. {[A]} The marginal likelihood
+  satisfies $C'(\log(1+H))^p\le m(y\mid H)\le CH$.
+  \item {[A]} \textbf{Open.} Entry without irrepresentability, and propriety and
+  the primal--dual witness argument for GLMs, remain open.
+\end{enumerate}
+
 \section{Literature audit}
 Zhang (2015) Bernstein Thm~17 uses \emph{prescribed} $(\eta_n,\alpha_n)$, not learned
 mixers. Zhang--Li (2013) subordinators/ECME require care with properness.

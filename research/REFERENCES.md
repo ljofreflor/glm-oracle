@@ -124,6 +124,7 @@ The metadata below was verified on 2026-12-11 against publisher or arXiv records
 
 - Zhao & Yu (2006). On model selection consistency of Lasso. *JMLR* 7:2541–2563. Irrepresentable condition; used for the entry condition.
 - Wainwright (2009). Sharp thresholds for high-dimensional and noisy sparsity recovery using ℓ1-constrained quadratic programming (Lasso). *IEEE TIT* 55(5), starting p. 2183. DOI 10.1109/TIT.2009.2016018; arXiv math/0605740. Primal–dual witness.
+- Ndiaye, Fercoq, Gramfort & Salmon (2017). Gap Safe screening rules for sparsity enforcing penalties. *JMLR* 18(128):1–33; arXiv 1611.05780 (metadata checked against jmlr.org on 2026-12-12). Gap Safe rule for the unweighted Lasso and GLMs; the weighted version is proved independently in LeanWiki `WeightedLassoDuality` (PR #20). Not ingested into LeanWiki.
 - Candès, Wakin & Boyd (2008). Enhancing sparsity by reweighted ℓ1 minimization. *J. Fourier Anal. Appl.* 14:877–905. DOI 10.1007/s00041-008-9045-x; arXiv 0711.1612. The weight `1/(|β|+ε)` equals the EM weight with `ε = 1/H`.
 - Huang, Ma & Zhang (2008). Adaptive Lasso for sparse high-dimensional regression models. *Statistica Sinica* 18(4):1603–1618. Adaptive LASSO with `p ≫ n`.
 - Ročková & George (2018). The spike-and-slab LASSO. *JASA* 113(521):431–444. DOI 10.1080/01621459.2016.1260469. Detailed comparison pending a digest.
