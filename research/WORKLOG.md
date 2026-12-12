@@ -1,5 +1,35 @@
 # glm-oracle worklog
 
+## 2026-12-12 — Path research/14-15: high dimension, improper a = 0 prior, duality, architecture
+
+- **Architecture** (issue #12): LeanWiki is now the only Lean repository.
+  - The former `GlmOracle/` library is `LeanWikiLib.OracleLasso` @ `fa890bf` (LeanWiki PR #14).
+  - glm-oracle PR #16 (`7e7fe40`) removed all Lean, Lake and toolchain files after comparing all 91 files with the migrated copies.
+  - It also added `scripts/check-architecture.sh` and the `architecture.yml` workflow.
+  - Formal results are now cited only in `research/THEOREMS.md`; D1–D4, H1–H5, H7 and P1–P3 are `FORMALLY_VERIFIED` there.
+- **LeanWiki CI repair** (in PR #14): Lake printed 1.76 million module-system warnings, and the hosted runner lost communication. `scripts/verify-lean.sh` now filters that warning and reports how many it suppressed.
+- **High dimension** (issue #14; LeanWiki PR #16, merged `36d7cf6`, `GammaExpEMHighDim`, `GammaExpEMHighDimOracle`):
+  - Absorption of the null start when `n/p → 0`.
+  - Generalized region `L ≤ H ≤ p/c`: invariance without irrepresentability, and entry from `(0, L)`.
+  - Oracle property with `√(n log p) ≪ L ≪ min(n b₀, p)`. Beta-min may vanish; deviation `O(1/(n b₀))`.
+  - Intrinsic start `H₀ = √(T‖Xᵀy‖∞)/(a+1)`.
+  - Local audit: 57/57 declarations standard. Remote CI passed (runs 48943969605, 48943975001).
+- **Improper a = 0** (issue #15; LeanWiki PR #18, merged `257949a`, `ImproperGammaExpPropriety`):
+  - With `H ~ Exp(c)`, the evidence is finite iff every column of `X` is nonzero.
+  - Flat and `dH/H` hyperpriors give infinite evidence.
+  - Audit: 22/22 standard. Remote CI passed (runs 48945290760, 48945294198).
+- **Duality** (LeanWiki PR #20, merged `1f37d9a`): weighted-LASSO dual, gap identity, `‖u − u*‖² ≤ 2 gap`, weighted Gap Safe screening, certified inexact steps. Audit: 11/11 standard.
+- **Analytic:** `research/highdim-em-improper-proof.md` §0–§6. Items [A] not formalized:
+  - the `(log p/n)^{1/4}` intrinsic start for vanishing beta-min;
+  - the sharp tail `C'(log(1+H))^p ≤ m(y|H) ≤ CH`.
+- **Numerics:** `experiments/sim_gamma_exp_em_highdim.py`, 20 reps per cell, 48 cells, about 23 minutes. Results:
+  - The null start was stuck at `β = 0` in 100% of replications in every cell.
+  - At `(n, p) = (1000, 10000)` the intrinsic start gave the exact support in 100% of replications.
+  - The median oracle distance scales as `(a+1)/(n b₀)`: 0.0011, 0.0022, 0.0022 and 0.0045.
+  - At `n = 200` the exact-support rate was 0.95–1 for `b₀ = 1` and 0–0.10 for `b₀ = 0.5`, with the first-step support frozen.
+  - Monotonicity and KKT certification held in 100% of runs.
+- **Open:** H8/C12 (entry without irrepresentability); P5 (GLM propriety); D6 (region invariance under certified inexact steps, written out); and the formalization of H6 and P4.
+
 ## 2026-12-11 — Path research/9: joint EM beyond orthogonality (issue #9)
 
 - **LeanWiki P0** (issue #8, branch `research/8-weighted-lasso-design-em`, PR #10):
