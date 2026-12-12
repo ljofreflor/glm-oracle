@@ -8,6 +8,8 @@ See [research/QUESTION.md](research/QUESTION.md) for the mathematical specificat
 
 Shared mathematical infrastructure: [LeanWiki](https://github.com/ljofreflor/lean-wiki).
 
+This repository contains no Lean. Formal proofs live in LeanWiki (the former `GlmOracle` library is `LeanWikiLib.OracleLasso` there) and are cited by module, declaration name and immutable commit SHA in [research/THEOREMS.md](research/THEOREMS.md). `scripts/check-architecture.sh` enforces this in CI.
+
 ## Status
 
 Research specification and literature dependencies are being developed. No oracle theorem for learned hyperparameters, verified implementation of the proposed estimator, or originality claim is established by this specification.

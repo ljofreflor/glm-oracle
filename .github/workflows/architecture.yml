@@ -1,0 +1,21 @@
+name: Architecture check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  architecture:
+    name: Research repository architecture
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: No Lean sources, Lake files or Lean CI
+        run: bash scripts/check-architecture.sh

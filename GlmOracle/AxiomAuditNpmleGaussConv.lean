@@ -1,4 +1,0 @@
-import GlmOracle.NpmleGaussConv
-
-#print axioms GlmOracle.NpmleGaussConv.scaled_gaussConv_diverges_above_rate
-#print axioms GlmOracle.NpmleGaussConv.scaled_gaussMixture_diverges_above_slowest

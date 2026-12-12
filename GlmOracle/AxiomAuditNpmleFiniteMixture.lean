@@ -1,7 +1,0 @@
-import GlmOracle.NpmleFiniteMixture
-
-#print axioms GlmOracle.NpmleFiniteMixture.arbitraryFiniteLaplaceMixer_identified
-#print axioms GlmOracle.NpmleFiniteMixture.fixedGrid_weights_identified
-#print axioms GlmOracle.NpmleFiniteMixture.scaled_density_vanishes_below_slowest
-#print axioms GlmOracle.NpmleFiniteMixture.slowest_rate_mass_from_tail
-#print axioms GlmOracle.NpmleFiniteMixture.scaled_density_diverges_above_slowest
