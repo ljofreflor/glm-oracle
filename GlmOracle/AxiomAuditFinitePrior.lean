@@ -1,7 +1,0 @@
-import GlmOracle.OracleTransferOp
-import GlmOracle.PriorSensitivity
-import LeanWikiLib.Analysis.LaplaceTransform.FiniteWeightDeriv
-
-#print axioms GlmOracle.OracleTransferOp.tendsto_prob_supportEq_of_tendsto_prob_uniformError
-#print axioms LeanWikiLib.Analysis.LaplaceTransform.FiniteWeightDeriv.finiteWeight_lipschitz
-#print axioms GlmOracle.PriorSensitivity.finiteEmWeight_lipschitz
