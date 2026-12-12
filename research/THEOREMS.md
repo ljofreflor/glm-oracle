@@ -70,23 +70,25 @@ D1–D4 are merged on LeanWiki `main` as `1f37d9aefa67321ed59e76195fa5b2ff8d5d92
 
 ## Inverse prior design: inverse Laplace characterization and singular limits, issue #22
 
-Analytic source: `inverse-laplace-singular-proof.md`. LeanWiki PRs #25 (issue #23, `LeanWikiLib.Analysis.LaplaceTransform.InverseWeight`; local audit 21/21 standard) and #26 (issue #24, `LeanWikiLib.Analysis.LaplaceTransform.SingularPenalty`; local audit 16/16 standard) are **open**. Their rows keep analytic status until the merge SHA is recorded here.
+Analytic source: `inverse-laplace-singular-proof.md`. Merged on LeanWiki `main`:
+- `LeanWikiLib.Analysis.LaplaceTransform.InverseWeight` as `2239c30752f948725f4c0f141d14183357eabb4d` (PR #25, issue #23, squash merge; PR CI passed, runs 49012659296 and 49012665516; main CI run 49018974937 passed; local axiom audit 21/21 standard);
+- `LeanWikiLib.Analysis.LaplaceTransform.SingularPenalty` as `427c2cf127a252b44a82d0ca4c8443fb8728f2f1` (PR #26, issue #24, squash merge; PR CI passed on the branch rebased onto `2239c30`, runs 49019027973 and 49019031653; main CI run 49020391968 passed; local axiom audit 16/16 standard).
 
 | ID | Statement | Status | LeanWiki reference | Analytic source |
 |---|---|---|---|---|
-| I1 | Equal EM weights `w = m₂/m₁` on `(0,∞)` force `π|_{(0,∞)} = Cπ'|_{(0,∞)}` | ANALYTICALLY_PROVED (Lean in open PR #25) | `...InverseWeight.restrict_Ioi_eq_smul_of_emWeight_eq` | §1.1 |
-| I2 | The only freedom is the boundary atom at `λ = ∞` (spike at `β = 0`): `π_C = Cπ₁ + (1 − CI)δ_∞`, `0 < C ≤ 1/I` | ANALYTICALLY_PROVED (Lean in open PR #25) | `...InverseWeight.extLaw_classification`, `extWeight_eq_emWeight`, `tendsto_extLaplace_nhdsGT_zero`, `integral_Ioi_zero_lapMom_one` | §1.2 |
-| I3 | Admissibility iff: `w` is an EM weight iff a positive, completely monotone, integrable `E` on `(0,∞)` solves `E′ = −wE` | ANALYTICALLY_PROVED (Lean in open PR #25) | `...InverseWeight.emWeight_admissible_iff`, `exists_lapMom_one_eq_of_completelyMonotone` | §1.3 |
-| I4 | `w = E_{ν_t}λ`, `w′ = −Var_{ν_t}`, `w^{(k)} = (−1)^k κ_{k+1}(t)`; `w` completely monotone on `(t₀,∞)` iff `ν_{t₀}` is infinitely divisible | `w′ ≤ 0`: ANALYTICALLY_PROVED (Lean in open PR #25, `emWeight_deriv_nonpos`); cumulant identities: ANALYTICALLY_PROVED; ID equivalence: classical (Feller II §XIII.7) | — | §1.4 |
+| I1 | Equal EM weights `w = m₂/m₁` on `(0,∞)` force `π|_{(0,∞)} = Cπ'|_{(0,∞)}` | FORMALLY_VERIFIED | `LeanWikiLib.Analysis.LaplaceTransform.InverseWeight.restrict_Ioi_eq_smul_of_emWeight_eq` @ `2239c30` | §1.1 |
+| I2 | The only freedom is the boundary atom at `λ = ∞` (spike at `β = 0`): `π_C = Cπ₁ + (1 − CI)δ_∞`, `0 < C ≤ 1/I` | FORMALLY_VERIFIED | `...InverseWeight.extLaw_classification`, `extWeight_eq_emWeight`, `tendsto_extLaplace_nhdsGT_zero`, `integral_Ioi_zero_lapMom_one` @ `2239c30` | §1.2 |
+| I3 | Admissibility iff: `w` is an EM weight iff a positive, completely monotone, integrable `E` on `(0,∞)` solves `E′ = −wE` | FORMALLY_VERIFIED | `...InverseWeight.emWeight_admissible_iff`, `exists_lapMom_one_eq_of_completelyMonotone` @ `2239c30` | §1.3 |
+| I4 | `w = E_{ν_t}λ`, `w′ = −Var_{ν_t}`, `w^{(k)} = (−1)^k κ_{k+1}(t)`; `w` completely monotone on `(t₀,∞)` iff `ν_{t₀}` is infinitely divisible | `w′ ≤ 0`: FORMALLY_VERIFIED (`...InverseWeight.emWeight_deriv_nonpos` @ `2239c30`); cumulant identities: ANALYTICALLY_PROVED; ID equivalence: classical (Feller II §XIII.7) | — | §1.4 |
 | I5 | Two-point laws are admissible but their `w` is not completely monotone: Bernstein is sufficient, not necessary | ANALYTICALLY_PROVED | — | §1.4 |
 | S1 | Spike invisibility: `w`, Lebesgue-MAP, one-step and Lebesgue-EM estimators do not depend on the spike weight `ω` | ANALYTICALLY_PROVED | — | §2 |
 | S2 | In the latent-rate EM on `(0,∞]`, exact zeros are absorbing (`E[λ | β = 0] = ∞`) | ANALYTICALLY_PROVED | — | §2 |
-| J1 | L0 + L1 limit of two-point size-biased penalties; convergence of minimizers (monotone Γ-limit) | ANALYTICALLY_PROVED (Lean in open PR #26) | `...SingularPenalty.tendsto_tpPenalty`, `tpPenalty_mono`, `isMin_L0L1_of_tendsto` | §3.1 |
+| J1 | L0 + L1 limit of two-point size-biased penalties; convergence of minimizers (monotone Γ-limit) | FORMALLY_VERIFIED | `LeanWikiLib.Analysis.LaplaceTransform.SingularPenalty.tendsto_tpPenalty`, `tpPenalty_mono`, `isMin_L0L1_of_tendsto` @ `427c2cf` | §3.1 |
 | J2 | General representation `κ1{t>0} + ρ_c` and converse (jump ⇔ escaping size-biased mass) | ANALYTICALLY_PROVED | — | §3.2 |
-| J3 | Inverse-size-weighting obstruction: the rate law loses the escaping atom (`π_M({M}) → 0`); tightness bound | ANALYTICALLY_PROVED (Lean in open PR #26) | `...SingularPenalty.tendsto_tpRateAtom`, `invSize_tail_le` | §3.3 |
-| J4 | Dichotomy: escaping rate mass forces `ρ_n(t) → ∞` for every `t > 0` | ANALYTICALLY_PROVED (Lean in open PR #26) | `...SingularPenalty.tendsto_penalty_atTop_of_escape` | §3.4 |
+| J3 | Inverse-size-weighting obstruction: the rate law loses the escaping atom (`π_M({M}) → 0`); tightness bound | FORMALLY_VERIFIED | `...SingularPenalty.tendsto_tpRateAtom`, `invSize_tail_le` @ `427c2cf` | §3.3 |
+| J4 | Dichotomy: escaping rate mass forces `ρ_n(t) → ∞` for every `t > 0` | FORMALLY_VERIFIED | `...SingularPenalty.tendsto_penalty_atTop_of_escape`, `sizeBiased_laplace_le` @ `427c2cf` | §3.4 |
 | J5 | Mixed reference measure `δ₀ + h⁻¹Leb`: jump `κ_h = log(2ω/(h(1−ω)E_Gλ))` | ANALYTICALLY_PROVED | — | §3.5 |
-| G1–G5 | Gamma benchmark: ratio bound, `w(0)/w(d) = 1 + Hd`, no jump in any limit (`a ≥ 0`), rescaled L0 limit, one-step gap `w(d) > nτ²/d` | ANALYTICALLY_PROVED (Lean in open PR #26) | `...SingularPenalty.gammaWeight_ratio_lt`, `gammaWeight_zero_div`, `gamma_limit_no_jump`, `tendsto_gammaPenalty_rescaled`, `gamma_oneStep_gap` | §4 |
+| G1–G5 | Gamma benchmark: ratio bound, `w(0)/w(d) = 1 + Hd`, no jump in any limit (`a ≥ 0`), rescaled L0 limit, one-step gap `w(d) > nτ²/d` | FORMALLY_VERIFIED | `...SingularPenalty.gammaWeight_ratio_lt`, `gammaWeight_zero_div`, `gammaPenalty_le`, `gamma_limit_no_jump`, `tendsto_gammaPenalty_rescaled`, `gamma_oneStep_gap` @ `427c2cf` | §4 |
 | V1–V3 | Oracle constraints: two linear moment constraints, by monotonicity of `w`; convex feasible set; extreme points with `≤ 3` atoms (Winkler 1988) | ANALYTICALLY_PROVED (V3 cites Winkler) | `OracleLasso.PriorFeasibility.admissible_nonempty` @ `fa890bf` (nonemptiness) | §5.1–5.2 |
 | V4 | For `w`-based and Lebesgue-penalized estimators a singular component is never necessary | ANALYTICALLY_PROVED | — | §5.3 |
 | V5 | For posterior-probability rules (Hamming Bayes rule, posterior median), exact zeros require a positive spike | ANALYTICALLY_PROVED | — | §5.3 |

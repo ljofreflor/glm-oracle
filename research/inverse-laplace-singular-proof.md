@@ -1,10 +1,9 @@
 # Inverse prior design: singular Laplace transforms, boundary atoms and emergent spike-and-slab
 
-Issue: glm-oracle #22. LeanWiki: #23 (`Analysis.LaplaceTransform.InverseWeight`), #24 (`Analysis.LaplaceTransform.SingularPenalty`). Research question: `QUESTION.md`, RQ1, RQ8, RQ9 and RQ10, read as one inverse problem.
+Issue: glm-oracle #22. LeanWiki: #23 (`Analysis.LaplaceTransform.InverseWeight`, merged `2239c30`), #24 (`Analysis.LaplaceTransform.SingularPenalty`, merged `427c2cf`). Research question: `QUESTION.md`, RQ1, RQ8, RQ9 and RQ10, read as one inverse problem.
 
 Status labels follow `research/THEOREMS.md`:
 - **[F]** formally verified (LeanWiki PR merged; cited by SHA in `THEOREMS.md`);
-- **[L]** Lean proof compiled and audited locally, LeanWiki PR not yet merged (the result keeps its analytic status);
 - **[A]** analytic proof given here;
 - **[C]** classical result, cited;
 - **[H]** heuristic;
@@ -40,7 +39,7 @@ The document does not assume that the target prior is spike-and-slab. It asks wh
 
 ## 1. The inverse Laplace characterization
 
-### 1.1 Uniqueness up to scale [L]
+### 1.1 Uniqueness up to scale [F]
 
 **Theorem I1.** Let `π, π'` be finite measures on `[0, ∞)` that charge `(0, ∞)`. If `w_π = w_{π'}` on `(0, ∞)`, then there is a constant `C > 0` with:
 - `m₁^π = C m₁^{π'}` on `(0, ∞)`;
@@ -56,7 +55,7 @@ Lean: `exists_lapMom_one_eq_mul_of_emWeight_eq` and `restrict_Ioi_eq_smul_of_emW
 
 **Consequence.** The EM weight determines the rate law on `(0, ∞)` up to one positive scalar, and nothing else.
 
-### 1.2 The free parameter is a boundary atom [L]
+### 1.2 The free parameter is a boundary atom [F]
 
 `w` cannot see two masses:
 - the mass at `λ = 0`, because the factor `λ` kills it in `ν`;
@@ -88,7 +87,7 @@ where `π₁` is the law with `m₁ = E`. It is a segment, from the pure slab (`
 
 **Reading.** The weight `w` and every estimator built from `w` alone are blind to the spike weight. Section 3 develops the consequences.
 
-### 1.3 Admissibility: necessary and sufficient [L]
+### 1.3 Admissibility: necessary and sufficient [F]
 
 **Theorem I3.** A function `w : (0, ∞) → ℝ` is the EM weight of a finite law charging `(0, ∞)` iff there is a function `E` on `(0, ∞)` that is:
 - positive;
@@ -109,7 +108,7 @@ where `π₁` is the law with `m₁ = E`. It is a segment, from the pure slab (`
 3. Put `π = λ⁻¹σ`. By Tonelli, `π([0,∞)) = ∫ λ⁻¹ σ(dλ) = ∫₀^∞ E < ∞`, and `m₁^π = E`.
 4. `w = −E′/E = m₂/m₁` by uniqueness of derivatives. ∎
 
-Lean: `isCompletelyMonotoneOnIoi_lapMom_one`, `integrableOn_lapMom_one`, `exists_lapMom_one_eq_of_completelyMonotone` and `emWeight_admissible_iff`. These were written and await compilation; see `THEOREMS.md`.
+Lean: `isCompletelyMonotoneOnIoi_lapMom_one`, `integrableOn_lapMom_one`, `exists_lapMom_one_eq_of_completelyMonotone` and `emWeight_admissible_iff`. Merged at LeanWiki `2239c30` (PR #25).
 
 **Regularity: necessary vs removable (answer to §16).**
 
@@ -185,7 +184,7 @@ Let `ν_M = (1−ω)δ_L + ωδ_M` with `0 < ω < 1` fixed. Then:
 
 The convergence is monotone in `M`, so it is also a Γ-limit: for penalized objectives `F_M(β) = ½n(z−β)² + ρ_M(|β|)`, minimizers of `F_M` accumulate at minimizers of the L0 + L1 objective.
 
-The proof is pointwise convergence plus monotonicity in `M`. Lean (#24, drafted): `tendsto_tpPenalty`, `isMin_of_monotone_tendsto` and `isMin_L0L1_of_tendsto`.
+The proof is pointwise convergence plus monotonicity in `M`. Lean (`SingularPenalty` @ `427c2cf`): `tendsto_tpPenalty`, `isMin_of_monotone_tendsto` and `isMin_L0L1_of_tendsto`.
 
 ### 3.2 General representation and converse (J2) [A]
 
@@ -204,7 +203,7 @@ The rate laws of J1 are `π_M ∝ λ⁻¹ ν_M`. Hence
 
   `π_M({M}) = (ω/M) / ((1−ω)/L + ω/M) → 0`, so `π_M ⇒ δ_L`.
 
-More generally, if `π_n = λ⁻¹ν_n / Z_n` with `Z_n = ∫ λ⁻¹ ν_n` bounded below, then `π_n(λ > R) ≤ ν_n(λ > R)/(R Z_n)` (Lean draft: `invSize_tail_le`). The rate laws are tight.
+More generally, if `π_n = λ⁻¹ν_n / Z_n` with `Z_n = ∫ λ⁻¹ ν_n` bounded below, then `π_n(λ > R) ≤ ν_n(λ > R)/(R Z_n)` (Lean: `invSize_tail_le` @ `427c2cf`). The rate laws are tight.
 
 **The L0 jump emerges without any probabilistic spike.** The limiting rate law is a pure Laplace law, yet the limiting penalty is L0 + L1. The limit of the penalties is not the penalty of the limiting prior. Mass escaping in `ν` is invisible in `π` after inverse size weighting.
 
@@ -212,13 +211,13 @@ More generally, if `π_n = λ⁻¹ν_n / Z_n` with `Z_n = ∫ λ⁻¹ ν_n` boun
 
 Let `π_n` be rate laws with penalties `ρ_n` normalized at `0`.
 
-**(a) Finite jump.** If `ρ_n(t) → ρ(t)` on `(0,∞)` with `0 < ρ(0+) < ∞`, and the non-escaping part of `ν_n` has `∫ λ⁻¹ ν_n` bounded below, then `π_n` is tight (Lean (#24): `invSize_tail_le`). The limit coefficient law has no atom at `0`.
+**(a) Finite jump.** If `ρ_n(t) → ρ(t)` on `(0,∞)` with `0 < ρ(0+) < ∞`, and the non-escaping part of `ν_n` has `∫ λ⁻¹ ν_n` bounded below, then `π_n` is tight (Lean (`SingularPenalty` @ `427c2cf`): `invSize_tail_le`). The limit coefficient law has no atom at `0`.
 
 **(b) Genuine spike.** Conversely, suppose rate laws `π_n` of mass `≤ 1` put mass `≥ ω > 0` at rates `> M_n → ∞`. Since `λe^{−tλ} ≤ e^{−1}/t` and `∫ λ dπ_n ≥ M_n ω`,
 
   `e^{−ρ_n(t)} = ∫ λ e^{−tλ} dπ_n / ∫ λ dπ_n ≤ e^{−1}/(t M_n ω) → 0`,
 
-so `ρ_n(t) → ∞` for every `t > 0`. No condition on the rest of `π_n` is needed. Lean (#24): `sizeBiased_laplace_le`, `tendsto_penalty_atTop_of_escape`.
+so `ρ_n(t) → ∞` for every `t > 0`. No condition on the rest of `π_n` is needed. Lean (`SingularPenalty` @ `427c2cf`): `sizeBiased_laplace_le`, `tendsto_penalty_atTop_of_escape`.
 
 Under the Lebesgue reference measure, a genuine spike is an infinite activation cost.
 
@@ -247,7 +246,7 @@ Yes, as a limit of penalties (J1–J3). The limit is not the penalty of any prio
 
 | ID | Statement | Status |
 |---|---|---|
-| G1 | `w(r)/w(d) < d/r` for `0 < r < d`, since `(d+u)/(r+u) < d/r` iff `r < d` | [A]; Lean draft `gammaWeight_ratio_lt` |
+| G1 | `w(r)/w(d) < d/r` for `0 < r < d`, since `(d+u)/(r+u) < d/r` iff `r < d` | [A]; Lean `gammaWeight_ratio_lt` |
 | G2 | `w(0)/w(d) = 1 + Hd`: at exact zeros the ratio is unbounded in `H` | [A]; `gammaWeight_zero_div` |
 | G3 | No jump in any limit: for `0 < t ≤ t₀` and `a ≥ 0`, `ρ(t) ≤ (t/t₀) ρ(t₀) e^{ρ(t₀)}`. So if `ρ_n(t₀)` is bounded, every pointwise limit is continuous at `0`. | [A]; `gamma_limit_no_jump` |
 | G4 | Rescaled L0: `ρ(t)/((a+1) log H) → 1{t>0}` as `H → ∞` | [A]; `tendsto_gammaPenalty_rescaled` |
@@ -391,5 +390,5 @@ Grid refinement (`K = 20, 40, 80`) moves the boundary mass from `0.19 → 0.10 �
 13. **Beta-min.** One-step selection plus efficiency improves from `log p/√n` (Gamma, dense pilot) to `√(log p/n)` (two-point benchmark), for a calibrated, not learned, law.
 14. **Affine invariance.** Yes, with the noise-scale reference length (§7).
 15. **Does the actual EM achieve the oracle?** For Gamma, under H3–H5 (formal). For the latent-rate EM with a spike, zeros are absorbing (S2), so ECME is needed. For NPMLE-driven EM, open.
-16. **Formally verified.** See `THEOREMS.md`, rows I*/J*/G*. Nothing in this document is `FORMALLY_VERIFIED` until the LeanWiki PRs (#23, #24) are merged.
+16. **Formally verified.** I1–I3, `w′ ≤ 0`, J1, J3, J4 and G1–G5 at LeanWiki `2239c30` (`InverseWeight`) and `427c2cf` (`SingularPenalty`); see `THEOREMS.md`. Everything else here is analytic, classical or numerical.
 17. **Smallest unresolved obstacle.** A learning-to-feasibility theorem in the exact-zero form suggested by §8: with probability → 1, the NPMLE satisfies `w_π̂(0+) ≥ (1+δ)nτ` and `w_π̂(b₀ − τ) = o(√n)`. Equivalently: a lower bound on the size-biased tilted mean `E_{ν̂_0}[λ]` and an upper bound on `E_{ν̂_t}[λ]` at `t = b₀ − τ`. The dense-pilot form `w_π̂(τ) ≥ nτ` is numerically false (§8, finding 3).

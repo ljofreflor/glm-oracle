@@ -6,16 +6,15 @@
 - **Done.**
   - **Analytic.** `inverse-laplace-singular-proof.md`: I1–I5, S1–S2, J1–J5, G1–G5, V1–V5, N1–N3.
   - **Numerical.** N4 (`sim_npmle_boundary.py`).
-  - **Lean.** Compiled and audited locally; PRs still **open**:
-    - LeanWiki PR #25 (`InverseWeight`, 21/21 standard);
-    - LeanWiki PR #26 (`SingularPenalty`, 16/16 standard).
+  - **Lean (merged).**
+    - `InverseWeight` @ `2239c30` (LeanWiki PR #25, 21/21 standard);
+    - `SingularPenalty` @ `427c2cf` (LeanWiki PR #26, 16/16 standard).
 - **Precise obstacle (C12a).** Learning to feasibility for the NPMLE in the exact-zero form, `w_π̂(0+) ≥ (1+δ)nτ` and `w_π̂(b₀ − τ) = o(√n)`. Equivalently: deviation bounds for the size-biased tilted means of the NPMLE at `t = 0+` and `t = b₀ − τ`.
 - **Missing lemmas.**
   - A vague-limit converse for J2 (the jump is equivalent to escaping size-biased mass), formal.
   - A two-point "not completely monotone" counterexample (I5), formal.
   - The infinite-divisibility equivalence (Feller XIII.7). No Lean source is known yet; search Mathlib and Tau Ceti first.
 - **Next.**
-  - Record merge SHAs for #25 and #26 here and in `THEOREMS.md`.
   - Attempt C12a in the sequence model.
   - Extend the NPMLE experiment to larger `n` to see the bias term.
 

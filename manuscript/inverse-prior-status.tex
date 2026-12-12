@@ -497,12 +497,12 @@ is included; its EM step is $w_j=1/(1/H+|\beta_j|)$ and $H^+=\sqrt{\sum_jw_j/c}$
 
 \section{Inverse Laplace characterization, singular boundaries and emergent $L_0$ costs}\label{sec:inverse}
 \textbf{Labels.} [A] refers to an analytic proof in
-\texttt{research/inverse-laplace-singular-proof.md}. [L] marks a Lean proof that
-compiles and passes the local axiom audit but sits in an \emph{open} LeanWiki pull
-request: \#25, \texttt{LeanWikiLib.Analysis.LaplaceTransform.InverseWeight}, and \#26,
-\texttt{LeanWikiLib.Analysis.LaplaceTransform.SingularPenalty}. Such results are
-\emph{not} counted as verified until the merge commit is cited here. [N] means
-numerical evidence only.
+\texttt{research/inverse-laplace-singular-proof.md}. [V] marks a Lean proof merged
+on LeanWiki \texttt{main} with remote CI passed and an axiom audit using only
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}: items~1--2 at
+\texttt{2239c30} (\texttt{LeanWikiLib.Analysis.LaplaceTransform.InverseWeight}),
+items~3 and~5 at \texttt{427c2cf} (\texttt{LeanWikiLib.Analysis.LaplaceTransform.SingularPenalty}).
+[N] means numerical evidence only.
 
 Three objects are kept apart: the rate law $\pi$ on $[0,\infty]$; its size-biased
 version $\nu(d\lambda)=\lambda\pi(d\lambda)$, whose Laplace transform $m_1$ is twice the
@@ -510,7 +510,7 @@ marginal density of $|\beta|$; and the coefficient law. The convention is
 $\mathrm{Laplace}(\infty)=\delta_0$, so an atom of $\pi$ at $\lambda=\infty$
 \emph{is} a spike at $\beta=0$.
 \begin{enumerate}
-  \item {[A,L]} \textbf{Inverse theorem.} A function $w$ on $(0,\infty)$ is the EM
+  \item {[A,V]} \textbf{Inverse theorem.} A function $w$ on $(0,\infty)$ is the EM
   weight $m_2/m_1$ of a finite law charging $(0,\infty)$ if and only if some
   positive, completely monotone, integrable $E$ on $(0,\infty)$ solves $E'=-wE$
   (\texttt{emWeight\_admissible\_iff}; existence uses Bernstein's theorem on the open
@@ -522,13 +522,13 @@ $\mathrm{Laplace}(\infty)=\delta_0$, so an atom of $\pi$ at $\lambda=\infty$
   is the spike weight.
   \item {[A]} \textbf{Regularity.} Necessary: complete monotonicity and integrability
   of $\exp(-\int w)$; in particular $w'=-\mathrm{Var}\le0$
-  (\texttt{emWeight\_deriv\_nonpos}, [L]). Removable: finiteness of $w(0+)$,
+  (\texttt{emWeight\_deriv\_nonpos}, [V]). Removable: finiteness of $w(0+)$,
   continuity of the Laplace transform at $0$ (its jump is the spike), and growth
   conditions on $w$. Complete monotonicity of $w$ itself (the Bernstein condition)
   is equivalent to infinite divisibility of every tilt $\nu_t$ (Feller, Vol.~II,
   \S XIII.7). It is sufficient but not necessary: two-point laws are admissible and
   never infinitely divisible.
-  \item {[A,L]} \textbf{$L_0$ without a probabilistic spike.} For
+  \item {[A,V]} \textbf{$L_0$ without a probabilistic spike.} For
   $\nu_M=(1-\omega)\delta_L+\omega\delta_M$ the normalized penalty increases to
   $-\log(1-\omega)\,\mathbf 1\{t>0\}+Lt$ as $M\to\infty$, and limits of minimizers
   minimize the $L_0+L_1$ objective (\texttt{tendsto\_tpPenalty},
@@ -545,7 +545,7 @@ $\mathrm{Laplace}(\infty)=\delta_0$, so an atom of $\pi$ at $\lambda=\infty$
   spike weight. In the latent-rate EM on $(0,\infty]$, $E[\lambda\mid\beta=0]=\infty$,
   so zeros are absorbing and reactivation requires an ECME step on the actual
   marginal likelihood.
-  \item {[A,L]} \textbf{Gamma benchmark.} $w(r)/w(d)<d/r$; $w(0)/w(d)=1+Hd$; for
+  \item {[A,V]} \textbf{Gamma benchmark.} $w(r)/w(d)<d/r$; $w(0)/w(d)=1+Hd$; for
   $a\ge0$, $\rho(t)\le(t/t_0)\rho(t_0)e^{\rho(t_0)}$, so no pointwise limit of
   Gamma penalties has a jump. $\rho/((a+1)\log H)\to\mathbf 1\{t>0\}$. A one-step
   threshold that kills size $\tau=\sqrt{2\log p/n}$ forces $w(d)>n\tau^2/d$,

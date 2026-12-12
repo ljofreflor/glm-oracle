@@ -17,7 +17,7 @@
   - the variational reduction to two linear moment constraints;
   - the estimator-dependent answer on spike necessity;
   - NPMLE existence and identifiability on `[0,∞]`.
-- **Lean (LeanWiki; PRs open, not merged).**
+- **Lean (LeanWiki; merged after user confirmation: PR #25 → `2239c30`, PR #26 → `427c2cf`, the latter rebased onto `2239c30` and re-run in CI before merge).**
   - PR #25 (issue #23), `LeanWikiLib.Analysis.LaplaceTransform.InverseWeight`: local compile clean; 21/21 declarations standard axioms. Tau Ceti `Bernstein.OpenHalfLine` was compiled directly with `lean`, because Lake stopped at a ProofWidgets JS reuse error.
   - PR #26 (issue #24), `LeanWikiLib.Analysis.LaplaceTransform.SingularPenalty`: local compile clean; 16/16 standard.
   - `gamma_oneStep_gap` was generalized from `nτ = w(τ)` to the kill inequality `nτ ≤ w(τ)`.

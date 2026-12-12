@@ -1,6 +1,6 @@
 # Session report — Inverse prior design: inverse Laplace theorem, singular limits, emergent L0 (2026-12-12)
 
-Issue #22. Formal results: LeanWiki PRs #25 and #26, **open** (CI pending at writing). Nothing from this session is `FORMALLY_VERIFIED` yet.
+Issue #22. Formal results merged on LeanWiki `main`: `InverseWeight` @ `2239c30` (PR #25) and `SingularPenalty` @ `427c2cf` (PR #26). The rows I1–I3, I4 (`w′ ≤ 0`), J1, J3, J4 and G1–G5 of `THEOREMS.md` are `FORMALLY_VERIFIED`.
 
 - **Derived, not assumed.**
   - The EM weight determines the rate law up to exactly one parameter: the mass at infinite rate, which is a spike at zero.
