@@ -30,28 +30,28 @@ A result is `FORMALLY_VERIFIED` only after its LeanWiki PR is merged and the reg
 
 ## High dimension (p ≫ n), issue #14
 
-All entries in this section are formalized in LeanWiki **PR #16** (branch commit `24f0bd5`; remote CI passed, runs 48936616925 and 48936640718; **not yet merged**).
+H1–H5 and H7 are merged on LeanWiki `main` as `36d7cf6e9157253830b0d9715bcf67bf1bd09adb` (PR #16, squash merge; PR CI passed on the rebased branch, runs 48943969605 and 48943975001; local axiom audit 57/57 standard).
 
-| ID | Statement | Status | LeanWiki reference (pending merge) | Analytic source |
+| ID | Statement | Status | LeanWiki reference | Analytic source |
 |---|---|---|---|---|
-| H1 | Monotonicity of `J` for `a ≥ 0`, including the improper `a = 0` | ANALYTICALLY_PROVED; Lean in PR #16 | `LeanWikiLib.Shrinkage.GammaExpEMHighDim.jointObjGen_le_designEMStep_nonneg` | `highdim-em-improper-proof.md` §0 |
-| H2 | The null start `(0, p/c)` is absorbing when `‖Xᵀy‖∞ < (a+1)p/c`; with probability → 1 when `n/p → 0` | ANALYTICALLY_PROVED; Lean in PR #16 | `...GammaExpEMHighDim.designEMStep_nullStart_absorbing`; `LeanWikiLib.Statistics.GammaExpEMHighDimOracle.tendsto_prob_nullAbsorbed` | §1 |
-| H3 | Generalized region `L ≤ H ≤ p/c`, under `cL ≤ p − (a+1)s`: invariance (no irrepresentability) and entry from `(0, L)` | ANALYTICALLY_PROVED; Lean in PR #16 | `...GammaExpEMHighDim.genEMStep_region`, `genEMStep_entry`, `genEM_trajectory_oracle` | §2 |
-| H4 | Oracle property from `(0, L)` with `√(n log p) ≪ L ≪ min(n b₀, p)`, no condition on `p/n`, vanishing `b₀ ≫ √(log p/n)` allowed; `‖β^m − β^{or}‖∞ = O(1/(n b₀))` | ANALYTICALLY_PROVED; Lean in PR #16 | `...GammaExpEMHighDimOracle.tendsto_prob_lowStartOracleEvent` | §2, §3 |
-| H5 | Intrinsic start `H₀ = min(√(T‖Xᵀy‖∞)/(a+1), p/(2c))`: oracle property for fixed `b₀` when `log p/n → 0` and `n log p/p² → 0` | ANALYTICALLY_PROVED; Lean in PR #16 | `...GammaExpEMHighDimOracle.tendsto_prob_intrinsicOracleEvent` | §4 |
+| H1 | Monotonicity of `J` for `a ≥ 0`, including the improper `a = 0` | FORMALLY_VERIFIED | `LeanWikiLib.Shrinkage.GammaExpEMHighDim.jointObjGen_le_designEMStep_nonneg` @ `36d7cf6` | `highdim-em-improper-proof.md` §0 |
+| H2 | The null start `(0, p/c)` is absorbing when `‖Xᵀy‖∞ < (a+1)p/c`; with probability → 1 when `n/p → 0` | FORMALLY_VERIFIED | `...GammaExpEMHighDim.designEMStep_nullStart_absorbing`; `LeanWikiLib.Statistics.GammaExpEMHighDimOracle.tendsto_prob_nullAbsorbed` @ `36d7cf6` | §1 |
+| H3 | Generalized region `L ≤ H ≤ p/c`, under `cL ≤ p − (a+1)s`: invariance (no irrepresentability) and entry from `(0, L)` | FORMALLY_VERIFIED | `...GammaExpEMHighDim.genEMStep_region`, `genEMStep_entry`, `genEM_trajectory_oracle` @ `36d7cf6` | §2 |
+| H4 | Oracle property from `(0, L)` with `√(n log p) ≪ L ≪ min(n b₀, p)`, no condition on `p/n`, vanishing `b₀ ≫ √(log p/n)` allowed; `‖β^m − β^{or}‖∞ = O(1/(n b₀))` | FORMALLY_VERIFIED | `...GammaExpEMHighDimOracle.tendsto_prob_lowStartOracleEvent` @ `36d7cf6` | §2, §3 |
+| H5 | Intrinsic start `H₀ = min(√(T‖Xᵀy‖∞)/(a+1), p/(2c))`: oracle property for fixed `b₀` when `log p/n → 0` and `n log p/p² → 0` | FORMALLY_VERIFIED | `...GammaExpEMHighDimOracle.tendsto_prob_intrinsicOracleEvent` @ `36d7cf6` | §4 |
 | H6 | Intrinsic start with vanishing beta-min, `b₀ ≫ (log p/n)^{1/4}√‖β*‖₁` | ANALYTICALLY_PROVED | — | §4 |
-| H7 | The intrinsic start detects the global null: if `0 < ‖Xᵀy‖∞ < T`, the first step is `β = 0` | ANALYTICALLY_PROVED; Lean in PR #16 | `...GammaExpEMHighDim.intrinsic_first_step_zero` | §4 |
+| H7 | The intrinsic start detects the global null: if `0 < ‖Xᵀy‖∞ < T`, the first step is `β = 0` | FORMALLY_VERIFIED | `...GammaExpEMHighDim.intrinsic_first_step_zero` @ `36d7cf6` | §4 |
 | H8 | Entry without irrepresentability | CONJECTURED (open) | — | FRONTIER |
 
 ## Improper a = 0 prior, issue #15
 
-All Lean entries in this section are in LeanWiki **PR #18** (branch commit `da59740`; remote CI passed, runs 48938369024 and 48938390855; **not yet merged**).
+P1–P3 are merged on LeanWiki `main` as `257949a7d2411c3a56701dae0b1b94660e741cea` (PR #18, squash merge; PR CI passed on the rebased branch, runs 48945290760 and 48945294198; local axiom audit 22/22 standard).
 
-| ID | Statement | Status | LeanWiki reference (pending merge) | Analytic source |
+| ID | Statement | Status | LeanWiki reference | Analytic source |
 |---|---|---|---|---|
-| P1 | λ-marginal: `∫(λ/2)e^{−λ|t|}λ⁻¹e^{−λ/H}dλ = H/(2(1+H|t|))` | ANALYTICALLY_PROVED; Lean in PR #18 | `LeanWikiLib.Statistics.ImproperGammaExpPropriety.integral_laplace_improper` | `highdim-em-improper-proof.md` §5 |
-| P2 | Posterior with `H ~ Exp(c)` is proper iff every column of `X` is nonzero (any `n`, `p`, rank) | ANALYTICALLY_PROVED; Lean in PR #18 | `...ImproperGammaExpPropriety.evidence_lt_top_iff`, `evidence_pos` | §5 |
-| P3 | Hyperpriors on `H` with infinite mass on `(1, ∞)` (flat, `dH/H`) give infinite evidence for every `X`, `y` | ANALYTICALLY_PROVED; Lean in PR #18 | `...ImproperGammaExpPropriety.lintegral_margLik_mul_eq_top`, `flat_hyperprior_evidence_eq_top`, `scaleInvariant_hyperprior_evidence_eq_top` | §5 |
+| P1 | λ-marginal: `∫(λ/2)e^{−λ|t|}λ⁻¹e^{−λ/H}dλ = H/(2(1+H|t|))` | FORMALLY_VERIFIED | `LeanWikiLib.Statistics.ImproperGammaExpPropriety.integral_laplace_improper` @ `257949a` | `highdim-em-improper-proof.md` §5 |
+| P2 | Posterior with `H ~ Exp(c)` is proper iff every column of `X` is nonzero (any `n`, `p`, rank) | FORMALLY_VERIFIED | `...ImproperGammaExpPropriety.evidence_lt_top_iff`, `evidence_pos` @ `257949a` | §5 |
+| P3 | Hyperpriors on `H` with infinite mass on `(1, ∞)` (flat, `dH/H`) give infinite evidence for every `X`, `y` | FORMALLY_VERIFIED | `...ImproperGammaExpPropriety.lintegral_margLik_mul_eq_top`, `flat_hyperprior_evidence_eq_top`, `scaleInvariant_hyperprior_evidence_eq_top` @ `257949a` | §5 |
 | P4 | Sharp tail: `C'(log(1+H))^p ≤ m(y|H) ≤ C·H` | ANALYTICALLY_PROVED | — | §5, remark 3 |
 | P5 | Propriety for GLMs (logistic, Poisson) | CONJECTURED (open) | — | — |
 
@@ -59,7 +59,7 @@ All Lean entries in this section are in LeanWiki **PR #18** (branch commit `da59
 
 D1–D4 are merged on LeanWiki `main` as `1f37d9aefa67321ed59e76195fa5b2ff8d5d92c5` (PR #20, squash merge; PR CI passed before the merge; local axiom audit 11/11 standard).
 
-| ID | Statement | Status | LeanWiki reference (pending merge) | Analytic source |
+| ID | Statement | Status | LeanWiki reference | Analytic source |
 |---|---|---|---|---|
 | D1 | Weighted-LASSO gap identity, weak duality, and strong duality at KKT points | FORMALLY_VERIFIED | `LeanWikiLib.Optimization.WeightedLassoDuality.dualGap_eq`, `dualGap_nonneg`, `dualGap_resid_eq_zero` @ `1f37d9a` | LeanWiki `wiki/theorems/weighted-lasso-duality-gap-safe.md` |
 | D2 | `‖u − u*‖² ≤ 2·gap` | FORMALLY_VERIFIED | `...WeightedLassoDuality.dual_dist_sq_le` @ `1f37d9a` | same |

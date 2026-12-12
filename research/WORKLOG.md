@@ -6,18 +6,18 @@
   - The former `GlmOracle/` library is `LeanWikiLib.OracleLasso` @ `fa890bf` (LeanWiki PR #14).
   - glm-oracle PR #16 (`7e7fe40`) removed all Lean, Lake and toolchain files after comparing all 91 files with the migrated copies.
   - It also added `scripts/check-architecture.sh` and the `architecture.yml` workflow.
-  - Formal results are now cited only in `research/THEOREMS.md`.
+  - Formal results are now cited only in `research/THEOREMS.md`; D1–D4, H1–H5, H7 and P1–P3 are `FORMALLY_VERIFIED` there.
 - **LeanWiki CI repair** (in PR #14): Lake printed 1.76 million module-system warnings, and the hosted runner lost communication. `scripts/verify-lean.sh` now filters that warning and reports how many it suppressed.
-- **High dimension** (issue #14; LeanWiki PR #16, `GammaExpEMHighDim`, `GammaExpEMHighDimOracle`):
+- **High dimension** (issue #14; LeanWiki PR #16, merged `36d7cf6`, `GammaExpEMHighDim`, `GammaExpEMHighDimOracle`):
   - Absorption of the null start when `n/p → 0`.
   - Generalized region `L ≤ H ≤ p/c`: invariance without irrepresentability, and entry from `(0, L)`.
   - Oracle property with `√(n log p) ≪ L ≪ min(n b₀, p)`. Beta-min may vanish; deviation `O(1/(n b₀))`.
   - Intrinsic start `H₀ = √(T‖Xᵀy‖∞)/(a+1)`.
-  - Local audit: 57/57 declarations standard. Remote CI passed before rebase.
-- **Improper a = 0** (issue #15; LeanWiki PR #18, `ImproperGammaExpPropriety`):
+  - Local audit: 57/57 declarations standard. Remote CI passed (runs 48943969605, 48943975001).
+- **Improper a = 0** (issue #15; LeanWiki PR #18, merged `257949a`, `ImproperGammaExpPropriety`):
   - With `H ~ Exp(c)`, the evidence is finite iff every column of `X` is nonzero.
   - Flat and `dH/H` hyperpriors give infinite evidence.
-  - Audit: 22/22 standard.
+  - Audit: 22/22 standard. Remote CI passed (runs 48945290760, 48945294198).
 - **Duality** (LeanWiki PR #20, merged `1f37d9a`): weighted-LASSO dual, gap identity, `‖u − u*‖² ≤ 2 gap`, weighted Gap Safe screening, certified inexact steps. Audit: 11/11 standard.
 - **Analytic:** `research/highdim-em-improper-proof.md` §0–§6. Items [A] not formalized:
   - the `(log p/n)^{1/4}` intrinsic start for vanishing beta-min;

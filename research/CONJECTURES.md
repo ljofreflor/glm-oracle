@@ -423,7 +423,7 @@ Status: **open**. Control all error events, not only Gaussian noise. In particul
 
 **Central open conjecture:** a proper hierarchy and well-posed data-driven learning/augmentation pair produces an intrinsic threshold between noise and signal, achieves support recovery in probability or almost surely (under appropriate sampling and summable failures), and retains active oracle asymptotic normality without CV or imposed sample-size-dependent tuning. No prior family or threshold function is prescribed as the solution. See RQ8 for details. Audit overlap with EMVS and Spike-and-Slab LASSO before claiming originality.
 
-## C11. Posterior propriety of the improper a = 0 hierarchy (resolved analytically; Lean in LeanWiki PR #18)
+## C11. Posterior propriety of the improper a = 0 hierarchy (resolved; Lean merged at LeanWiki `257949a`, PR #18)
 
 The model is `y | β ~ N(Xβ, I)`, `β_j | λ_j ~ Laplace(λ_j)`, `π(dλ_j | H) = λ_j⁻¹e^{−λ_j/H}dλ_j` and `H ~ Exp(c)`.
 

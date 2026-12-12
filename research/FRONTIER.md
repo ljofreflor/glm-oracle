@@ -4,20 +4,20 @@
 
 Analytic source: `research/highdim-em-improper-proof.md`. Registry: `research/THEOREMS.md` (H1–H8, P1–P5).
 
-- **Null start fails when p ≫ n** (Lean in LeanWiki PR #16). From `(0, p/c)`, the EM never moves when `‖Xᵀy‖∞ < (a+1)p/c`, which holds with probability → 1 when `n/p → 0`. The general-design theorem is therefore restricted to `p ≪ n`.
-- **Generalized region and entry from `(0, L)`** (PR #16). The oracle property holds for `√(n log p) ≪ L ≪ min(n b₀, p)`, with no `p/n` condition. A vanishing `b₀ ≫ √(log p/n)` is allowed, and `‖β^m − β^or‖∞ = O(1/(n b₀))` uniformly in `m ≥ 2`. This answers the vanishing beta-min obligation, modulo merge.
-- **Intrinsic start** `H₀ = min(√(T‖Xᵀy‖∞)/(a+1), p/(2c))`, `T = √(4n log p)` (PR #16).
+- **Null start fails when p ≫ n** (Lean: LeanWiki `36d7cf6`, PR #16 merged). From `(0, p/c)`, the EM never moves when `‖Xᵀy‖∞ < (a+1)p/c`, which holds with probability → 1 when `n/p → 0`. The general-design theorem is therefore restricted to `p ≪ n`.
+- **Generalized region and entry from `(0, L)`** (LeanWiki `36d7cf6`). The oracle property holds for `√(n log p) ≪ L ≪ min(n b₀, p)`, with no `p/n` condition. A vanishing `b₀ ≫ √(log p/n)` is allowed, and `‖β^m − β^or‖∞ = O(1/(n b₀))` uniformly in `m ≥ 2`. This answers the vanishing beta-min obligation.
+- **Intrinsic start** `H₀ = min(√(T‖Xᵀy‖∞)/(a+1), p/(2c))`, `T = √(4n log p)` (LeanWiki `36d7cf6`).
   - The fixed beta-min case is formal.
   - The vanishing case `b₀ ≫ (log p/n)^{1/4}√‖β*‖₁` is analytic.
   - The global null is detected at the first step.
   - Finite-sample cost: the scale is a geometric mean, so it approaches the window at rate `(log p/(n b₀²))^{1/4}`.
-- **Posterior propriety for a = 0** (Lean in LeanWiki PR #18). The posterior is proper iff no column of `X` is zero (any `n`, `p`, rank). Flat and `dH/H` hyperpriors on `H` are improper for every `X`, `y`, so the `Exp(c)` hyperprior cannot be dropped.
+- **Posterior propriety for a = 0** (Lean: LeanWiki `257949a`, PR #18 merged). The posterior is proper iff no column of `X` is zero (any `n`, `p`, rank). Flat and `dH/H` hyperpriors on `H` are improper for every `X`, `y`, so the `Exp(c)` hyperprior cannot be dropped.
 - **Open obligations:**
   1. Entry without irrepresentability (H8, C12). After entry, `H → p/c` makes the off-support weights `≈ (a+1)p/c`, so any active coordinate missed at step 1 is never recovered (observed numerically). A different first step is needed.
   2. Formalize the vanishing beta-min intrinsic start (H6).
   3. Propriety and the PDW argument for GLMs (P5).
   4. The sharp tail condition on the hyperprior (P4).
-  5. Merge PRs #16 and #18, then upgrade H1–H5, H7 and P1–P3 to `FORMALLY_VERIFIED` with the merge SHA.
+  5. Write out and formalize D6: invariance of the oracle region under Gap-Safe-certified inexact β-steps (D1–D4 are merged at LeanWiki `1f37d9a`).
 
 ## Joint EM, Gamma–Exponential witness (issue #6; 2026-12-11)
 

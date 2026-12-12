@@ -346,7 +346,7 @@ statement holds for every exact trajectory.
 (\texttt{WeightedLassoDesign}, \texttt{GammaExpEMDesign},
 \texttt{GammaExpEMDesignOracle}; 23 declarations, all using only
 \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Remote CI
-passed on that PR; it is not yet merged into LeanWiki main. [A] refers to
+passed on that PR. [A] refers to
 \texttt{research/joint-em-nonorthogonal-proof.md}.
 \begin{enumerate}
   \item {[F]} \textbf{Monotonicity for any log-likelihood.} If $\beta'$ does not
@@ -412,24 +412,24 @@ The scale $H$ is learned. The constants $a$ and $c$ are fixed, do not depend on
 $n$, and are not tuned.
 
 \section{High dimension ($p\gg n$) and the improper prior $a=0$}\label{sec:highdim}
-\textbf{Labels.} [L] means a Lean proof in an open LeanWiki pull request with a
-local axiom audit using only \texttt{propext}, \texttt{Classical.choice},
-\texttt{Quot.sound}: PR~\#16 (\texttt{GammaExpEMHighDim},
-\texttt{GammaExpEMHighDimOracle}; remote CI passed) and PR~\#18
-(\texttt{ImproperGammaExpPropriety}; remote CI passed). These results are not
-yet merged and are
-therefore not listed as formally verified in \texttt{research/THEOREMS.md}. [A]
-refers to \texttt{research/highdim-em-improper-proof.md}. [V] means merged on LeanWiki \texttt{main} at the cited commit; [N] means numerical evidence only. All results below allow
+\textbf{Labels.} [V] means a Lean proof merged on LeanWiki \texttt{main} at the
+cited commit, with remote CI passed and an axiom audit using only
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}. Items~1--3 are at
+\texttt{36d7cf6} (\texttt{GammaExpEMHighDim}, \texttt{GammaExpEMHighDimOracle}),
+item~4 at \texttt{257949a} (\texttt{ImproperGammaExpPropriety}), and item~5 at
+\texttt{1f37d9a}. [A] refers to an analytic proof in
+\texttt{research/highdim-em-improper-proof.md} that is not formalized. [N] means
+numerical evidence only. All results below allow
 $a\ge0$, so the improper hierarchy $\pi(d\lambda\mid H)=\lambda^{-1}e^{-\lambda/H}d\lambda$
 is included; its EM step is $w_j=1/(1/H+|\beta_j|)$ and $H^+=\sqrt{\sum_jw_j/c}$.
 \begin{enumerate}
-  \item {[L]} \textbf{The null start fails when $p\gg n$.} If
+  \item {[V]} \textbf{The null start fails when $p\gg n$.} If
   $\|X^\top y\|_\infty<(a+1)p/c$, every exact EM step from $(0,p/c)$ returns
   $(0,p/c)$. With column norms $\le n$ and bounded $\|\beta^*\|_1$, this
   happens with probability tending to one whenever $n/p\to0$, whatever the
   signal (\texttt{tendsto\_prob\_nullAbsorbed}). The initialization of
   Section~\ref{sec:design} is therefore valid only for $p\ll n$.
-  \item {[L]} \textbf{Generalized region.} The region is $L\le H\le p/c$. If
+  \item {[V]} \textbf{Generalized region.} The region is $L\le H\le p/c$. If
   $cL\le p-(a+1)|S|$, it is invariant without irrepresentability
   (\texttt{genEMStep\_region}). It is entered from $(0,L)$ under strict
   sign-irrepresentability (\texttt{genEMStep\_entry}). With
@@ -441,7 +441,7 @@ is included; its EM step is $w_j=1/(1/H+|\beta_j|)$ and $H^+=\sqrt{\sum_jw_j/c}$
   is imposed, and the beta-min may vanish. This answers the vanishing beta-min
   question: the deviation from the oracle is $O_p(1/(nb_0))$, uniformly in
   $m\ge2$.
-  \item {[L]} \textbf{Intrinsic start.} Take
+  \item {[V]} \textbf{Intrinsic start.} Take
   $H_0=\min\bigl(\sqrt{T\|X^\top y\|_\infty}/(a+1),\,p/(2c)\bigr)$ with
   $T=\sqrt{4n\log p}$. This start uses no external tuning parameter. For fixed
   beta-min and bounded $\|\beta^*\|_1$, the oracle event holds with probability
@@ -450,7 +450,7 @@ is included; its EM step is $w_j=1/(1/H+|\beta_j|)$ and $H^+=\sqrt{\sum_jw_j/c}$
   $0<\|X^\top y\|_\infty<T$, the first step returns $\beta=0$, so the global null
   is detected. {[A]} For a vanishing beta-min the same start works when
   $b_0\gg(\log p/n)^{1/4}\sqrt{\|\beta^*\|_1}$.
-  \item {[L]} \textbf{Posterior propriety for $a=0$.} With $H\sim\mathrm{Exp}(c)$,
+  \item {[V]} \textbf{Posterior propriety for $a=0$.} With $H\sim\mathrm{Exp}(c)$,
   the posterior of $(\beta,H)$ is proper if and only if every column of $X$ is
   nonzero. This holds for any $n$, $p$ and rank of $X$
   (\texttt{evidence\_lt\_top\_iff}). The marginal of each coefficient,
