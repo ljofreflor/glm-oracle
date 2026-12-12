@@ -240,6 +240,26 @@ For \(t>0\), \(e^{-t\lambda}\) extends continuously by zero at infinity; uniquen
 
 **Verification.** Formalize the representation and its converse under stated conditions in Lean; test the marginal-likelihood criterion in small Gaussian sequence problems; then address transfer to the learned GLM/EM estimator. Keep these claims separate: (i) a limiting penalty, (ii) a learned spike, (iii) optimization and support recovery, and (iv) active-coefficient oracle normality. For rate continuation, first compare with exact \(L_0+L_1\) solutions in small models; an EM warm start can lock a coordinate at zero and is not a certificate of global convergence. Brownian first-passage rates and prescribed spike-and-slab LASSO are benchmarks, not assumptions or originality claims.
 
+## RQ10. Coordinatewise affine invariance as a prior-design requirement
+
+**Research question (open; [issue #18](https://github.com/ljofreflor/glm-oracle/issues/18)).** Which families of distributions over coefficient-specific regularization rates, together with data-driven learning rules, yield a well-posed, affine-invariant variable-selection estimator with the oracle property and regularization learned by EM/ECM, without cross-validation or externally prescribed sample-size-dependent tuning?
+
+Treat invariance as a design requirement of the estimator, not merely a preprocessing convention. It suffices to study a single nonconstant predictor column $j$ transformed as
+$
+X'_j=A X_j+B\mathbf 1,\qquad A\ne0,
+$
+with all other columns unchanged and an unpenalized intercept. Under the parameter bijection $\beta'_j=\beta_j/A$, $\beta'_0=\beta_0-B\beta_j/A$, and $\beta'_i=\beta_i$ for $i\notin\{0,j\}$, the linear predictor and coefficient support are preserved. Prove selection invariance under this elementary transformation first; obtain invariance under independent affine transformations of all columns by composition. Arbitrary transformations mixing columns are not required.
+
+### Proof obligations
+
+1. **Inverse prior design.** Characterize admissible priors and learning rules consistent with $\lambda'_j=|A|\lambda_j$, which preserves $\lambda_j|\beta_j|$. A sufficient candidate is $\lambda_j=s_j r_j$, with a positive column scale satisfying $s'_j=|A|s_j$ (e.g. centered empirical standard deviation) and an invariant latent rate $r_j$. Do not assume this is the only admissible construction. Handle proper and explicitly specified improper measures, Jacobians, and parameter-dependent normalizers. For the Gamma–Exponential hierarchy and its improper $a=0$ variant, derive the E-step and global-scale update using intrinsic rates $r_j$, not their rescaled penalty weights.
+2. **EM equivariance.** Prove that the elementary parameter bijection maps the EM/ECM step relation to the transformed step relation. Establish equivariance of the actual trajectory under an equivariant initialization, hyperparameter learning rule and stopping rule. In the absence of uniqueness, prove correspondence of minimizer sets and justify an equivariant choice rule before claiming support invariance of a single-valued estimator.
+3. **Invariant oracle theory.** Express beta-min in standardized units, $\min_{j\in S}s_j|\beta_j^*|$. State compatible design, likelihood, dispersion and noise assumptions; investigate transfer of support recovery and active-block oracle normality, including high-dimensional designs. Invariance alone does not imply oracle properties.
+4. **Dual certificates.** With an unpenalized intercept, account for the dual constraint $\mathbf 1^\top u=0$. Investigate invariance of weighted-LASSO dual feasibility and safe-screening certificates, including the effect of translation on norm bounds (use centered column norms on the intercept-orthogonal dual subspace where justified).
+5. **Validation.** Address constant columns separately, rank deficiency and ties explicitly. Prove the elementary theorem analytically, formalize exclusively in LeanWiki, and test paired affine transformations (including negative rescaling and shifts) in Python/R. Register verified declarations and immutable CI references in the theorem registry.
+
+This is an open research requirement, not a claim that the current estimator already satisfies it. Keep the scope on hierarchical EM-LASSO with proper or improper individual rate priors.
+
 ## Central proof obligations
 
 1. Define a mathematically well-posed hyperparameter learning procedure. Compare joint marginal MAP in $(\beta,\theta)$, empirical Bayes based on the marginal likelihood integrating out $\beta$ (and latent rates), and hierarchical estimation with a proper hyperprior. These are distinct estimators; do not silently identify them.
