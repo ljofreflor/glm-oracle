@@ -267,3 +267,20 @@ That argument is Slutsky on the laws on `ℝ`. It does not use independence
 of the shrinkage and `ω_j`, and it does not use `(H−L)²/(4n) < 1`.
 Do not treat measurability of this orbit as open. Uniqueness of the fixed
 point is still not claimed. Full NPMLE remains open.
+
+## 2026-12-11 — Relaxed entry of the joint EM under a restricted eigenvalue only (issue #9)
+
+The attempt: enter the oracle region without irrepresentability. The first step (a uniform LASSO at `(a+1)p/c`) produces false positives, and the second step is supposed to remove them using the weights `(a+1)/(1/H + |β_j|)`.
+
+The obstruction:
+- the weight stays of order `(a+1)H` only on the GDP flat zone `|β_j| ≲ c/p`;
+- first-step false positives have size of order `p/n`, which is much larger than `c/p` when `p² ≫ n log p`;
+- their weight is then of order `n/p`, below the score noise level `√(n log p)` when `p ≫ √(n/log p)`.
+
+The invariance argument therefore does not apply. Do not retry it without a finer bound on the first-step false positives. See `joint-em-nonorthogonal-proof.md` §5. The numerical eq(.6) recovery at `m = 2` is not explained by the theory.
+
+## 2026-12-11 — Learning `(a, c)` by joint MAP (issue #9)
+
+With free `c` (`p ≥ 2`) or free `a`, the joint log posterior has no maximizer: the collapse `β = 0` with `H → ∞` or `a → ∞` (LeanWiki PR #11). A `Gamma(α, r)` hyperprior on `c` with `α < p` does not fix this. Shape `α ≥ p` would be dimension-dependent and is excluded.
+
+`c` is not consistently estimable at all: the data depend on `c` only through a single latent `H`, and TV ≤ 1/4. Do not present a constrained or boundary-attained optimization over `(a, c)` as learning.

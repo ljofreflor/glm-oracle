@@ -3,7 +3,7 @@
 \title{Inverse prior design for hierarchical LASSO rates\\
 \large Status note (verified Lean results)}
 \author{glm-oracle research}
-\date{9 December 2026}
+\date{11 December 2026}
 
 \begin{document}
 \maketitle
@@ -303,13 +303,22 @@ No hyperparameter depends on $n$, and none is chosen by cross-validation.
   deterministic stopping index $M_n\ge2$,
   $\sqrt n(\hat\beta^{(M_n)}_S-\beta^0_S)\Rightarrow N_s(0,I)$, which is the
   oracle law (\texttt{tendsto\_law\_scaledActiveError}).
+  {[A]} The same holds for a random index $K_n\ge2$, provided the stopped
+  iterate is measurable: the remainder bound is uniform in the iteration.
   \item {[A]} Coordinatewise start $\{0,Z_j\}$: signals of order $n^{-\alpha}$
   are recovered when $a>1/(2\alpha-1)$.
-  {[A]} If $p/\sqrt n\to0$ (in particular for fixed $p$), the null-start EM
-  removes active coefficients of order one.
-  {[A]} For $a\le1/(2\alpha-1)$ the global joint MAP is not selection-consistent,
-  so the oracle object is the EM local maximizer, not the global one.
-  {[A]} The EM trajectory contracts to a fixed point.
+  {[A]} \textbf{Theorem C.} If $p/\sqrt n\to0$ (in particular for fixed $p$),
+  then with probability tending to one some null coordinate is nonzero at
+  \emph{every} iterate of the null-start EM (persistent false positives), and
+  every local maximizer of the joint objective has a wrong support. The theorem
+  concerns false positives, not the removal of active coefficients.
+  {[A]} \textbf{Theorem D.} For $a<1/(2\alpha-1)$ (strict inequality) the global
+  joint MAP is not selection-consistent. The boundary $a=1/(2\alpha-1)$ is open.
+  The oracle object is therefore the finite EM iterate [F], not the global MAP.
+  {[A]} On the event of Theorem A the EM trajectory contracts to a fixed point,
+  which is a stationary point of the joint objective; a second-order sketch
+  indicates that it is a strict local maximizer. Neither claim follows from
+  monotonicity, and neither is formalized.
   \item {[N]} Seed 20261211, 50 replications:
   \begin{itemize}
     \item null start: exact support in 98--100\% of runs for $\alpha<1$;
@@ -324,7 +333,83 @@ No hyperparameter depends on $n$, and none is chosen by cross-validation.
 proper hierarchy and learning rule in the orthogonal Gaussian design \emph{with
 growing dimension}. The learned $H\approx(p-(a+1)s)/c$ is calibrated by $p$, and
 the same rule fails when $p/\sqrt n\to0$.
-Fixed $p$, correlated designs and GLMs remain open.
+Fixed $p$ fails for this hierarchy (Theorem C). Correlated designs are treated in
+Section~\ref{sec:design}. GLMs remain open beyond monotonicity.
+
+\section{Joint EM with a general design}\label{sec:design}
+\textbf{Setting.} $y=X\beta^*+\varepsilon$, $\varepsilon\sim N(0,I_n)$, with $X$
+deterministic and arbitrary. The $\beta$-step is an exact weighted LASSO with
+weights $w_j=(a+1)/(1/H+|\beta_j|)$; it is encoded as a relation, so every
+statement holds for every exact trajectory.
+
+\textbf{Labels.} [F] means formalized in LeanWiki PR~\#10 (merged; main \texttt{d28e597})
+(\texttt{WeightedLassoDesign}, \texttt{GammaExpEMDesign},
+\texttt{GammaExpEMDesignOracle}; 23 declarations, all using only
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Remote CI
+passed on that PR; it is not yet merged into LeanWiki main. [A] refers to
+\texttt{research/joint-em-nonorthogonal-proof.md}.
+\begin{enumerate}
+  \item {[F]} \textbf{Monotonicity for any log-likelihood.} If $\beta'$ does not
+  decrease $\ell(\beta)-\sum_j w_j|\beta_j|$, then the joint objective does not
+  decrease after the exact $H$-step (\texttt{jointObjGen\_le\_of\_surrogate}).
+  This covers GLMs and generalized EM.
+  \item {[F]} \textbf{Weighted-LASSO optimality.} KKT conditions imply a gap
+  inequality. Strict dual feasibility off $S$, together with injectivity of $X$
+  on vectors supported in $S$, implies uniqueness, so $p>n$ is allowed.
+  \item {[F]} \textbf{Invariance of the oracle region.} The region is: support
+  in $S$, $|\beta_k|\ge b$ on $S$, and $p/(2c)\le H\le p/c$. Under a restricted
+  eigenvalue on $S$ and bounded column norms, an exact EM step from the region
+  stays in it and is within $O(1/n)$ of the restricted least-squares oracle
+  (\texttt{designEMStep\_region}). No irrepresentable condition is needed: the
+  learned $H$ makes the ratio of inactive to active weights of order $p$.
+  \item {[F]} \textbf{Entry from the null start.} The first step is a LASSO with
+  the uniform penalty $(a+1)p/c$, and $H^1=p/c$ exactly. It enters the region
+  under strict sign-irrepresentability with margin $\gamma$
+  (\texttt{designEMStep\_nullStart}). Entry thus needs irrepresentability;
+  remaining in the region does not.
+  \item {[F]} \textbf{Oracle event.} Assume $p,n\to\infty$, $p/n\to0$,
+  $n\log p/p^2\to0$, a restricted eigenvalue $\varphi n$, strict
+  sign-irrepresentability, $|S|\le s$ and $\min_S|\beta^*|\ge b_0$. Then, with
+  probability tending to one, every exact null-start trajectory has support
+  exactly $S$ for all $m\ge1$, and
+  $\|\beta^m-\beta^{\mathrm{or}}\|_\infty\le2(a+1)\sqrt s/(\varphi b_0n)$ for all
+  $m\ge2$ (\texttt{tendsto\_prob\_designEMOracleEvent}).
+  \item {[F]} \textbf{Law transfer.} For deterministic indices $M_k\ge2$, the
+  scaled active error of the EM has the same limit law as that of the restricted
+  least-squares oracle (\texttt{tendsto\_law\_designEM\_of\_oracle}).
+  {[A]} That oracle law is $N(0,G^{-1})$ when $X_S^\top X_S/n\to G$; this
+  classical input is a hypothesis of the formal statement.
+  \item {[A]} \textbf{Obstruction to a relaxed entry.} The flat zone of the GDP
+  weight has width $c/p$, whereas first-step false positives have size of order
+  $p/n$. Under a restricted eigenvalue alone, the second step therefore cannot
+  be shown to remove them.
+  \item {[N]} \textbf{Simulations} ($n=4000$, $p=400$, $s=5$, $a=c=1$, 30 paired
+  replications). The null-start EM reaches the exact support in 100\% of runs
+  for the orthogonal, AR(0.3), AR(0.6) and equicorrelated(0.3) designs, and in
+  93\% for AR(0.9) and equicorrelated(0.6). In the equicorrelated(0.6) design it
+  fails at $m=1$ but succeeds at $m=2$ in 27/30 runs, which the theory does not
+  cover. In the irrepresentable-violating design it reaches the exact support in
+  0\% of runs and stays in a wrong configuration. For comparison, LASSO-CV
+  reaches 0\% and adaptive LASSO-CV 23--67\%. The simulations do not establish
+  any theorem.
+\end{enumerate}
+
+\section{Learning the hyperparameters $(a,c)$}
+{[F]} (LeanWiki PR~\#11, merged; \texttt{GammaExpHyper}, 10 audited declarations.)
+With every normalization term included, the joint log posterior in
+$(\beta,H,a,c)$ has no maximizer when $c$ is free ($p\ge2$, along
+$c=1/H$, $H\to\infty$) or when $a$ is free. A proper $\mathrm{Gamma}(\alpha,r)$
+hyperprior on $c$ with $\alpha<p$ does not restore boundedness. A
+$\mathrm{Gamma}(\alpha,r)$ hyperprior on $a$ with $r>0$ makes the objective
+bounded above; this shows boundedness only.
+{[A]} The data depend on $c$ only through the single latent $H$. Hence
+$\mathrm{TV}(P_c,P_{2c})\le1/4$ for all $n,p$, and no estimator of $c$ is
+consistent.
+{[H]} A hyperprior on $a$ gives $\hat a\asymp p/(s\log p)$. The resulting
+active bias is of order $p/(n\log p)$, which preserves $\sqrt n$-normality only
+in a narrow window. This is not reported as successful learning.
+The scale $H$ is learned. The constants $a$ and $c$ are fixed, do not depend on
+$n$, and are not tuned.
 
 \section{Literature audit}
 Zhang (2015) Bernstein Thm~17 uses \emph{prescribed} $(\eta_n,\alpha_n)$, not learned
@@ -458,4 +543,24 @@ oracle recovery. Artifact:
 Finite-sample feasibility of oracle weight scales as a generalized moment problem
 appears original relative to Zhang Bernstein (prescribed sequences) and
 Polson--Scott (envelope duality). Claim provisional pending Winkler/Lindsay audit.
+
+\textbf{Joint EM (provisional).}
+\emph{Known:} the generalized double Pareto prior and its EM (Armagan--Dunson--Lee
+2013, whose oracle result uses fixed $p$ and $n$-dependent hyperparameters);
+reweighted $\ell_1$ (Cand\`es--Wakin--Boyd 2008, with weight $1/(|\beta|+\epsilon)$
+where $\epsilon$ is a tuning constant); LLA and one-step estimators (Zou--Li 2008;
+Fan--Xue--Zou 2014); the adaptive LASSO (Zou 2006; Huang--Ma--Zhang 2008);
+irrepresentability for the LASSO (Zhao--Yu 2006; Wainwright 2009); spike-and-slab
+LASSO (Ro\v{c}kov\'a--George 2018); complexity priors
+(Castillo--Schmidt-Hieber--van der Vaart 2015).
+\emph{Apparently new:}
+(i) a closed-form learned scale $H$ with constants $(a,c)$ that do not depend on
+$n$, together with a Lean-verified oracle event and law transfer for a general
+design;
+(ii) the separation between entry (irrepresentability) and invariance
+(restricted eigenvalue only);
+(iii) the nonexistence of joint-MAP learning of $(a,c)$ and the
+non-identifiability of $c$.
+\emph{Limitation:} the effective penalty $(a+1)H\asymp p$ is calibrated by the
+dimension, so the guarantee requires $\sqrt{n\log p}\ll p\ll n$.
 \end{document}
