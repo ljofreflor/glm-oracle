@@ -284,3 +284,23 @@ The invariance argument therefore does not apply. Do not retry it without a fine
 With free `c` (`p ≥ 2`) or free `a`, the joint log posterior has no maximizer: the collapse `β = 0` with `H → ∞` or `a → ∞` (LeanWiki PR #11). A `Gamma(α, r)` hyperprior on `c` with `α < p` does not fix this. Shape `α ≥ p` would be dimension-dependent and is excluded.
 
 `c` is not consistently estimable at all: the data depend on `c` only through a single latent `H`, and TV ≤ 1/4. Do not present a constrained or boundary-attained optimization over `(a, c)` as learning.
+
+## 2026-12-12 — Restricting the admissible class to Bernstein weights
+
+Requiring `w` to be completely monotone (equivalently, every tilt of the size-biased law is infinitely divisible) excludes the two-point laws. Those are admissible, oracle-feasible and extreme in the moment set. **Obstruction:** Bernstein is sufficient for admissibility, not necessary (`inverse-laplace-singular-proof.md` I5). The necessary and sufficient condition is complete monotonicity and integrability of `exp(−∫w)` (I3).
+
+## 2026-12-12 — Learning the spike weight from the EM weight
+
+Any procedure that sees the prior only through `w` (one-step, Lebesgue-EM, Lebesgue-MAP) cannot estimate `ω`. **Obstruction:** the segment `π_C = Cπ₁ + (1 − CI)δ_∞` has a constant weight (I2, S1). `ω` is visible only through the marginal likelihood of the data (N2).
+
+## 2026-12-12 — Latent-rate EM with a point-mass spike
+
+With the spike as the atom `λ = ∞`, `E[λ_j | β_j = 0] = ∞`, so zeros are absorbing (S2). **Obstruction:** no reactivation is possible. Use ECME on the actual marginal likelihood, or a Lebesgue step with `w(0+) < ∞`.
+
+## 2026-12-12 — Selecting with posterior inclusion probabilities from a grid NPMLE
+
+The fitted atom at `∞` (0.05–0.19) does not estimate `1 − s/p`. Null mass migrates to large finite rates under grid refinement, and the inclusion rule selects every coordinate. Counting rates `≥ 10/σ` as null is unstable (0.6–200 Hamming errors). **Obstruction:** weak finite-sample identifiability of the boundary atom (N4). The spike-blind Lebesgue MAP is stable.
+
+## 2026-12-12 — Dense-pilot oracle constraint for learned priors
+
+Asking the NPMLE weight to satisfy `w(τ) ≥ nτ` (kill from a dense least-squares pilot) fails by a factor of 12–50 numerically. The learned prior kills through `w(0+)`. **Obstruction:** the dense-pilot constraint is the one-step Gamma gap regime (G5). The relevant constraint for MAP or EM from exact zeros is at `t = 0+`.

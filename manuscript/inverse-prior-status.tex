@@ -495,6 +495,95 @@ is included; its EM step is $w_j=1/(1/H+|\beta_j|)$ and $H^+=\sqrt{\sum_jw_j/c}$
   the primal--dual witness argument for GLMs, remain open.
 \end{enumerate}
 
+\section{Inverse Laplace characterization, singular boundaries and emergent $L_0$ costs}\label{sec:inverse}
+\textbf{Labels.} [A] refers to an analytic proof in
+\texttt{research/inverse-laplace-singular-proof.md}. [L] marks a Lean proof that
+compiles and passes the local axiom audit but sits in an \emph{open} LeanWiki pull
+request: \#25, \texttt{LeanWikiLib.Analysis.LaplaceTransform.InverseWeight}, and \#26,
+\texttt{LeanWikiLib.Analysis.LaplaceTransform.SingularPenalty}. Such results are
+\emph{not} counted as verified until the merge commit is cited here. [N] means
+numerical evidence only.
+
+Three objects are kept apart: the rate law $\pi$ on $[0,\infty]$; its size-biased
+version $\nu(d\lambda)=\lambda\pi(d\lambda)$, whose Laplace transform $m_1$ is twice the
+marginal density of $|\beta|$; and the coefficient law. The convention is
+$\mathrm{Laplace}(\infty)=\delta_0$, so an atom of $\pi$ at $\lambda=\infty$
+\emph{is} a spike at $\beta=0$.
+\begin{enumerate}
+  \item {[A,L]} \textbf{Inverse theorem.} A function $w$ on $(0,\infty)$ is the EM
+  weight $m_2/m_1$ of a finite law charging $(0,\infty)$ if and only if some
+  positive, completely monotone, integrable $E$ on $(0,\infty)$ solves $E'=-wE$
+  (\texttt{emWeight\_admissible\_iff}; existence uses Bernstein's theorem on the open
+  half-line from Tau Ceti). Equal weights force proportional rate laws on
+  $(0,\infty)$ (\texttt{restrict\_Ioi\_eq\_smul\_of\_emWeight\_eq}). Among probability
+  laws, the set with a given $w$ is the segment
+  $\pi_C=C\pi_1+(1-CI)\delta_\infty$, $0<C\le1/I$, $I=\int_0^\infty E$
+  (\texttt{extLaw\_classification}). The \emph{only} information that $w$ cannot see
+  is the spike weight.
+  \item {[A]} \textbf{Regularity.} Necessary: complete monotonicity and integrability
+  of $\exp(-\int w)$; in particular $w'=-\mathrm{Var}\le0$
+  (\texttt{emWeight\_deriv\_nonpos}, [L]). Removable: finiteness of $w(0+)$,
+  continuity of the Laplace transform at $0$ (its jump is the spike), and growth
+  conditions on $w$. Complete monotonicity of $w$ itself (the Bernstein condition)
+  is equivalent to infinite divisibility of every tilt $\nu_t$ (Feller, Vol.~II,
+  \S XIII.7). It is sufficient but not necessary: two-point laws are admissible and
+  never infinitely divisible.
+  \item {[A,L]} \textbf{$L_0$ without a probabilistic spike.} For
+  $\nu_M=(1-\omega)\delta_L+\omega\delta_M$ the normalized penalty increases to
+  $-\log(1-\omega)\,\mathbf 1\{t>0\}+Lt$ as $M\to\infty$, and limits of minimizers
+  minimize the $L_0+L_1$ objective (\texttt{tendsto\_tpPenalty},
+  \texttt{isMin\_L0L1\_of\_tendsto}). The rate law gives the escaping atom mass
+  $(\omega/M)/((1-\omega)/L+\omega/M)\to0$ (\texttt{tendsto\_tpRateAtom}). The
+  activation jump is produced by size-biased mass escaping to infinite rate, which
+  vanishes from $\pi$ after inverse size weighting. Conversely, rate mass
+  $\ge\omega$ escaping to infinity forces the Lebesgue-normalized penalty to
+  diverge at every $t>0$ (\texttt{tendsto\_penalty\_atTop\_of\_escape}). Under the
+  mixed reference measure $\delta_0+h^{-1}\mathrm{Leb}$ the jump is
+  $\log\bigl(2\omega/(h(1-\omega)E_G\lambda)\bigr)$, which depends on the unit $h$.
+  \item {[A]} \textbf{Spike invisibility and absorbing zeros.} The weight, the
+  Lebesgue MAP, the one-step estimator and the Lebesgue EM do not depend on the
+  spike weight. In the latent-rate EM on $(0,\infty]$, $E[\lambda\mid\beta=0]=\infty$,
+  so zeros are absorbing and reactivation requires an ECME step on the actual
+  marginal likelihood.
+  \item {[A,L]} \textbf{Gamma benchmark.} $w(r)/w(d)<d/r$; $w(0)/w(d)=1+Hd$; for
+  $a\ge0$, $\rho(t)\le(t/t_0)\rho(t_0)e^{\rho(t_0)}$, so no pointwise limit of
+  Gamma penalties has a jump. $\rho/((a+1)\log H)\to\mathbf 1\{t>0\}$. A one-step
+  threshold that kills size $\tau=\sqrt{2\log p/n}$ forces $w(d)>n\tau^2/d$,
+  hence $d\gg\log p/\sqrt n$ for $o(n^{-1/2})$ bias. Two-point laws reach order
+  $\sqrt{\log p/n}$ (\texttt{PriorFeasibility.admissible\_nonempty} @
+  \texttt{fa890bf}), but they are calibrated, not learned.
+  \item {[A]} \textbf{Variational structure.} Because $w$ is nonincreasing, the
+  oracle constraints reduce to two linear moment inequalities in $\pi$. The
+  feasible set is convex and contains extreme points with at most three atoms
+  (Winkler, 1988). For $w$-based and Lebesgue-penalized estimators a singular
+  component is never necessary. For posterior-probability rules (Hamming Bayes
+  rule, posterior median) a positive spike is necessary for exact zeros. The
+  answer to ``is spike-and-slab optimal?'' therefore depends on the estimator and
+  the risk.
+  \item {[A]} \textbf{NPMLE on $[0,\infty]$.} The Gaussian--Laplace kernel is
+  continuous on the compactified rate space, with $K(z,\infty)=\phi_\sigma(z)$ and
+  $K(z,0)=0$. The NPMLE exists, has at most $p$ atoms and never charges
+  $\lambda=0$ (Lindsay, 1983). The law on $(0,\infty]$, spike included, is
+  identifiable from the $z$-marginal via Stieltjes inversion.
+  \item {[N]} \textbf{Learned priors} (\texttt{experiments/sim\_npmle\_boundary.py};
+  $n=400$, $p\in\{500,2000\}$, $s\in\{5,25\}$, $b_0\in\{2,3,4\}\tau$, 10
+  replications per cell).
+  \begin{itemize}
+    \item The fitted atom at $\infty$ carries mass $0.08$--$0.13$, against true
+    null fractions $0.95$--$0.998$. It decreases under grid refinement, and it
+    improves the log-likelihood by at most $0.01$ nats: in finite samples the
+    spike is weakly identified.
+    \item The posterior-inclusion rule built on that atom selects every
+    coordinate. The spike-blind Lebesgue MAP with the learned penalty makes
+    $0$--$0.1$ Hamming errors in every cell.
+    \item The learned weight kills noise through $w(0+)\approx(15\text{--}19)\,n\tau$,
+    not through $w(\tau)\approx(0.02\text{--}0.08)\,n\tau$.
+  \end{itemize}
+  \item \textbf{Open.} Learning to feasibility: whether, with probability tending to
+  one, the NPMLE satisfies $w_{\hat\pi}(0+)\ge(1+\delta)n\tau$ and
+  $w_{\hat\pi}(b_0-\tau)=o(\sqrt n)$.
+\end{enumerate}
+
 \section{Literature audit}
 Zhang (2015) Bernstein Thm~17 uses \emph{prescribed} $(\eta_n,\alpha_n)$, not learned
 mixers. Zhang--Li (2013) subordinators/ECME require care with properness.
