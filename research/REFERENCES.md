@@ -153,3 +153,16 @@ LeanWiki dependencies (not merged yet):
 
 Prefer Armagan et al. native arXiv LaTeX over PMC HTML: PMC mangled thresholding constants (`√(α+1)`) and oracle rates (`√n`).
 Johnson PEF: prefer PDF over PMC HTML when available for appendix proofs.
+
+## Endogenous EM dynamics (issue #26)
+
+The metadata below was checked on 2026-12-13 (web search; the NIPS PDF text was extracted locally and its formulas were garbled).
+
+- Figueiredo (2002). Adaptive sparseness using Jeffreys prior. In *Advances in Neural Information Processing Systems 14* (NIPS 2001), eds. Dietterich, Becker & Ghahramani, MIT Press, pp. 697–704.
+  - Content: the normal–Jeffreys hierarchy, with an EM whose weights are `diag(|β_i|⁻²)`.
+  - Relevance: its orthogonal fixed-point equation is the same as that of D2.
+  - Not verified: whether the explicit `2σ` thresholding formula is printed there.
+- Figueiredo (2003). Adaptive sparseness for supervised learning. *IEEE TPAMI* 25(9):1150–1159. DOI 10.1109/TPAMI.2003.1227989. Journal version.
+- Hirsch & Smith (2005). Monotone maps: a review. *J. Difference Equ. Appl.* 11(4–5):379–398. Background for the order-theoretic method; every proof here is self-contained.
+- Park & Casella (2008). The Bayesian Lasso. *JASA* 103(482):681–686. The hierarchy.
+- Historical source: `ljofreflor/glmNetAutoLambda` @ `80d4e9a` (private). Audited files are listed in `em-dynamics-proof.md` §1.

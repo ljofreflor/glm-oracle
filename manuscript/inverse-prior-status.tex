@@ -602,6 +602,72 @@ $\mathrm{Laplace}(\infty)=\delta_0$, so an atom of $\pi$ at $\lambda=\infty$
   selection by the compactified PIP with probability tending to one (C12d).
 \end{enumerate}
 
+\section{Dynamics of the endogenous Park--Casella EM}\label{sec:emdyn}
+Issue \#26; analytical source \texttt{research/em-dynamics-proof.md}. Formalization:
+LeanWiki PR~\#30 (issue \#29), modules \texttt{Optimization.NormalExpEMDynamics} and
+\texttt{Optimization.NormalExpEMSharedRate}. Until that PR is merged, the items
+marked [A] are analytic only.
+
+\textbf{Model.} The hierarchy is $\beta_j\mid\tau_j^2,\sigma^2\sim N(0,\sigma^2\tau_j^2)$
+and $\tau_j^2\mid\lambda_j\sim\mathrm{Exp}(\lambda_j^2/2)$, with $(\beta,\sigma^2,\lambda)$
+estimated jointly by EM. Take an orthogonal design with $\sigma$ known, and write
+$z=\sqrt n|Z_j|/\sigma$, $b=\sqrt n|\beta_j|/\sigma$, $h=\lambda_j/\sqrt n$. The exact
+EM map is then
+\[
+F_z(b,h)=\Bigl(\frac{zb}{b+h},\;h\sqrt{\frac{2}{1+hb}}\Bigr).
+\]
+\begin{enumerate}
+  \item {[A]} \textbf{Audit.} The historical $\sigma$-step replaces
+  $\sum_j\omega_j^{(k)}(\beta_j^{(k+1)})^2$ by $\lambda\sigma\|\beta^{(k+1)}\|_1$. The two
+  agree only at fixed points, so that step is not an M-step. Exact zeros are
+  absorbing ($E[1/\tau_j^2]=\infty$). The historical scalar toy was run exactly at
+  the bifurcation value $z=2$.
+  \item {[A]} \textbf{Fixed points and local type.} A point is fixed iff $b+h=z$ and
+  $hb=1$. There is none for $z<2$. For $z\ge2$ the fixed points are $(b_\pm,1/b_\pm)$
+  with $b_\pm=(z\pm\sqrt{z^2-4})/2$. The Jacobian has trace $u+3/4$ and determinant
+  $u/2$, where $u=1/(1+b^2)$. Hence $b_+$ is a stable node, $b_-$ is a saddle, and
+  $z=2$ is a fold with eigenvalues $\{1,1/4\}$.
+  \item {[A]} \textbf{Global dichotomy.} $F_z$ preserves the order
+  $(b,h)\preceq(b',h')\iff b\le b',\,h'\le h$, and it is monotone in $z$. From
+  $b_0=z$, $0<h_0\le1/z$ the orbit is monotone. It collapses ($b\to0$, $h\to\infty$)
+  iff $z<2$, and otherwise it converges to $(b_+,1/b_+)$. For $z<2$ every start
+  collapses.
+  \item {[A, N]} \textbf{Fold delay.} The normal form at $(1,1)$ is
+  $c_{k+1}=c_k-c_k^2/6-(2-z)/6$. Near-threshold coordinates therefore remain at
+  $|\beta_j|\approx\sigma/\sqrt n$ for about $6\pi/\sqrt{2-z}$ iterations before they
+  collapse; the measured ratio to this prediction is $0.9997$ at $2-z=10^{-6}$.
+  At $z=2$, $b_k-1\approx6/k$. During the plateau, parameter changes are tiny and
+  rules based on them declare convergence falsely. The total objective is not a
+  reliable signal either way: every collapsing coordinate adds $\tfrac12\log2$ to it per
+  iteration.
+  \item {[A]} \textbf{Selector and its limits.} Under known $\sigma$ the limit selects
+  $|Z_j|>2\sigma/\sqrt n$, a fixed-level test with null inclusion $4.55\%$ for every
+  $n$ and $p$. Selection consistency is therefore impossible, which refutes item~1 of
+  the free-$\lambda_j$ oracle conjecture for the unrestricted EM. The active block is
+  asymptotically efficient: $b_+(z)=z-1/z+O(z^{-3})$. Profiling the rate yields the
+  penalty $\log|\beta_j|$; the stationary equation is that of the normal--Jeffreys EM
+  (Figueiredo, 2001/2003). No hyperparameter pools information across coordinates.
+  \item {[A]} \textbf{Shared rate.} The EM sweeps the soft-thresholding path. It
+  collapses whenever $H\cdot p^{-1}\sum_j(z_j-H)_+<1$ for all $H>0$, in particular
+  when $p^{-1}\sum_jz_j^2<4$. A good intermediate estimate is then always abandoned.
+  \item {[A, N]} \textbf{Estimated dispersion.} The $(n+p)$ normalization biases
+  $\hat\sigma$ downward: $\hat\sigma/\sigma=0.94$, $0.72$ and $0.35$ at $p/n=0.1$,
+  $0.5$ and $0.9$. This lowers the effective threshold and adds false positives.
+  \item {[N]} \textbf{Trajectory experiments} (\texttt{experiments/sim\_em\_dynamics\_vector.py};
+  $2\times10^4$ iterations; no stopping rule; tolerance supports).
+  \begin{itemize}
+    \item Individual rates with $\sigma$ known end at the predicted support
+    $\{z_j>2\}$ in all replications of all six configurations: for example 44.6
+    false positives at $p=1000$, and 93 at $p=2000$.
+    \item The shared rate collapses in every run, as guaranteed since
+    $p^{-1}\sum z_j^2<4$. With strong signals ($p=2000$, $s=25$) it passes through
+    exact support recovery in every replication around iteration 20 and then
+    abandons it.
+    \item Estimated dispersion gives $\hat\sigma/\sigma=0.716$ at $p/n=0.5$
+    (predicted $0.717$), with 151 false positives.
+  \end{itemize}
+\end{enumerate}
+
 \section{Literature audit}
 Zhang (2015) Bernstein Thm~17 uses \emph{prescribed} $(\eta_n,\alpha_n)$, not learned
 mixers. Zhang--Li (2013) subordinators/ECME require care with properness.

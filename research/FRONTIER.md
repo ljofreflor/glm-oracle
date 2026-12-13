@@ -1,6 +1,36 @@
 # glm-oracle research frontier
 
 
+## Dynamics of the endogenous coordinatewise EM-LASSO (issue #26; 2026-12-13)
+
+- **Done.**
+  - **Analytic** (`em-dynamics-proof.md`):
+    - audit of the historical derivations (D0);
+    - universal planar map, fixed points, fold at `z = 2`, local type (D1–D3);
+    - order-theoretic global dichotomy and basins (D4);
+    - fold delay `6π/√(2−z)` (D5);
+    - shared-rate path sweep and collapse criterion (D6–D7);
+    - nested threshold-sweep supports and oracle window (D8);
+    - limit selector `|Z_j| > 2σ/√n`, no selection consistency, active-block normality (D9);
+    - dispersion bias (D10).
+  - **Lean.** LeanWiki PR #30 (issue #29), 29 declarations, local audit standard, PR CI passed. **Not merged.**
+  - **Numerical.** `sim_em_dynamics_scalar.py` and `sim_em_dynamics_vector.py`; every prediction tested was confirmed (§10).
+- **Answer to the iteration's question.** The EM reaches a good estimate and abandons it through three mechanisms:
+  - **M2, path sweep** under a shared rate. It is generic: collapse whenever `mean z² < 4`. Exact recovery is attained, then abandoned, in 100% of strong-signal runs.
+  - **M1, fold delay** under individual rates. Weak signals with `z < 2` die late.
+  - **M3, dispersion bias** with σ estimated.
+
+  Individual rates never reach a multiplicity-adapted threshold: their limit is a fixed-level 4.55% test.
+- **Smallest obstacle.** No hyperparameter of the hierarchy aggregates information across coordinates in a way that yields a `p`-dependent threshold without collapsing.
+- **Open.**
+  - C13c: the coupled σ-dynamics (convergence and limit).
+  - C13d: non-orthogonal designs (working statistic and order structure).
+  - C13e: GLM (P2), deferred by design.
+- **Next.**
+  - Merge LeanWiki #30 (after user confirmation) and record its SHA in D0–D10.
+  - Attempt C13d with the partial-residual working statistic.
+
+
 ## Inverse prior design: inverse Laplace theorem and singular limits (issue #22; 2026-12-12)
 
 - **Done.**

@@ -1,5 +1,17 @@
-# Session report — NPMLE plug-in selection and flat directions at infinite rate (2026-12-12)
+# Session report — Dynamics of the endogenous coordinatewise EM-LASSO (2026-12-13)
 
+Issue #26. LeanWiki issue #29, PR #30: CI passed, **not merged** (awaiting user confirmation).
+
+- **Question.** Why does the joint EM reach a good estimate and then abandon it?
+- **Answer** (orthogonal design, exact EM):
+  - **Individual rates.** Each coordinate follows `F_z(b,h) = (zb/(b+h), h√(2/(1+hb)))`. The map has a fold at `z = 2`. It preserves the competitive order, and from the least-squares start the orbit is monotone: it collapses iff `z < 2` and otherwise converges to `b₊ = z − 1/z + …`. The limit selector is the fixed-level test `|Z_j| > 2σ/√n` (4.55% null inclusion), so selection consistency fails for every `p > s`, while the active block is oracle-normal. Near `z = 2` coordinates linger for `≈ 6π/√(2−z)` iterations before collapsing (M1).
+  - **Shared rate.** The trajectory sweeps the soft-thresholding path. It collapses when `H·mean(z−H)₊ < 1` for all `H > 0`, in particular when `mean z² < 4`. With strong sparse signals it passes through exact support recovery in 100% of runs and then abandons it (M2).
+  - **Estimated σ.** The `(n+p)` normalization biases σ̂ down (`0.72σ` at `p/n = 0.5`), which adds false positives (M3).
+- **Formal (pending merge).** 29 declarations: fixed points, Jacobian and local type, order preservation, global dichotomy, collapse from every start for `z < 2`, the basin cone, and the shared-rate collapse and energy criterion.
+- **Smallest obstacle.** No hyperparameter aggregates information across coordinates into a `p`-dependent threshold without collapse.
+- **Not done.** Coupled σ-dynamics (C13c), non-orthogonal designs (C13d), GLM (P2).
+
+# Session report — NPMLE plug-in selection and flat directions at infinite rate (2026-12-12)
 Issue #24, on the PR #23 branch. LeanWiki PR #28 (issue #27) merged after user confirmation as `7844d80`; main CI run 49059083182 passed. Rows N5.1–N5.2, N6 (general kernel) and N7 are FORMALLY_VERIFIED.
 
 - **Correction.** The positive LMAP numerics of PR #23 (§8: exact selection, `w(0+) ≈ 15–19 nτ`) came from EM stopped at a Lindsay gradient of `1 + 10⁻⁵`, 0.02–0.13 nats below the optimum, with residual mass at the grid top.

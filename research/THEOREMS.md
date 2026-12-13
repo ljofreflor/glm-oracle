@@ -102,6 +102,28 @@ Analytic source: `inverse-laplace-singular-proof.md`. Merged on LeanWiki `main`:
 | N9 | Posterior probabilities of closed neighborhoods `[Λ, ∞]` are weakly continuous on `[0,∞]`; a stable selection rule must treat a neighborhood of `∞` as null (compactified PIP, `Λ = nτ`) | continuity: ANALYTICALLY_PROVED; calibration `Λ = nτ`: HEURISTIC; selection: NUMERICALLY_SUPPORTED | — | §6.1, §8.1 |
 | L1 | Learning to feasibility: the NPMLE satisfies the oracle constraints with probability → 1 | **REFUTED (numerically) for the spike-blind plug-in form** (C12a/C12b): N5–N7 give the mechanism, N8 its non-vanishing probability. Open for the compactified PIP (C12d) | — | §6.1, §9 item 17 |
 
+## Dynamics of the endogenous Park–Casella EM, issue #26
+
+Analytic source: `em-dynamics-proof.md`.
+
+LeanWiki formalization: issue #29, PR #30, branch `research/29-normal-exp-em-dynamics` at commit `5c280fa`.
+- Local compilation: clean. Local axiom audit: 22 + 7 declarations, standard axioms only. PR CI passed (runs 49071350483 and 49071381871).
+- **The PR is not merged yet.** Rows below therefore read ANALYTICALLY_PROVED until the merge SHA and the main CI run are recorded here.
+
+| ID | Statement | Status | LeanWiki reference (pending merge) | Analytic source |
+|---|---|---|---|---|
+| D0 | Audit of the historical derivations. The E-step and the β and λ M-steps are correct. The historical σ-step (L1 substitute) is not an M-step away from fixed points. Exact zeros are absorbing. The scalar toy was run at the fold `z = 2` | ANALYTICALLY_PROVED | — | §1 |
+| D1 | Reduction to `F_z(b,h) = (zb/(b+h), h√(2/(1+hb)))` (orthogonal design, known σ); profile over the rate gives `log|β|` | ANALYTICALLY_PROVED (profile inequality: formalized, pending merge) | `LeanWikiLib.Optimization.NormalExpEMDynamics.profile_rate` | §2 |
+| D2 | Fixed points: `b+h = z`, `hb = 1`; none for `z < 2`; `(b_±, 1/b_±)` for `z ≥ 2` | ANALYTICALLY_PROVED | `LeanWikiLib.Optimization.NormalExpEMDynamics.isFixed_iff`, `no_fixed_of_lt_two`, `fixed_eq_bPlus_or_bMinus`, `bPlus_fixed` | §3 |
+| D3 | Local type: trace `u+3/4`, determinant `u/2`; `b₊` stable node, `b₋` saddle, fold at `z = 2` with eigenvalues `{1, 1/4}` | ANALYTICALLY_PROVED | `LeanWikiLib.Optimization.NormalExpEMDynamics.jacobian_at_fixed`, `jacobian_trace_det`, `upper_branch_node`, `lower_branch_saddle`, `fold_eigen` | §3 |
+| D4 | Competitive-order monotonicity in the state and in `z`; global dichotomy from `b₀ = z`, `0 < h₀ ≤ 1/z`; collapse from every start when `z < 2`; the cone above `b₊` lies in the basin | ANALYTICALLY_PROVED | `LeanWikiLib.Optimization.NormalExpEMDynamics.emMap_mono`, `emMap_mono_z`, `orbit_below`, `orbit_mono_z`, `limit_fixed`, `collapse_of_super`, `converge_of_super`, `dichotomy_ls_start`, `collapse_all`, `basin_cone` | §5 |
+| D5 | Fold delay: collapse time `≈ 6π/√(2−z)`, `b_k − 1 ≈ 6/k` at `z = 2`, upper-branch rate `1 − √(z−2)/3` | normal form: ANALYTICALLY_PROVED; passage-time asymptotics: HEURISTIC (standard bottleneck estimate) + NUMERICALLY_SUPPORTED | — | §4; `experiments/sim_em_dynamics_scalar.py` |
+| D6 | Shared rate: monotone orbits; limits satisfy `H B̄ = 1`, `B_j ∈ {0, z_j − H}`; collapse when `H·mean(z−H)₊ < 1` for all `H > 0`, in particular when `mean z² < 4` | ANALYTICALLY_PROVED | `LeanWikiLib.Optimization.NormalExpEMSharedRate.sharedMap_mono`, `shared_monotone_orbit`, `shared_limit`, `shared_collapse`, `shared_collapse_of_meanSq` | §7 |
+| D7 | Shared-rate limit is soft thresholding at the smallest root `H* ≥ h₀` of `G(H) = 1`; the trajectory sweeps the soft-thresholding path, so a good intermediate threshold is abandoned when `H*` is larger (always under collapse) | ANALYTICALLY_PROVED | — | §7 |
+| D8 | Individual rates: tolerance supports are upper sets `{z_j > c_k}`, nested, with `c_k ↑ 2`; oracle-window criterion (transient iff `max_null z < min_signal z < 2`) | ANALYTICALLY_PROVED + NUMERICALLY_SUPPORTED | uses `orbit_mono_z`, `dichotomy_ls_start` | §5, §8 |
+| D9 | Limit selector `|Z_j| > 2σ/√n`; null inclusion 4.55% for every `n` and `p`; no selection consistency for `p > s` (refutes O-TM-lambda-i item 1 for the unrestricted EM); oracle normality of the active block for fixed `β_j ≠ 0` | ANALYTICALLY_PROVED | — | §9 |
+| D10 | Estimated σ: at a limit, `σ̂/σ = r(p/n)` solves the self-consistency equation; `r = 0.94, 0.72, 0.35` at `p/n = 0.1, 0.5, 0.9`; no positive solution at `p = n` | HEURISTIC (assumes convergence) + NUMERICALLY_SUPPORTED | — | §9 |
+
 ## Legacy formalization in this repository
 
 The former `GlmOracle/` library (984 declarations) is now `LeanWikiLib.OracleLasso` on LeanWiki `main` @ `fa890bf` (PR #14). Modules `GlmOracle.X` became `LeanWikiLib.OracleLasso.X`, and the declaration namespace `GlmOracle` became `OracleLasso`; declaration names are otherwise unchanged. Its sources were removed from this repository in glm-oracle PR #16, after all 91 files were compared with the migrated copies modulo this renaming (issue #12). Earlier documents that cite `GlmOracle.*` declarations refer to the corresponding `OracleLasso.*` declarations @ `fa890bf`.
