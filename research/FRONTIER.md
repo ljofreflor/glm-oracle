@@ -1,18 +1,43 @@
 # glm-oracle research frontier
 
 
+## Scale-family rate hierarchies (issue #28; 2026-12-13)
+
+- **Done** (analytic; Lean in LeanWiki PR #32, merged as `c7ca66a`, main CI 49168706067 passed; formal scope per THEOREMS SF rows):
+  - sufficient pair `E U² < ∞` and `sup_x x E_x[U] < ∞` for an oracle trajectory from the universal start;
+  - necessary conditions for that start;
+  - fixed-point pinning `H ≈ p/c`;
+  - family classification (SF1–SF17).
+- **Open, in order:**
+  1. **C14c** (smallest obstacle). Laws with unbounded tail index `L_G` (lognormal type) at the minimal beta-min.
+     - Needed: a lower bound on the active bias showing that `H` reaches order `p/c` along the trajectory, so that `L_G(Hβ) ≍ L_G(p/c)`.
+     - Conjecture: the boundary is `L_G(x) = o(√log x)`.
+  2. **Formal `(1+ε)τ_n` constant.** It needs a separate active-noise event in `Statistics.ScaleFamilyOracle`; the current Lean result uses the all-coordinate event, which gives `(2+ε)`.
+  3. **Probability half of SF12** (lower tail of the Gaussian maximum) in Lean.
+  4. **General M-step existence** in Lean (IVT; `ψ(∞) > a` from properness). Only Gamma is formalized.
+  5. **C14d: non-orthogonal designs.**
+     - Invariance transfers (T4/H3).
+     - The first weighted-LASSO step needs sign-irrepresentability (C12-E).
+  6. **Learning without a hidden scale.** `c` sets the equilibrium null threshold `Rp/(cn)`.
+     - A scale-free hyperprior (`dH/H`) has infinite evidence (P3).
+     - The question is whether some proper, `p`-free hyperprior yields `H⁰`-free selection. This is the RQ8 core and is open.
+- **Next.**
+  - Merge LeanWiki #32 after user confirmation; record its SHA in SF1–SF17.
+  - Then attempt C14c.
+
+
 ## Dynamics of the endogenous coordinatewise EM-LASSO (issue #26; 2026-12-13)
 
 - **Done.**
   - **Analytic** (`em-dynamics-proof.md`):
-    - audit of the historical derivations (D0);
-    - universal planar map, fixed points, fold at `z = 2`, local type (D1–D3);
-    - order-theoretic global dichotomy and basins (D4);
-    - fold delay `6π/√(2−z)` (D5);
-    - shared-rate path sweep and collapse criterion (D6–D7);
-    - nested threshold-sweep supports and oracle window (D8);
-    - limit selector `|Z_j| > 2σ/√n`, no selection consistency, active-block normality (D9);
-    - dispersion bias (D10).
+    - audit of the historical derivations (E0);
+    - universal planar map, fixed points, fold at `z = 2`, local type (E1–E3);
+    - order-theoretic global dichotomy and basins (E4);
+    - fold delay `6π/√(2−z)` (E5);
+    - shared-rate path sweep and collapse criterion (E6–E7);
+    - nested threshold-sweep supports and oracle window (E8);
+    - limit selector `|Z_j| > 2σ/√n`, no selection consistency, active-block normality (E9);
+    - dispersion bias (E10).
   - **Lean.** LeanWiki PR #30 (issue #29), 29 declarations, local audit standard, PR CI passed. **Not merged.**
   - **Numerical.** `sim_em_dynamics_scalar.py` and `sim_em_dynamics_vector.py`; every prediction tested was confirmed (§10).
 - **Answer to the iteration's question.** The EM reaches a good estimate and abandons it through three mechanisms:
@@ -27,7 +52,7 @@
   - C13d: non-orthogonal designs (working statistic and order structure).
   - C13e: GLM (P2), deferred by design.
 - **Next.**
-  - Merge LeanWiki #30 (after user confirmation) and record its SHA in D0–D10.
+  - Done 2026-12-13: LeanWiki #30 merged as `4165255`; SHA recorded in rows E0–E10 (formerly D0–D10).
   - Attempt C13d with the partial-residual working statistic.
 
 
@@ -67,7 +92,7 @@ Analytic source: `research/highdim-em-improper-proof.md`. Registry: `research/TH
   - Finite-sample cost: the scale is a geometric mean, so it approaches the window at rate `(log p/(n b₀²))^{1/4}`.
 - **Posterior propriety for a = 0** (Lean: LeanWiki `257949a`, PR #18 merged). The posterior is proper iff no column of `X` is zero (any `n`, `p`, rank). Flat and `dH/H` hyperpriors on `H` are improper for every `X`, `y`, so the `Exp(c)` hyperprior cannot be dropped.
 - **Open obligations:**
-  1. Entry without irrepresentability (H8, C12). After entry, `H → p/c` makes the off-support weights `≈ (a+1)p/c`, so any active coordinate missed at step 1 is never recovered (observed numerically). A different first step is needed.
+  1. Entry without irrepresentability (H8, C12-E). After entry, `H → p/c` makes the off-support weights `≈ (a+1)p/c`, so any active coordinate missed at step 1 is never recovered (observed numerically). A different first step is needed.
   2. Formalize the vanishing beta-min intrinsic start (H6).
   3. Propriety and the PDW argument for GLMs (P5).
   4. The sharp tail condition on the hyperprior (P4).

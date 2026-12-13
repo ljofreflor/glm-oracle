@@ -1,5 +1,31 @@
 # glm-oracle worklog
 
+## 2026-12-13 — Issue #28: which scale laws of the rates give an oracle EM-LASSO
+
+- **Registry maintenance.**
+  - The Park–Casella dynamics rows D0–D10 collided with the duality rows D1–D6. They were renamed E0–E10, with every cross-reference updated.
+  - The first of the two C12 conjectures is now C12-E.
+  - LeanWiki PR #30 was merged by the user as `4165255` (main CI run 49133760401 passed). E1–E4 and E6 are FORMALLY_VERIFIED in their listed components.
+- **Analytic** (`scale-family-oracle-proof.md`, SF1–SF17):
+  - general E-step identity `x E_x[U] + E_x[ψ] = a+1`, giving `t w ≤ a+1`;
+  - regular-variation characterization of `L_G(x) = x E_x[U]`;
+  - M-step uniqueness, existence, bracket and fixed-point pinning `H ≈ p/c`;
+  - deterministic trajectory theorem for any `G` with bounded `L_G`;
+  - oracle property from the universal start, with the sharp constant `(1+ε)τ_n`;
+  - necessary conditions `E U² < ∞`, `inf supp G = 0`, non-degenerate `G`, and `Rp/c ≳ √(2n log p)` at fixed points;
+  - LS-start failure;
+  - family classification;
+  - dependence counterexamples.
+- **Lean** (LeanWiki issue #31, PR #32, branch `research/31-scale-family-em`):
+  - three modules, 28 audited declarations, standard axioms only;
+  - PR CI passed (runs 49138937243, 49138979172);
+  - merged on user confirmation (2026-12-13) as `c7ca66a44a7ccaee2a08b7a12909bca2d6339d40`; main CI run 49168706067 passed; SF1–SF3, SF6–SF9 and parts of SF5, SF12 marked FORMALLY_VERIFIED.
+- **Literature** (LeanWiki PR #32):
+  - Ghosh–Chakrabarti 2017 and Polson–Scott 2012 digested;
+  - BGT 1987 and Polson–Scott 2011 registered as pending;
+  - six-stage digestion ledger with a residue register.
+- **Numerics.** `experiments/sim_scale_family_em.py` and `summarize_scale_family_em.py`: 7 laws, universal and LS starts, `p` up to 50000. See `scale-family-oracle-proof.md` §9.1.
+- **Main caveat.** The oracle property is produced by the start `H⁰ = nτ_n/R` (the universal threshold) and by the bounded tail index. `H` tracks `p/c`, so `c` is a hidden scale.
 
 ## 2026-12-13 — Issue #26: dynamical characterization of the endogenous coordinatewise EM-LASSO
 
@@ -8,7 +34,7 @@
   - the σ-step (L1 substitute) is not an M-step;
   - zeros are absorbing;
   - the scalar toy was run at the fold `z = 2`.
-- **Analytic** (`em-dynamics-proof.md`, D0–D10):
+- **Analytic** (`em-dynamics-proof.md`, E0–E10):
   - universal map `F_z(b,h) = (zb/(b+h), h√(2/(1+hb)))` and fold at `z = 2`;
   - competitive-order global dichotomy;
   - fold delay `6π/√(2−z)`;
@@ -105,7 +131,7 @@
   - The median oracle distance scales as `(a+1)/(n b₀)`: 0.0011, 0.0022, 0.0022 and 0.0045.
   - At `n = 200` the exact-support rate was 0.95–1 for `b₀ = 1` and 0–0.10 for `b₀ = 0.5`, with the first-step support frozen.
   - Monotonicity and KKT certification held in 100% of runs.
-- **Open:** H8/C12 (entry without irrepresentability); P5 (GLM propriety); D6 (region invariance under certified inexact steps, written out); and the formalization of H6 and P4.
+- **Open:** H8/C12-E (entry without irrepresentability); P5 (GLM propriety); D6 (region invariance under certified inexact steps, written out); and the formalization of H6 and P4.
 
 ## 2026-12-11 — Path research/9: joint EM beyond orthogonality (issue #9)
 

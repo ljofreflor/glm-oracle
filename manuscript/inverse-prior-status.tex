@@ -605,8 +605,10 @@ $\mathrm{Laplace}(\infty)=\delta_0$, so an atom of $\pi$ at $\lambda=\infty$
 \section{Dynamics of the endogenous Park--Casella EM}\label{sec:emdyn}
 Issue \#26; analytical source \texttt{research/em-dynamics-proof.md}. Formalization:
 LeanWiki PR~\#30 (issue \#29), modules \texttt{Optimization.NormalExpEMDynamics} and
-\texttt{Optimization.NormalExpEMSharedRate}. Until that PR is merged, the items
-marked [A] are analytic only.
+\texttt{Optimization.NormalExpEMSharedRate}, merged on LeanWiki \texttt{main} as
+\texttt{4165255} (main CI run 49133760401 passed). Items marked [F] are formally
+verified there in the components listed in \texttt{research/THEOREMS.md}, rows E1--E4 and E6;
+the remaining parts are analytic [A] or numerical [N].
 
 \textbf{Model.} The hierarchy is $\beta_j\mid\tau_j^2,\sigma^2\sim N(0,\sigma^2\tau_j^2)$
 and $\tau_j^2\mid\lambda_j\sim\mathrm{Exp}(\lambda_j^2/2)$, with $(\beta,\sigma^2,\lambda)$
@@ -622,12 +624,12 @@ F_z(b,h)=\Bigl(\frac{zb}{b+h},\;h\sqrt{\frac{2}{1+hb}}\Bigr).
   agree only at fixed points, so that step is not an M-step. Exact zeros are
   absorbing ($E[1/\tau_j^2]=\infty$). The historical scalar toy was run exactly at
   the bifurcation value $z=2$.
-  \item {[A]} \textbf{Fixed points and local type.} A point is fixed iff $b+h=z$ and
+  \item {[F]} \textbf{Fixed points and local type.} A point is fixed iff $b+h=z$ and
   $hb=1$. There is none for $z<2$. For $z\ge2$ the fixed points are $(b_\pm,1/b_\pm)$
   with $b_\pm=(z\pm\sqrt{z^2-4})/2$. The Jacobian has trace $u+3/4$ and determinant
   $u/2$, where $u=1/(1+b^2)$. Hence $b_+$ is a stable node, $b_-$ is a saddle, and
   $z=2$ is a fold with eigenvalues $\{1,1/4\}$.
-  \item {[A]} \textbf{Global dichotomy.} $F_z$ preserves the order
+  \item {[F]} \textbf{Global dichotomy.} $F_z$ preserves the order
   $(b,h)\preceq(b',h')\iff b\le b',\,h'\le h$, and it is monotone in $z$. From
   $b_0=z$, $0<h_0\le1/z$ the orbit is monotone. It collapses ($b\to0$, $h\to\infty$)
   iff $z<2$, and otherwise it converges to $(b_+,1/b_+)$. For $z<2$ every start
@@ -647,7 +649,7 @@ F_z(b,h)=\Bigl(\frac{zb}{b+h},\;h\sqrt{\frac{2}{1+hb}}\Bigr).
   asymptotically efficient: $b_+(z)=z-1/z+O(z^{-3})$. Profiling the rate yields the
   penalty $\log|\beta_j|$; the stationary equation is that of the normal--Jeffreys EM
   (Figueiredo, 2001/2003). No hyperparameter pools information across coordinates.
-  \item {[A]} \textbf{Shared rate.} The EM sweeps the soft-thresholding path. It
+  \item {[F, A]} \textbf{Shared rate.} The EM sweeps the soft-thresholding path. It
   collapses whenever $H\cdot p^{-1}\sum_j(z_j-H)_+<1$ for all $H>0$, in particular
   when $p^{-1}\sum_jz_j^2<4$. A good intermediate estimate is then always abandoned.
   \item {[A, N]} \textbf{Estimated dispersion.} The $(n+p)$ normalization biases
@@ -667,6 +669,90 @@ F_z(b,h)=\Bigl(\frac{zb}{b+h},\;h\sqrt{\frac{2}{1+hb}}\Bigr).
     (predicted $0.717$), with 151 false positives.
   \end{itemize}
 \end{enumerate}
+
+\section{Scale-family rate hierarchies: which laws give an oracle EM}\label{sec:scalefam}
+Issue \#28; analytical source \texttt{research/scale-family-oracle-proof.md}; registry
+rows SF1--SF17. Formalization: LeanWiki PR~\#32 (issue \#31), modules
+\texttt{Shrinkage.ScaleFamilyEM}, \texttt{Shrinkage.ScaleFamilyEMInvariant},
+\texttt{Statistics.ScaleFamilyOracle}; merged into LeanWiki \texttt{main} as
+\texttt{c7ca66a} (main CI run 49168706067 passed; 28 declarations, standard axioms only).
+Labels: [F] formally verified at that commit, [A] analytic, [H] heuristic, [N] numerical.
+The Gamma law is a benchmark.
+
+\textbf{Model and estimator.} Sequence model $Z_j=\beta^*_j+\varepsilon_j/\sqrt n$;
+$\lambda_j=HU_j$ with $U_j$ iid of density $g(u)=Cu^{a-1}e^{-V(u)}$, $H\sim\mathrm{Exp}(c)$,
+$\beta_j\mid\lambda_j\sim\mathrm{Laplace}(\lambda_j)$; EM in $(\beta,H)$ with $U$ latent;
+$\psi(u)=uV'(u)$. Start $\beta^0=0$, $H^0=n\tau_n/R$ with
+$\tau_n=\sqrt{2(1+\delta)\log p/n}$ and $R=E_GU^2/E_GU$, so that the first step
+soft-thresholds at $\tau_n$. This start is the universal threshold, a deterministic
+$(n,p)$-calibrated choice; it is not learned from the data.
+\begin{enumerate}
+  \item {[F]} \textbf{E-step identity.} With $x=Ht$ and the size-biased tilted
+  posterior $q_x(u)\propto u^ae^{-V(u)-xu}$, $x\,E_x[U]+E_x[\psi(U)]=a+1$. If $V'\ge0$,
+  then $t\,w_H(t)\le a+1$ for every $H$: actives receive at most $(a+1)/|\beta_j|$,
+  nulls at zero receive $RH$.
+  \item {[A]} \textbf{Regular variation.} $L_G(x)=xE_x[U]\to\kappa$ iff
+  $\int_0^yug(u)\,du$ is regularly varying at $0$ with index $\kappa$ (Karamata's
+  Tauberian and monotone density theorems, cited from Bingham--Goldie--Teugels).
+  \item {[F]} \textbf{M-step.} The score is $\sum_jE[\psi(\lambda_j/H')]=ap+cH'$; it is
+  strictly concave in $\log H'$ when $\psi$ is nondecreasing, so the root is unique;
+  [A] properness of $g$ forces $\psi(\infty)>a$ and existence (formalized for the Gamma law only). If
+  $cL\le p-(a+1)|\mathrm{supp}\,\beta|$ then $\min(H,L)\le H'\le\max(H,p/c)$. At a fixed
+  point $c\hat H=p-\sum_j|\hat\beta_j|w(|\hat\beta_j|)\in[p-(a+1)\hat s,\,p]$: the global
+  scale is pinned to $p/c$ by the hyperprior.
+  \item {[F]} \textbf{Trajectory theorem.} If $\sup_xL_G(x)\le A$,
+  $cH^0\le p-A|S|$, $|Z_j|\le RH^0/n$ off $S$, $f_k+RH^0/n\le|Z_k|$ and
+  $A\le nf_k(|Z_k|-f_k)$ on $S$, then for all $m\ge1$ the support is $S$, $|\beta^m_k|\ge f_k$,
+  $H^m\ge H^0$, and for $m\ge2$, $|\beta^m_k-Z_k|\le A/(nf_k)$. No convergence of the
+  iterates is assumed.
+  \item {[F]} \textbf{Oracle property.} If $E_GU^2<\infty$, $A<\infty$, $s$ is fixed,
+  $\log p=o(n)$, $\sqrt{n\log p}=o(p)$ and $\beta_{\min}\ge(2+\varepsilon)\tau_n$, then with
+  probability tending to one the support equals $S^*$ at every iteration and
+  $\sup_{m\ge2}\sqrt n\|\beta^m_{S^*}-Z_{S^*}\|_\infty\le A/(\varepsilon\sqrt{2(1+\delta)\log p})\to0$.
+  [A] The constant improves to $(1+\varepsilon)$ and fails below $(1-\varepsilon)$.
+  \item {[A]} \textbf{Necessity for this start.} $E_GU^2<\infty$ (otherwise zero absorbs
+  everything); $\inf\mathrm{supp}\,G=0$ (otherwise $\sqrt n$-bias
+  $\ge u_0\sqrt{2\log p}/R\to\infty$); $G$ non-degenerate. [F] At an EM fixed point a
+  zero coordinate has $|Z_j|\le Rp/(cn)$, so $Rp/c\gtrsim\sqrt{2n\log p}$ is necessary
+  for an oracle limit; the Gaussian-maximum step that turns this into a false positive w.p.\ $\to1$ is [A]. [A] The least-squares start fails: nulls with
+  $|\varepsilon_j|\ge2\sqrt A$ survive.
+  \item {[A, H]} \textbf{Classification.} Oracle: Gamma, generalized Gamma, Weibull,
+  half-normal, beta prime with $b>2$. Not oracle: beta prime with $b\le2$, Pareto,
+  degenerate (shared rate). Lognormal ($L_G(x)\sim\log x/\sigma^2$) [H]: oracle only for
+  $\beta_{\min}\gg\log p/\sqrt n$. Heavy tails of the penalty are not the criterion; the
+  behavior of $G$ at $0$ and $E_GU^2<\infty$ are.
+  \item {[A]} \textbf{Dependence.} $\mathrm{Cov}(\lambda_i,\lambda_j)=\mathrm{Var}(H)(E_GU)^2$;
+  Gamma--Exp correlation $a/(a+2)$. Positive dependence is neither sufficient (degenerate
+  and Pareto laws) nor necessary (the trajectory theorem holds with $H$ frozen at $H^0$).
+  \item {[N]} \textbf{Simulations} (\texttt{experiments/sim\_scale\_family\_em.py}; sequence
+  model, $n=200$, $s=10$, $c=1$, $\delta=0.1$, $p\in\{500,5000,50000\}$, 40 paired
+  replications, 40 iterations, exact M-step by quadrature). For the bounded-$A$ laws
+  (Gamma, generalized Gamma, beta prime $b=3$) the support is exact at every iterate in
+  90--97\% of runs at $\beta_{\min}\ge2.3\tau_n$, never at $0.8\tau_n$; the median
+  $\sqrt n$-bias of the Gamma law at $4\tau_n$ is $0.20,0.17,0.15$, matching the
+  predicted $1/\sqrt{\log p}$ decay; $H/(p/c)\in[0.89,1]$. For the lognormal law the
+  bias increases with $p$ ($0.75,0.94,1.10$ at $2.3\tau_n$); for Pareto it stays near
+  $2$--$2.6$; the degenerate law kills all actives. The least-squares start leaves
+  $23.8$ (predicted $23.3$) false positives for Gamma $a=1$ and $8.1$ (predicted $7.9$)
+  for generalized Gamma $A=2.5$; unfavorable to a general claim, the lognormal LS start
+  ends exact in all runs.
+\end{enumerate}
+\textbf{Answer and limits.} A law $G$ with $E_GU^2<\infty$ and bounded tail index
+$\sup_xxE_x[U]$ gives an EM whose whole trajectory is oracle from the universal start
+when $\sqrt{n\log p}=o(p)$. The oracle property is produced by the start and by the
+bounded tail index, not by learning $H$: $H$ tracks $p/c$, so $c$ is effectively a hidden
+scale. Open: laws with unbounded $L_G$ at the minimal beta-min (conjecture: iff
+$L_G(x)=o(\sqrt{\log x})$), non-orthogonal designs (first step needs
+irrepresentability), and the formal $(1+\varepsilon)$ constant.
+
+\textbf{Literature boundary.} Armagan--Dunson--Lee (2013, Thms~1--2) prove oracle
+properties for the GDP-weighted estimator with exogenous hyperparameter sequences, fixed
+$p$ and a least-squares pilot; here $a$ is fixed, $H$ is estimated, $p\to\infty$ and the
+pilot is the null start. The first-step-then-LLA mechanism is that of Zou--Li (2008) and
+Fan--Xue--Zou (2014); no novelty is claimed for it. Polson--Scott (arXiv:1406.0177) give
+$E[\lambda\mid\beta]=\varphi'(|\beta|)$; Ghosh--Chakrabarti (2017) prove contraction and
+multiple-testing optimality for global--local priors with regularly varying tails on
+$\lambda^2$, not the oracle property of an EM trajectory.
 
 \section{Literature audit}
 Zhang (2015) Bernstein Thm~17 uses \emph{prescribed} $(\eta_n,\alpha_n)$, not learned

@@ -1,13 +1,40 @@
+# Session report — Scale-family rate hierarchies and the oracle EM-LASSO (2026-12-13)
+
+Issue #28. LeanWiki issue #31, PR #32: merged on user confirmation as `c7ca66a` (main CI run 49168706067 passed). LeanWiki PR #30 (issue #26 dynamics) was merged by the user as `4165255`; registry rows E1–E4 and E6 are now FORMALLY_VERIFIED.
+
+- **Question.** Which laws `G` (with `λ_j = HU_j`, `H ~ Exp(c)`) make the joint `(β, H)` EM reach the support, keep it, and estimate the actives efficiently along the whole trajectory?
+- **Sufficient** (orthogonal design): two conditions on `G`:
+  - `E_G U² < ∞`;
+  - bounded tail index `A = sup_x x E_x[U]`, which equals `a+1` on the class `g ∝ u^{a−1}e^{−V}` with `V′ ≥ 0`.
+
+  Under them, the universal start `(0, nτ_n/R)` gives exact support at every iterate. It also gives `sup_{m≥2} √n‖β_S − Z_S‖∞ ≤ A/(ε√(2(1+δ)log p)) → 0`. Conditions: `√(n log p) = o(p)`, `log p = o(n)`, `s` fixed, `β_min ≥ (1+ε)τ_n` (Lean: `(2+ε)τ_n`).
+- **Necessary for this start:**
+  - `E U² < ∞`;
+  - `inf supp G = 0`;
+  - non-degenerate `G`;
+  - at fixed points, `Rp/c ≳ √(2n log p)`.
+
+  The LS start fails. Positive dependence between rates is neither necessary nor sufficient.
+- **Classification.**
+  - Oracle: Gamma, generalized Gamma, Weibull, half-normal, beta prime `b > 2`.
+  - Not oracle: beta prime `b ≤ 2`, Pareto, degenerate.
+  - Lognormal: heuristic, needs `β_min ≫ log p/√n`.
+- **What is not learned.**
+  - `H⁰` encodes the universal threshold, a deterministic `(n,p)` rule.
+  - `H` is pinned to `≈ p/c`, so `c` is a hidden scale.
+  - The oracle property survives with `H` frozen at `H⁰`.
+- **Smallest open obstacle.** C14c: the exact growth of `L_G` allowed at minimal beta-min (conjecture: `o(√log x)`). Then C14d: the non-orthogonal first step.
+
 # Session report — Dynamics of the endogenous coordinatewise EM-LASSO (2026-12-13)
 
-Issue #26. LeanWiki issue #29, PR #30: CI passed, **not merged** (awaiting user confirmation).
+Issue #26. LeanWiki issue #29, PR #30: CI passed; merged by the user as `4165255` (main CI run 49133760401 passed).
 
 - **Question.** Why does the joint EM reach a good estimate and then abandon it?
 - **Answer** (orthogonal design, exact EM):
   - **Individual rates.** Each coordinate follows `F_z(b,h) = (zb/(b+h), h√(2/(1+hb)))`. The map has a fold at `z = 2`. It preserves the competitive order, and from the least-squares start the orbit is monotone: it collapses iff `z < 2` and otherwise converges to `b₊ = z − 1/z + …`. The limit selector is the fixed-level test `|Z_j| > 2σ/√n` (4.55% null inclusion), so selection consistency fails for every `p > s`, while the active block is oracle-normal. Near `z = 2` coordinates linger for `≈ 6π/√(2−z)` iterations before collapsing (M1).
   - **Shared rate.** The trajectory sweeps the soft-thresholding path. It collapses when `H·mean(z−H)₊ < 1` for all `H > 0`, in particular when `mean z² < 4`. With strong sparse signals it passes through exact support recovery in 100% of runs and then abandons it (M2).
   - **Estimated σ.** The `(n+p)` normalization biases σ̂ down (`0.72σ` at `p/n = 0.5`), which adds false positives (M3).
-- **Formal (pending merge).** 29 declarations: fixed points, Jacobian and local type, order preservation, global dichotomy, collapse from every start for `z < 2`, the basin cone, and the shared-rate collapse and energy criterion.
+- **Formal (merged at `4165255`).** 29 declarations: fixed points, Jacobian and local type, order preservation, global dichotomy, collapse from every start for `z < 2`, the basin cone, and the shared-rate collapse and energy criterion.
 - **Smallest obstacle.** No hyperparameter aggregates information across coordinates into a `p`-dependent threshold without collapse.
 - **Not done.** Coupled σ-dynamics (C13c), non-orthogonal designs (C13d), GLM (P2).
 
