@@ -1,6 +1,6 @@
 # Session report — Scale-family rate hierarchies and the oracle EM-LASSO (2026-12-13)
 
-Issue #28. LeanWiki issue #31, PR #32: PR CI passed, **not merged** (awaiting user confirmation). LeanWiki PR #30 (issue #26 dynamics) was merged by the user as `4165255`; registry rows E1–E4 and E6 are now FORMALLY_VERIFIED.
+Issue #28. LeanWiki issue #31, PR #32: merged on user confirmation as `c7ca66a` (main CI run 49168706067 passed). LeanWiki PR #30 (issue #26 dynamics) was merged by the user as `4165255`; registry rows E1–E4 and E6 are now FORMALLY_VERIFIED.
 
 - **Question.** Which laws `G` (with `λ_j = HU_j`, `H ~ Exp(c)`) make the joint `(β, H)` EM reach the support, keep it, and estimate the actives efficiently along the whole trajectory?
 - **Sufficient** (orthogonal design): two conditions on `G`:

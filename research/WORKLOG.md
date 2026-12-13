@@ -19,7 +19,7 @@
 - **Lean** (LeanWiki issue #31, PR #32, branch `research/31-scale-family-em`):
   - three modules, 28 audited declarations, standard axioms only;
   - PR CI passed (runs 49138937243, 49138979172);
-  - not merged.
+  - merged on user confirmation (2026-12-13) as `c7ca66a44a7ccaee2a08b7a12909bca2d6339d40`; main CI run 49168706067 passed; SF1–SF3, SF6–SF9 and parts of SF5, SF12 marked FORMALLY_VERIFIED.
 - **Literature** (LeanWiki PR #32):
   - Ghosh–Chakrabarti 2017 and Polson–Scott 2012 digested;
   - BGT 1987 and Polson–Scott 2011 registered as pending;

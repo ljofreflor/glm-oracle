@@ -130,28 +130,28 @@ Only the components named in the LeanWiki column are formally verified; the rema
 
 Analytic source: `scale-family-oracle-proof.md`.
 
-LeanWiki formalization: issue #31, PR #32 (https://github.com/ljofreflor/lean-wiki/pull/32), branch `research/31-scale-family-em`.
+LeanWiki formalization: issue #31, PR #32 (https://github.com/ljofreflor/lean-wiki/pull/32), squash-merged into LeanWiki `main` as `c7ca66a44a7ccaee2a08b7a12909bca2d6339d40`.
 - Modules: `LeanWikiLib.Shrinkage.ScaleFamilyEM`, `LeanWikiLib.Shrinkage.ScaleFamilyEMInvariant`, `LeanWikiLib.Statistics.ScaleFamilyOracle`.
-- Local compilation: clean. Local axiom audit (`AxiomAuditScaleFamilyEM.lean`): 28 declarations, standard axioms only.
-- PR CI passed (runs 49138937243 and 49138979172).
-- **The PR is not merged.** Every row below therefore keeps its analytic status. Declarations are listed without a SHA until the merge.
+- Axiom audit (`AxiomAuditScaleFamilyEM.lean`): 28 declarations, only `propext`, `Classical.choice`, `Quot.sound`.
+- CI: PR runs 49138937243 and 49138979172 passed; main run 49168706067 on `c7ca66a` passed.
+- A row is `FORMALLY_VERIFIED` only for the parts its Lean declarations state. Other parts keep their analytic status: the `(1+ε)` constant, general M-step existence, and the Gaussian-maximum half of SF12.
 
-| ID | Statement | Status | LeanWiki reference (PR #32, pending) | Analytic source |
+| ID | Statement | Status | LeanWiki reference (@ `c7ca66a`) | Analytic source |
 |---|---|---|---|---|
-| SF1 | Identity `x·mom1 + ∫ψ q_x = (a+1)·mom0` for `g = Cu^{a−1}e^{−V}`, `V′ ≥ 0`, `a > 0`, `E U² < ∞` | ANALYTICALLY_PROVED | `ScaleFamilyEM.tilt_identity`, `BaseLaw.identity` | §1 |
-| SF2 | `t·w_H(t) ≤ a+1` for every `H`, `t`; `E[ψ | t] = a+1 − t w`; `w_H(0) = RH`, `R = E U²/E U` | ANALYTICALLY_PROVED | `BaseLaw.mul_scaleWeight_le`, `BaseLaw.psiMom_div`, `BaseLaw.nullRatio_pos`, `scaleWeight_eq_posteriorMean` | §1 |
-| SF3 | Gamma recovered: `w = H(a+1)/(1+Ht)` (GDP weight), `R = a+1`, `ψ = u` | ANALYTICALLY_PROVED | `scaleWeight_gamma`, `nullRatio_gamma`, `baseLaw_gamma`, `psi_gamma` | §1, §5 |
+| SF1 | Identity `x·mom1 + ∫ψ q_x = (a+1)·mom0` for `g = Cu^{a−1}e^{−V}`, `V′ ≥ 0`, `a > 0`, `E U² < ∞` | FORMALLY_VERIFIED | `ScaleFamilyEM.tilt_identity`, `BaseLaw.identity` | §1 |
+| SF2 | `t·w_H(t) ≤ a+1` for every `H`, `t`; `E[ψ \| t] = a+1 − t w`; `w_H(0) = RH`, `R = E U²/E U` | FORMALLY_VERIFIED | `BaseLaw.mul_scaleWeight_le`, `BaseLaw.psiMom_div`, `BaseLaw.nullRatio_pos`, `scaleWeight_eq_posteriorMean` | §1 |
+| SF3 | Gamma recovered: `w = H(a+1)/(1+Ht)` (GDP weight), `R = a+1`, `ψ = u` | FORMALLY_VERIFIED | `scaleWeight_gamma`, `nullRatio_gamma`, `baseLaw_gamma`, `psi_gamma` | §1, §5 |
 | SF4 | `L_G(x) → κ` iff `mom0 ∈ RV_{−κ}` iff `F₁ ∈ RV_κ` at `0` | ANALYTICALLY_PROVED modulo cited BGT Thm 1.7.1–1.7.2 | — | §2 |
-| SF5 | M-step: strict concavity in `log H′`, uniqueness; existence by IVT (properness forces `ψ(∞) > a`); Gamma quadratic; `V = u^r`: `cH^{r+1} + apH^r = rΣE[λ^r]` | uniqueness, Gamma: ANALYTICALLY_PROVED (Lean pending); general existence: ANALYTICALLY_PROVED, not formalized | `mTerm_anti`, `mStep_unique`, `isMStep_gamma_iff`, `isMStep_gamma_hStep`, `mTerm_gamma` | §3 |
-| SF6 | Bracket: `cL ≤ p − (a+1)|supp β|` ⇒ `min(H,L) ≤ H′ ≤ max(H, p/c)` | ANALYTICALLY_PROVED | `mStep_lower`, `mStep_upper`, `sum_lower` | §3 |
-| SF7 | Fixed point: `cĤ = p − Σ|β̂_j|w(|β̂_j|)`, so `(p − (a+1)ŝ)/c ≤ Ĥ ≤ p/c` (`H` pinned by the hyperprior) | ANALYTICALLY_PROVED | `fixedPoint_identity`, `fixedPoint_bracket` | §3 |
-| SF8 | Deterministic trajectory theorem: under (cap), (null), (first), (inv), support `= S`, floors `f_k` and `H ≥ H⁰` for all `m ≥ 1`; bias `≤ A/(n f_k)` for `m ≥ 2`; no convergence assumed | ANALYTICALLY_PROVED | `ScaleFamilyEMInvariant.trajectory_inv`, `trajectory_oracle`, `trajectory_bias`, `scaleEM_trajectory_oracle`, `exists_gammaTrajectory` | §4 |
-| SF9 | Oracle property from the universal start `H⁰ = nτ_n/R`: `p → ∞`, `log p = o(n)`, `√(n log p) = o(p)`, `s` fixed, `β_min ≥ (2+ε)τ_n`; `sup_{m≥2} √n‖β_S − β̂^{or}_S‖∞ ≤ (a+1)/(ε√(2(1+δ)log p)) → 0` | ANALYTICALLY_PROVED | `ScaleFamilyOracle.oracleEvent_superset`, `tendsto_prob_oracleEvent`, `tendsto_sqrt_n_bias` | §4 |
+| SF5 | M-step: strict concavity in `log H′`, uniqueness; existence by IVT (properness forces `ψ(∞) > a`); Gamma quadratic; `V = u^r`: `cH^{r+1} + apH^r = rΣE[λ^r]` | uniqueness and Gamma case: FORMALLY_VERIFIED; general existence: ANALYTICALLY_PROVED, not formalized | `mTerm_anti`, `mStep_unique`, `isMStep_gamma_iff`, `isMStep_gamma_hStep`, `mTerm_gamma` | §3 |
+| SF6 | Bracket: `cL ≤ p − (a+1)\|supp β\|` ⇒ `min(H,L) ≤ H′ ≤ max(H, p/c)` | FORMALLY_VERIFIED | `mStep_lower`, `mStep_upper`, `sum_lower` | §3 |
+| SF7 | Fixed point: `cĤ = p − Σ|β̂_j|w(|β̂_j|)`, so `(p − (a+1)ŝ)/c ≤ Ĥ ≤ p/c` (`H` pinned by the hyperprior) | FORMALLY_VERIFIED | `fixedPoint_identity`, `fixedPoint_bracket` | §3 |
+| SF8 | Deterministic trajectory theorem: under (cap), (null), (first), (inv), support `= S`, floors `f_k` and `H ≥ H⁰` for all `m ≥ 1`; bias `≤ A/(n f_k)` for `m ≥ 2`; no convergence assumed | FORMALLY_VERIFIED | `ScaleFamilyEMInvariant.trajectory_inv`, `trajectory_oracle`, `trajectory_bias`, `scaleEM_trajectory_oracle`, `exists_gammaTrajectory` | §4 |
+| SF9 | Oracle property from the universal start `H⁰ = nτ_n/R`: `p → ∞`, `log p = o(n)`, `√(n log p) = o(p)`, `s` fixed, `β_min ≥ (2+ε)τ_n`; `sup_{m≥2} √n‖β_S − β̂^{or}_S‖∞ ≤ (a+1)/(ε√(2(1+δ)log p)) → 0` | FORMALLY_VERIFIED (with `(2+ε)τ_n`; the sharp `(1+ε)` is SF10, analytic) | `ScaleFamilyOracle.oracleEvent_superset`, `tendsto_prob_oracleEvent`, `tendsto_sqrt_n_bias` | §4 |
 | SF10 | Sharp constant: `(1+ε)τ_n` suffices (separate active-noise event); below `(1−ε)τ_n` the active is killed at step 1 and absorbed | ANALYTICALLY_PROVED | — (frontier) | §4.3 |
 | SF11 | Necessary conditions for the universal start: `E U² < ∞` (N1); `inf supp G = 0`, else `√n·bias ≥ u₀√(2 log p)/R` (N2); degenerate `G` fails (N3) | ANALYTICALLY_PROVED | — | §6.1 |
-| SF12 | Equilibrium necessity: a zero coordinate of a fixed point has `|Z_j| ≤ Rp/(cn)`; with `Rp/c ≤ (1−η)√(2n log p)` every fixed point has a false positive w.p. → 1 | deterministic part: ANALYTICALLY_PROVED (Lean pending); probability: ANALYTICALLY_PROVED (classical Gaussian maximum), not formalized | `ScaleFamilyEMInvariant.fixedPoint_zero_le`, `fixedPoint_falsePositive` | §6.1 |
-| SF13 | LS start fails: nulls with `|ε_j| ≥ 2√A` survive forever | ANALYTICALLY_PROVED + NUMERICALLY_SUPPORTED | — (floor invariance is `trajectory_inv`) | §6.3 |
-| SF14 | Family classification (Gamma, gen. Gamma, Weibull, half-normal, beta prime `b > 2`: oracle; beta prime `b ≤ 2`, Pareto, degenerate: not oracle) | ANALYTICALLY_PROVED (through S2, S9, S11) + NUMERICALLY_SUPPORTED | — | §5 |
+| SF12 | Equilibrium necessity: a zero coordinate of a fixed point has `\|Z_j\| ≤ Rp/(cn)`; with `Rp/c ≤ (1−η)√(2n log p)` every fixed point has a false positive w.p. → 1 | deterministic part: FORMALLY_VERIFIED; probability: ANALYTICALLY_PROVED (classical Gaussian maximum), not formalized | `ScaleFamilyEMInvariant.fixedPoint_zero_le`, `fixedPoint_falsePositive` | §6.1 |
+| SF13 | LS start fails: nulls with `\|ε_j\| ≥ 2√A` survive forever | ANALYTICALLY_PROVED + NUMERICALLY_SUPPORTED | — (floor invariance is `trajectory_inv`) | §6.3 |
+| SF14 | Family classification (Gamma, gen. Gamma, Weibull, half-normal, beta prime `b > 2`: oracle; beta prime `b ≤ 2`, Pareto, degenerate: not oracle) | ANALYTICALLY_PROVED (through SF2, SF9, SF11) + NUMERICALLY_SUPPORTED | — | §5 |
 | SF15 | Lognormal: `L_G(x) ~ log x/σ²`; oracle only for `β_min ≫ log p/√n` | HEURISTIC (Laplace method) + NUMERICALLY_SUPPORTED | — | §6.2 |
 | SF16 | `Cov(λ_i, λ_j) = Var(H)E[U]²`; Gamma–Exp `Corr = a/(a+2)`; positive dependence neither necessary (frozen `H`) nor sufficient (degenerate, Pareto) | ANALYTICALLY_PROVED | — | §6.4, §7 |
 | SF17 | Learned `H` removes transient first-step false positives (exact at the final iterate more often than at every iterate) | NUMERICALLY_SUPPORTED | — | §6.4, §9 |

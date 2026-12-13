@@ -3,7 +3,7 @@
 
 ## Scale-family rate hierarchies (issue #28; 2026-12-13)
 
-- **Done** (analytic; Lean in LeanWiki PR #32, CI passed, not merged):
+- **Done** (analytic; Lean in LeanWiki PR #32, merged as `c7ca66a`, main CI 49168706067 passed; formal scope per THEOREMS SF rows):
   - sufficient pair `E U² < ∞` and `sup_x x E_x[U] < ∞` for an oracle trajectory from the universal start;
   - necessary conditions for that start;
   - fixed-point pinning `H ≈ p/c`;

@@ -674,9 +674,10 @@ F_z(b,h)=\Bigl(\frac{zb}{b+h},\;h\sqrt{\frac{2}{1+hb}}\Bigr).
 Issue \#28; analytical source \texttt{research/scale-family-oracle-proof.md}; registry
 rows SF1--SF17. Formalization: LeanWiki PR~\#32 (issue \#31), modules
 \texttt{Shrinkage.ScaleFamilyEM}, \texttt{Shrinkage.ScaleFamilyEMInvariant},
-\texttt{Statistics.ScaleFamilyOracle}; PR CI passed, \textbf{not merged}. Labels: [A]
-analytic, [A, L] analytic with a Lean proof in that unmerged PR (not yet verified in
-the sense of the registry), [H] heuristic, [N] numerical. The Gamma law is a benchmark.
+\texttt{Statistics.ScaleFamilyOracle}; merged into LeanWiki \texttt{main} as
+\texttt{c7ca66a} (main CI run 49168706067 passed; 28 declarations, standard axioms only).
+Labels: [F] formally verified at that commit, [A] analytic, [H] heuristic, [N] numerical.
+The Gamma law is a benchmark.
 
 \textbf{Model and estimator.} Sequence model $Z_j=\beta^*_j+\varepsilon_j/\sqrt n$;
 $\lambda_j=HU_j$ with $U_j$ iid of density $g(u)=Cu^{a-1}e^{-V(u)}$, $H\sim\mathrm{Exp}(c)$,
@@ -686,34 +687,34 @@ $\tau_n=\sqrt{2(1+\delta)\log p/n}$ and $R=E_GU^2/E_GU$, so that the first step
 soft-thresholds at $\tau_n$. This start is the universal threshold, a deterministic
 $(n,p)$-calibrated choice; it is not learned from the data.
 \begin{enumerate}
-  \item {[A, L]} \textbf{E-step identity.} With $x=Ht$ and the size-biased tilted
+  \item {[F]} \textbf{E-step identity.} With $x=Ht$ and the size-biased tilted
   posterior $q_x(u)\propto u^ae^{-V(u)-xu}$, $x\,E_x[U]+E_x[\psi(U)]=a+1$. If $V'\ge0$,
   then $t\,w_H(t)\le a+1$ for every $H$: actives receive at most $(a+1)/|\beta_j|$,
   nulls at zero receive $RH$.
   \item {[A]} \textbf{Regular variation.} $L_G(x)=xE_x[U]\to\kappa$ iff
   $\int_0^yug(u)\,du$ is regularly varying at $0$ with index $\kappa$ (Karamata's
   Tauberian and monotone density theorems, cited from Bingham--Goldie--Teugels).
-  \item {[A, L]} \textbf{M-step.} The score is $\sum_jE[\psi(\lambda_j/H')]=ap+cH'$; it is
+  \item {[F]} \textbf{M-step.} The score is $\sum_jE[\psi(\lambda_j/H')]=ap+cH'$; it is
   strictly concave in $\log H'$ when $\psi$ is nondecreasing, so the root is unique;
-  properness of $g$ forces $\psi(\infty)>a$ and existence. If
+  [A] properness of $g$ forces $\psi(\infty)>a$ and existence (formalized for the Gamma law only). If
   $cL\le p-(a+1)|\mathrm{supp}\,\beta|$ then $\min(H,L)\le H'\le\max(H,p/c)$. At a fixed
   point $c\hat H=p-\sum_j|\hat\beta_j|w(|\hat\beta_j|)\in[p-(a+1)\hat s,\,p]$: the global
   scale is pinned to $p/c$ by the hyperprior.
-  \item {[A, L]} \textbf{Trajectory theorem.} If $\sup_xL_G(x)\le A$,
+  \item {[F]} \textbf{Trajectory theorem.} If $\sup_xL_G(x)\le A$,
   $cH^0\le p-A|S|$, $|Z_j|\le RH^0/n$ off $S$, $f_k+RH^0/n\le|Z_k|$ and
   $A\le nf_k(|Z_k|-f_k)$ on $S$, then for all $m\ge1$ the support is $S$, $|\beta^m_k|\ge f_k$,
   $H^m\ge H^0$, and for $m\ge2$, $|\beta^m_k-Z_k|\le A/(nf_k)$. No convergence of the
   iterates is assumed.
-  \item {[A, L]} \textbf{Oracle property.} If $E_GU^2<\infty$, $A<\infty$, $s$ is fixed,
+  \item {[F]} \textbf{Oracle property.} If $E_GU^2<\infty$, $A<\infty$, $s$ is fixed,
   $\log p=o(n)$, $\sqrt{n\log p}=o(p)$ and $\beta_{\min}\ge(2+\varepsilon)\tau_n$, then with
   probability tending to one the support equals $S^*$ at every iteration and
   $\sup_{m\ge2}\sqrt n\|\beta^m_{S^*}-Z_{S^*}\|_\infty\le A/(\varepsilon\sqrt{2(1+\delta)\log p})\to0$.
   [A] The constant improves to $(1+\varepsilon)$ and fails below $(1-\varepsilon)$.
   \item {[A]} \textbf{Necessity for this start.} $E_GU^2<\infty$ (otherwise zero absorbs
   everything); $\inf\mathrm{supp}\,G=0$ (otherwise $\sqrt n$-bias
-  $\ge u_0\sqrt{2\log p}/R\to\infty$); $G$ non-degenerate. [A, L] At an EM fixed point a
+  $\ge u_0\sqrt{2\log p}/R\to\infty$); $G$ non-degenerate. [F] At an EM fixed point a
   zero coordinate has $|Z_j|\le Rp/(cn)$, so $Rp/c\gtrsim\sqrt{2n\log p}$ is necessary
-  for an oracle limit. [A] The least-squares start fails: nulls with
+  for an oracle limit; the Gaussian-maximum step that turns this into a false positive w.p.\ $\to1$ is [A]. [A] The least-squares start fails: nulls with
   $|\varepsilon_j|\ge2\sqrt A$ survive.
   \item {[A, H]} \textbf{Classification.} Oracle: Gamma, generalized Gamma, Weibull,
   half-normal, beta prime with $b>2$. Not oracle: beta prime with $b\le2$, Pareto,

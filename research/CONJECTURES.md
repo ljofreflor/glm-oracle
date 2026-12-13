@@ -499,7 +499,7 @@ Per the directive, no new prior is introduced in this iteration.
 
 ## C14. Which scale laws `G` give an oracle EM-LASSO (issue #28, 2026-12-13)
 
-Analytic source: `scale-family-oracle-proof.md`. Lean: LeanWiki PR #32 (issue #31), not merged. See `THEOREMS.md`, rows SF1–SF17.
+Analytic source: `scale-family-oracle-proof.md`. Lean: LeanWiki PR #32 (issue #31), merged as `c7ca66a`. See `THEOREMS.md`, rows SF1–SF17.
 
 Setting: `λ_j = H U_j`, `U_j ~ G` iid, `H ~ Exp(c)`, orthogonal design, EM jointly in `(β, H)`, universal start `(0, nτ_n/R)`.
 

@@ -4,7 +4,7 @@ Research question (directive of 2026-12-13): which laws `G` of the scale factor 
 
 The Gamma law is a benchmark, not a restriction.
 
-Status labels follow `THEOREMS.md`. Rows SF1–SF17 there point to the sections below. LeanWiki declarations are in PR #32 (issue #31); its CI passed (runs 49138937243 and 49138979172) but the PR is **not merged**. Nothing below is `FORMALLY_VERIFIED` yet.
+Status labels follow `THEOREMS.md`. Rows SF1–SF17 there point to the sections below. LeanWiki declarations come from PR #32 (issue #31), squash-merged into LeanWiki `main` as `c7ca66a44a7ccaee2a08b7a12909bca2d6339d40`. The PR CI passed (runs 49138937243 and 49138979172), and so did the main CI run 49168706067. A statement is `FORMALLY_VERIFIED` only where `THEOREMS.md` says so.
 
 ## 0. Model, estimator and what is fixed
 
@@ -64,7 +64,7 @@ Then for every `x ≥ 0`:
 
 The integrability of `ψ q_x` is part of the conclusion: `ψ ≥ 0` and the identity bounds its integral.
 
-∎ Status: ANALYTICALLY_PROVED; Lean `ScaleFamilyEM.tilt_identity`, `BaseLaw.identity` (PR #32, pending).
+∎ Status: FORMALLY_VERIFIED; Lean `ScaleFamilyEM.tilt_identity`, `BaseLaw.identity` @ `c7ca66a`.
 
 **Corollary 1.2.** Under the hypotheses of Proposition 1.1, for every `t ≥ 0`, writing `x = Ht`:
 
@@ -73,7 +73,7 @@ The integrability of `ψ q_x` is part of the conclusion: `ψ ≥ 0` and the iden
 
 So every law of this class gives an active coefficient a weight of at most `(a+1)/|β_j|`, uniformly in `H`. That is the LLA weight of a log-type penalty.
 
-Lean: `BaseLaw.mul_scaleWeight_le`, `BaseLaw.psiMom_div` (pending).
+Lean: `BaseLaw.mul_scaleWeight_le`, `BaseLaw.psiMom_div` @ `c7ca66a`.
 
 **Definition 1.3 (tail index of `G`).** `L_G(x) := x·mom1(x)/mom0(x) = x E_x[U]`. Then `t·w_H(t) = L_G(Ht)`.
 
@@ -132,9 +132,9 @@ So the score equation is `Σ_j E_j[ψ(λ_j/H′)] = ap + cH′`, with `λ_j = HU
    - in particular `H′ ≥ H` whenever `cH ≤ p − Σ_j t_j w_H(t_j)`.
 
    *Proof.* At `H′ = H`, Corollary 1.2 gives `Σ_j E[ψ(U_j)] = (a+1)p − Σ_j t_j w_H(t_j)`. The left side of the score equation is antitone in `H′`, while the right side `ap + cH′` is increasing. Use `0 ≤ Σ t w ≤ (a+1)|supp β|`. ∎
-   Lean: `mTerm_anti`, `mStep_lower`, `mStep_upper` (pending).
+   Lean: `mTerm_anti`, `mStep_lower`, `mStep_upper` @ `c7ca66a`.
 4. *(Gamma.)* `ψ(u) = u`, `E_x[U] = (a+1)/(1+x)`. The score equation is `cH′² + apH′ = H Σ_j E_j[U]`, the positive root of a quadratic.
-   Lean: `isMStep_gamma_iff`, `isMStep_gamma_hStep` (pending). This recovers the GDP/Gamma–Exp M-step of the earlier work.
+   Lean: `isMStep_gamma_iff`, `isMStep_gamma_hStep` @ `c7ca66a`. This recovers the GDP/Gamma–Exp M-step of the earlier work.
 5. *(Generalized Gamma `V = u^r`.)* `ψ = r u^r`. The score equation is `cH′^{r+1} + apH′^r = r Σ_j E_j[λ_j^r]`. Its left side is increasing in `H′`, so the root is explicit up to a one-dimensional monotone inversion.
 
 **Proposition 3.2 (fixed-point identity).** At a fixed point `(β̂, Ĥ)`:
@@ -172,7 +172,7 @@ Deterministic part. Let `A ≥ sup_x L_G(x)`, `R` as above, and start at `(β⁰
 
 ∎
 
-Lean: `ScaleFamilyEMInvariant.trajectory_inv`, `trajectory_oracle`, `trajectory_bias`. The specialization to the constructive class with `A = a+1` is `scaleEM_trajectory_oracle`. A trajectory exists for Gamma: `exists_gammaTrajectory`. All are pending.
+Lean: `ScaleFamilyEMInvariant.trajectory_inv`, `trajectory_oracle`, `trajectory_bias`. The specialization to the constructive class with `A = a+1` is `scaleEM_trajectory_oracle`. A trajectory exists for Gamma: `exists_gammaTrajectory`. All are verified @ `c7ca66a`.
 
 The theorem does not assume that `H^m` or `β^m` converge. It holds along the whole trajectory, which is what the directive asks.
 
@@ -196,7 +196,7 @@ Then with probability → 1:
 
 (cap) reads `c n τ_n / R ≤ p − As`. It holds eventually because `nτ_n = √(2(1+δ) n log p) = o(p)`. Then apply Theorem 4.1, with `√n · A/(n ετ_n) = A/(ε√(2(1+δ) log p))`. ∎
 
-Lean: `ScaleFamilyOracle.oracleEvent_superset`, `tendsto_prob_oracleEvent`, `tendsto_sqrt_n_bias`. These cover the constructive class with `A = a+1`, through `GaussianMax.tendsto_prob_forall_abs_le_universal_iid`. All are pending.
+Lean: `ScaleFamilyOracle.oracleEvent_superset`, `tendsto_prob_oracleEvent`, `tendsto_sqrt_n_bias`. These cover the constructive class with `A = a+1`, through `GaussianMax.tendsto_prob_forall_abs_le_universal_iid`. All are verified @ `c7ca66a`.
 
 ### 4.3 Sharpness of the beta-min constant
 
@@ -216,7 +216,7 @@ The theorem needs `R < ∞` (i.e. `E_G U² < ∞`) and `A = sup L_G < ∞`. The 
 
 | Family | `g(u) ∝` | `a`, `V`, `ψ` | `R` | `L_G` | Verdict for Theorem 4.2 |
 |---|---|---|---|---|---|
-| Gamma | `u^{a−1}e^{−u}` | `V = u`, `ψ = u` | `a+1` | `x(a+1)/(1+x) ↑ a+1` | oracle (PROVED; Lean pending) |
+| Gamma | `u^{a−1}e^{−u}` | `V = u`, `ψ = u` | `a+1` | `x(a+1)/(1+x) ↑ a+1` | oracle (PROVED; Lean @ `c7ca66a`) |
 | Generalized Gamma | `u^{a−1}e^{−u^r}` | `V = u^r`, `ψ = r u^r` | `Γ((a+2)/r)/Γ((a+1)/r)` | `→ a+1` | oracle (PROVED, through Cor. 1.2) |
 | Weibull (`k`) | `u^{k−1}e^{−u^k}` | gen. Gamma `a = r = k` | as above | `→ k+1` | oracle (PROVED) |
 | Half-normal | `e^{−u²/2}` | `a = 1`, `V = u²/2`, `ψ = u²` | `√(π/2)` | `→ 2` | oracle (PROVED) |
@@ -249,7 +249,7 @@ Selection may still hold. Efficiency fails.
 
 Numerically (§9), `H` jumps to `p/(Σ|β| + c) ≈ p/c` and kills all actives whenever `p/(cn) > β_min`.
 
-**(N4) Equilibrium necessity of the regime** (deterministic part formalized, pending). At any fixed point with `β̂_j = 0`:
+**(N4) Equilibrium necessity of the regime** (deterministic part formalized @ `c7ca66a`). At any fixed point with `β̂_j = 0`:
 
 `|Z_j| ≤ R Ĥ/n ≤ R p/(c n)`.
 
@@ -325,7 +325,7 @@ In the orthogonal Gaussian sequence model, start the EM jointly estimating `(β,
 
 **Sufficient.** The EM reaches `S*` at the first step, keeps it at every later step, and is `√n`-equivalent to the oracle least-squares estimator uniformly over the trajectory, under:
 
-- `p → ∞`, `log p = o(n)`, `√(n log p) = o(p)`, `s` fixed, `β_min ≥ (1+ε)τ_n` (analytic) or `(2+ε)τ_n` (Lean, pending);
+- `p → ∞`, `log p = o(n)`, `√(n log p) = o(p)`, `s` fixed, `β_min ≥ (1+ε)τ_n` (analytic) or `(2+ε)τ_n` (Lean @ `c7ca66a`);
 
 **whenever `G` satisfies both**:
 
