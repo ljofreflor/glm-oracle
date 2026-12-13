@@ -363,6 +363,54 @@ Setup:
 
 The generic M-step matches the Gamma closed form to relative error `3·10⁻⁸`. The numerical `R` matches its closed form for every family. Simulations are evidence, not proofs.
 
+### 9.1 Findings
+
+The full table is printed by `summarize_scale_family_em.py`. Figures:
+
+- `scale_family_tail_index.png`: `L_G`;
+- `scale_family_bias.png`: `√n` bias versus `p`;
+- `scale_family_H_paths.png`: `H^m/(p/c)`.
+
+Rates below are over 40 replications. "Exact" means `supp β^m = S*`.
+
+1. **Bounded tail index** (Gamma `a = 1`, gen. Gamma `(1, 2)` and `(1.5, 1.5)`, beta prime `(1, 3)`).
+   - **Exact support.** At `β_min = 2.3τ_n` and `4τ_n` the support is exact at every iterate in 90–97% of runs and at the final iterate in 95–100%. The residual failures are nulls with `|ε_j| > √(2(1+δ) log p)`, which happen with `δ = 0.1`.
+   - **Largest weight product.** The largest observed `t·w` on actives equals `a+1` (2.00, 2.50), so the bound of Corollary 1.2 is attained in the limit.
+   - **Bias decreases in `p`.** Median `sup_{m≥2} √n‖β_S − Z_S‖∞` on exact runs, Gamma:
+
+     | `β_min` | `p = 500` | `p = 5000` | `p = 50000` |
+     |---|---|---|---|
+     | `2.3τ_n` | 0.53 | 0.46 | 0.42 |
+     | `4τ_n` | 0.20 | 0.17 | 0.15 |
+
+     The predicted factor from `1/√log p` is `√(log 500/log 50000) = 0.76`; the observed factors are 0.79 and 0.75.
+2. **Sharpness of the constant** (§4.3).
+   - At `0.8τ_n` no run reaches `S*` (8.5–8.7 false negatives out of 10).
+   - At `1.5τ_n` the bounded-`A` laws are exact in 62–65% (`p = 500`), 72–75% (`p = 5000`) and 88% (`p = 50000`). The rate increases with `p`, as predicted by the `(1+ε)τ_n` sufficiency, which is asymptotic.
+3. **`H` pinned to `p/c`.** For every law except Pareto, the median of `H^{40}/(p/c)` is 0.89–1.00 (Proposition 3.2). Pareto keeps `H = H⁰` (closed-form M-step `min(H, αp/c)`).
+4. **Lognormal** (§6.2, unfavorable to bounded-`A` reasoning, favorable to the heuristic).
+   - The largest `t·w` grows with `p`: 5.0, 7.1, 9.2 at `1.5τ_n`.
+   - The `√n` bias **increases** with `p` (opposite to the bounded-`A` laws):
+
+     | `β_min` | `p = 500` | `p = 5000` | `p = 50000` |
+     |---|---|---|---|
+     | `2.3τ_n` | 0.75 | 0.94 | 1.10 |
+     | `4τ_n` | 0.42 | 0.50 | 0.57 |
+
+   - Exact recovery at `1.5τ_n` drops to 47–53% for `p ≥ 5000`.
+5. **Pareto** (N2). Selection is comparable to the other laws, but the bias does not vanish: 2.06, 2.35, 2.62 at `2.3τ_n`, increasing in `p`, of order `u₀√(2 log p)/R`.
+6. **Degenerate `G`** (N3). After the first step, `H` jumps to `p/(Σ|β| + c)` and every active is killed (10 false negatives), except at `p = 500` and `4τ_n`. There `Σ|β| ≈ 10`, so `H ≈ 0.12·p/c ≈ 59` and the LASSO threshold `H/n ≈ 0.29` stays below `β_min ≈ 1.05`. The actives survive with `√n` bias `≈ √n·H/n = 4.18`, the LASSO bias.
+7. **LS start** (§6.3; `p = 5000`, `2.3τ_n`). Final false positives versus the prediction `(p−s)·P(|ε| ≥ 2√A)`:
+
+   | Law | `A` | Observed | Predicted |
+   |---|---|---|---|
+   | Gamma `a = 1` | 2 | 23.8 | 23.3 |
+   | beta prime `(1, 3)` | 2 | 24.5 | 23.3 |
+   | gen. Gamma `(1.5, 1.5)` | 2.5 | 8.1 | 7.9 |
+
+   **Unfavorable to a general LS-failure claim.** The lognormal LS start ends exact in 40/40 runs. Its unbounded `L_G` makes large weights kill the nulls, so §6.3 does not apply to it.
+8. **Transient false positives** (SF17). For the bounded-`A` laws, exact-at-final exceeds exact-at-every-iterate: for example 1.00 versus 0.93 (`p = 500`, `2.3τ_n`). First-step false positives are removed once `H` rises. Pareto, with `H` frozen, shows no such gap.
+
 ## 10. Literature boundary (directive §3; no novelty claimed for prior results)
 
 | Source | What it proves | Difference here |

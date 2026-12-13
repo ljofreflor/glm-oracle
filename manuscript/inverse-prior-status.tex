@@ -723,7 +723,18 @@ $(n,p)$-calibrated choice; it is not learned from the data.
   \item {[A]} \textbf{Dependence.} $\mathrm{Cov}(\lambda_i,\lambda_j)=\mathrm{Var}(H)(E_GU)^2$;
   Gamma--Exp correlation $a/(a+2)$. Positive dependence is neither sufficient (degenerate
   and Pareto laws) nor necessary (the trajectory theorem holds with $H$ frozen at $H^0$).
-  %SCALEFAM-NUMERICS%
+  \item {[N]} \textbf{Simulations} (\texttt{experiments/sim\_scale\_family\_em.py}; sequence
+  model, $n=200$, $s=10$, $c=1$, $\delta=0.1$, $p\in\{500,5000,50000\}$, 40 paired
+  replications, 40 iterations, exact M-step by quadrature). For the bounded-$A$ laws
+  (Gamma, generalized Gamma, beta prime $b=3$) the support is exact at every iterate in
+  90--97\% of runs at $\beta_{\min}\ge2.3\tau_n$, never at $0.8\tau_n$; the median
+  $\sqrt n$-bias of the Gamma law at $4\tau_n$ is $0.20,0.17,0.15$, matching the
+  predicted $1/\sqrt{\log p}$ decay; $H/(p/c)\in[0.89,1]$. For the lognormal law the
+  bias increases with $p$ ($0.75,0.94,1.10$ at $2.3\tau_n$); for Pareto it stays near
+  $2$--$2.6$; the degenerate law kills all actives. The least-squares start leaves
+  $23.8$ (predicted $23.3$) false positives for Gamma $a=1$ and $8.1$ (predicted $7.9$)
+  for generalized Gamma $A=2.5$; unfavorable to a general claim, the lognormal LS start
+  ends exact in all runs.
 \end{enumerate}
 \textbf{Answer and limits.} A law $G$ with $E_GU^2<\infty$ and bounded tail index
 $\sup_xxE_x[U]$ gives an EM whose whole trajectory is oracle from the universal start
