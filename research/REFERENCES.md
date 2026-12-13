@@ -160,9 +160,24 @@ The metadata below was checked on 2026-12-13 (web search; the NIPS PDF text was 
 
 - Figueiredo (2002). Adaptive sparseness using Jeffreys prior. In *Advances in Neural Information Processing Systems 14* (NIPS 2001), eds. Dietterich, Becker & Ghahramani, MIT Press, pp. 697–704.
   - Content: the normal–Jeffreys hierarchy, with an EM whose weights are `diag(|β_i|⁻²)`.
-  - Relevance: its orthogonal fixed-point equation is the same as that of D2.
+  - Relevance: its orthogonal fixed-point equation is the same as that of E2.
   - Not verified: whether the explicit `2σ` thresholding formula is printed there.
 - Figueiredo (2003). Adaptive sparseness for supervised learning. *IEEE TPAMI* 25(9):1150–1159. DOI 10.1109/TPAMI.2003.1227989. Journal version.
 - Hirsch & Smith (2005). Monotone maps: a review. *J. Difference Equ. Appl.* 11(4–5):379–398. Background for the order-theoretic method; every proof here is self-contained.
 - Park & Casella (2008). The Bayesian Lasso. *JASA* 103(482):681–686. The hierarchy.
 - Historical source: `ljofreflor/glmNetAutoLambda` @ `80d4e9a` (private). Audited files are listed in `em-dynamics-proof.md` §1.
+
+## Scale-family rate hierarchies (issue #28)
+
+Digested in LeanWiki PR #32 (`sources/registry/*.yaml`, `wiki/sources/*.md`). Pending acquisition: LeanWiki `sources/pending.jsonl`.
+
+| Reference | Use here | LeanWiki status |
+|---|---|---|
+| Armagan, Dunson & Lee (2013), *Stat. Sinica* 23:119–143 (above) | Thm 1–2: oracle property with exogenous `α′_n`, `η′_n`, fixed `p`, LS pilot. Boundary table in `scale-family-oracle-proof.md` §10 | ingested earlier |
+| Ghosh & Chakrabarti (2017). Asymptotic optimality of one-group shrinkage priors in sparse high-dimensional problems. *Bayesian Analysis* 12(4):1133–1161. arXiv 1510.01307 | Global–local priors with regularly varying `π(λ²)`; contraction (Thm 3.1–3.4), ABOS (Thm 4.1–4.6). Not the Fan–Li oracle | digested (`ghoshchakrabarti2017onegroup`) |
+| Polson & Scott (2012). Local shrinkage rules, Lévy processes and regularized regression. *JRSS B* 74(2):287–311 | Thm 1 (Bernstein penalties), Thm 2 (Masreliez) | digested (`polsonscott2012levy`) |
+| Polson & Scott (2011). Shrink globally, act locally. *Bayesian Statistics 9* | Regular-variation results for global–local priors | pending (`polsonscott2011shrinkglobally`) |
+| Bingham, Goldie & Teugels (1987). *Regular Variation*. Cambridge UP | Thm 1.7.1 (Karamata Tauberian), Thm 1.7.2 (monotone density), cited in Prop. 2.1 | pending (`bgt1987regvar-book`) |
+| Polson & Scott, Mixtures, envelopes and hierarchical duality, arXiv 1406.0177 (above) | `E[λ | β] = φ′(|β|)`; Prop. 1.1 is a quantitative scale-family version | — |
+| Zou & Li (2008); Fan, Xue & Zou (2014) (above) | Mechanism of the trajectory theorem (first step, then LLA); no novelty claimed | — |
+

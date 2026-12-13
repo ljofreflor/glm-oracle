@@ -433,7 +433,9 @@ The model is `y | β ~ N(Xβ, I)`, `β_j | λ_j ~ Laplace(λ_j)`, `π(dλ_j | H)
 
 The GLM analogue is open (THEOREMS P5).
 
-## C12. Entry without irrepresentability when p ≫ n (open)
+## C12-E. Entry without irrepresentability when p ≫ n (open)
+
+Renamed from C12 on 2026-12-13, because the inverse-prior section below also used C12 (its sub-items C12a–C12d keep their names).
 
 **Question:** is there a tuning-free initialization or first step under which the hierarchical EM enters the oracle region under a restricted eigenvalue condition alone, with no irrepresentable condition?
 
@@ -474,15 +476,15 @@ Analytic results in `inverse-laplace-singular-proof.md`. Lean: LeanWiki PRs #25 
 
 ## C13. Endogenous coordinatewise EM: dynamics and selection (issue #26, 2026-12-13)
 
-Analytic source: `em-dynamics-proof.md`. Lean: LeanWiki PR #30 (issue #29), not merged yet. See `THEOREMS.md`, rows D0–D10.
+Analytic source: `em-dynamics-proof.md`. Lean: LeanWiki PR #30 (issue #29), merged as `4165255`. See `THEOREMS.md`, rows E0–E10 (formerly D0–D10).
 
 - **C13a (refuted analytically).** The conjecture was that the free-λ_j EM is selection consistent (O-TM-lambda-i, item 1).
   - **Scope of the refutation:** orthogonal design, known σ, least-squares start.
-  - **Mechanism:** the limit selector is `|Z_j| > 2σ/√n`, which includes each null with probability 4.55% for every `n` and `p`. Hence `P(Ŝ = S*) ≤ 0.9545^{p−s}`, and consistency fails for every `p > s` (D9).
-  - **Why:** the threshold `2` is the fold bifurcation of the per-coordinate EM map. It equals the existence threshold of interior critical points of the profile log penalty (D1–D4). No hyperparameter pools information across coordinates.
-- **C13b (proved analytically).** Oracle normality of the active block holds for fixed `β_j ≠ 0`: `b₊(z) = z − 1/z + O(z⁻³)` (D9).
+  - **Mechanism:** the limit selector is `|Z_j| > 2σ/√n`, which includes each null with probability 4.55% for every `n` and `p`. Hence `P(Ŝ = S*) ≤ 0.9545^{p−s}`, and consistency fails for every `p > s` (E9).
+  - **Why:** the threshold `2` is the fold bifurcation of the per-coordinate EM map. It equals the existence threshold of interior critical points of the profile log penalty (E1–E4). No hyperparameter pools information across coordinates.
+- **C13b (proved analytically).** Oracle normality of the active block holds for fixed `β_j ≠ 0`: `b₊(z) = z − 1/z + O(z⁻³)` (E9).
 - **C13c (open).** Convergence of the coupled `(β, σ, λ)` EM with σ estimated, and its limit.
-  - **Status:** the limit equation for `σ̂/σ` (D10) assumes convergence.
+  - **Status:** the limit equation for `σ̂/σ` (E10) assumes convergence.
   - **Question:** is the coupled map monotone for some order?
   - **Numerical observation:** σ̂ is biased low, and the dispersion degenerates as `p/n → 1`.
 - **C13d (open).** Non-orthogonal Gaussian designs.
@@ -494,3 +496,26 @@ Analytic source: `em-dynamics-proof.md`. Lean: LeanWiki PR #30 (issue #29), not 
 **Smallest obstacle** for a learned selector with consistent selection: aggregation across coordinates. Within this hierarchy the individual rates cannot implement a multiplicity-dependent threshold, and the shared rate sweeps the path toward collapse when the signal energy is small (`mean z² < 4`).
 
 Per the directive, no new prior is introduced in this iteration.
+
+## C14. Which scale laws `G` give an oracle EM-LASSO (issue #28, 2026-12-13)
+
+Analytic source: `scale-family-oracle-proof.md`. Lean: LeanWiki PR #32 (issue #31), not merged. See `THEOREMS.md`, rows SF1–SF17.
+
+Setting: `λ_j = H U_j`, `U_j ~ G` iid, `H ~ Exp(c)`, orthogonal design, EM jointly in `(β, H)`, universal start `(0, nτ_n/R)`.
+
+- **C14a (proved analytically; Lean pending).** Sufficient: `E_G U² < ∞` and `A = sup_x x E_x[U] < ∞`. Then the trajectory is oracle for `β_min ≥ (1+ε)τ_n` under `√(n log p) = o(p)`. On the class `g = Cu^{a−1}e^{−V}` with `V′ ≥ 0`, `A = a+1`.
+- **C14b (proved analytically).** Necessary for this start:
+  - `E_G U² < ∞`;
+  - `inf supp G = 0`;
+  - `G` non-degenerate;
+  - at EM fixed points, `Rp/c ≳ √(2n log p)`.
+- **C14c (open; the smallest obstacle).** Laws with `R < ∞`, `inf supp G = 0` and unbounded tail index `L_G(x) = x E_x[U]` (lognormal type).
+  - **Conjecture:** the trajectory is oracle at the minimal beta-min `(1+ε)τ_n` iff `L_G(x) = o(√log x)`.
+  - **Sufficiency sketch:** Theorem 4.1 with `A = A_{n,p} = sup_{x ≤ x_max} L_G(x)`.
+  - **Missing:** a lower bound on the active bias when `L_G` grows, which needs `H` to reach order `p/c` along the trajectory.
+- **C14d (open).** Non-orthogonal designs.
+  - The orthogonal theorem transfers through the region/PDW argument of THEOREMS T4/H3.
+  - The obstruction is the first step, a weighted LASSO from `β = 0`. It needs sign-irrepresentability, as in C12-E.
+- **C14e (resolved negatively).** "Positive dependence between rates ⇒ oracle" is false. The degenerate `G` (Corr = 1) and Pareto are counterexamples. Frozen `H` (Corr = 0) is oracle.
+
+**What the answer does not provide.** The start `H⁰ = nτ_n/R` is the universal threshold, a deterministic `(n,p)`-calibrated choice. At equilibrium `H ≈ p/c`, so `c` acts as a hidden scale. The hierarchy does not learn the regularization level from the data.

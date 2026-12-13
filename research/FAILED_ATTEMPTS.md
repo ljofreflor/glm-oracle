@@ -1,5 +1,23 @@
 # Failed attempts and precise obstructions
 
+## Scale-family EM: starts and hypotheses that do not work (issue #28; 2026-12-13)
+
+- **Least-squares start, any `G` with bounded tail index `A`.**
+  - Obstruction: a null with `|ε_j| ≥ 2√A` has an invariant floor under `b ↦ |Z_j| − A/(nb)`, so it never returns to zero.
+  - With `p − s → ∞` nulls, some survive with probability → 1 (§6.3).
+  - Use the null start.
+- **Starting at the equilibrium scale `H⁰ = p/c`.**
+  - The first threshold is `Rp/(cn)`, which is much larger than `τ_n` when `p ≫ √(n log p)`.
+  - Every active with `β_min < Rp/(cn)` is killed at step 1 and then absorbed.
+  - The equilibrium scale is a property of fixed points, not a valid start.
+- **"Heavy-tailed penalty ⇒ oracle".**
+  - Beta prime with `b ≤ 2` has the heaviest tail and fails, because `E U² = ∞` makes zero absorbing.
+  - The criterion is the behavior of `G` at `0` together with a finite second moment.
+- **"Positive dependence between rates ⇒ oracle".**
+  - The degenerate law (correlation 1) and Pareto are counterexamples.
+  - Frozen `H` (correlation 0) is oracle.
+- **Lognormal through the identity.** `ψ = log u/σ²` is negative near `0`, so `t w ≤ a+1` fails. `L_G` grows like `log x`, and the bounded-`A` proof does not apply.
+
 ## NPMLE plug-in selection through `w(0+)` (issue #24; 2026-12-12)
 
 - **Claim withdrawn.** The claim was that the NPMLE's spike-blind Lebesgue-MAP penalty selects exactly and satisfies `w(0+) ≥ nτ` with margin 15–19 (PR #23, §8, finding 3).

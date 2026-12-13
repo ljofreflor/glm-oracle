@@ -2,7 +2,7 @@
 
 Analytical proofs and audit, 2026-12-13. LeanWiki formalization: lean-wiki #29 (PR #30):
 - modules `LeanWikiLib.Optimization.NormalExpEMDynamics` and `LeanWikiLib.Optimization.NormalExpEMSharedRate`;
-- status of each statement in `research/THEOREMS.md` (rows D1–D9).
+- status of each statement in `research/THEOREMS.md` (rows E1–E9).
 
 Experiments:
 - `experiments/sim_em_dynamics_scalar.py` → `results_em_dynamics_scalar.json`;
@@ -372,7 +372,7 @@ R2 behaves like R1. GE with the null start kills every coordinate in all configu
 - S2: LMAP has 679 FP; cPIP has 2.8 FP and 13.3 FN.
 
 **Checks of the theory.**
-1. For PCi with σ known, the final support equals the predicted limit `{z_j > 2}` in **100%** of replications, in all six configurations (D9).
+1. For PCi with σ known, the final support equals the predicted limit `{z_j > 2}` in **100%** of replications, in all six configurations (E9).
 2. For PCi, the window criterion of Cor. 8.1 agrees with "exact ever" in 100% of replications. With `p ≥ 200` the event `max_null z < 2` almost never happens, so no oracle window exists for individual rates.
 3. For PCs, `E p⁻¹Σz_j² ∈ [1.12, 2.71] < 4` in every configuration, so collapse is guaranteed by `shared_collapse_of_meanSq`. Collapse is observed in 100% of runs. In S1 the trajectory **passes through exact support recovery in every replication** (`k* ≈ 20`, median) and then abandons it, ending with the empty support. This is Theorem 7.1 in pure form.
 4. With σ estimated, `σ̂/σ = 0.943` at `p/n = 0.1` (predicted `0.942`) and `0.716` at `p/n = 0.5` (predicted `0.717`). The resulting false positives are 10.8 and 151, against 8.3 and 44.6 with σ known (M3).

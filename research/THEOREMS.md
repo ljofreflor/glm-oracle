@@ -106,23 +106,55 @@ Analytic source: `inverse-laplace-singular-proof.md`. Merged on LeanWiki `main`:
 
 Analytic source: `em-dynamics-proof.md`.
 
-LeanWiki formalization: issue #29, PR #30, branch `research/29-normal-exp-em-dynamics` at commit `5c280fa`.
-- Local compilation: clean. Local axiom audit: 22 + 7 declarations, standard axioms only. PR CI passed (runs 49071350483 and 49071381871).
-- **The PR is not merged yet.** Rows below therefore read ANALYTICALLY_PROVED until the merge SHA and the main CI run are recorded here.
+These rows were numbered D0–D10 until 2026-12-13, which collided with the duality rows D1–D6 above; they are now E0–E10. Documents written before that date cite them as D0–D10 in the context of `em-dynamics-proof.md`.
 
-| ID | Statement | Status | LeanWiki reference (pending merge) | Analytic source |
+LeanWiki formalization: issue #29, PR #30 (https://github.com/ljofreflor/lean-wiki/pull/30), squash-merged on `main` as `41652556e4e1b8c642ea4573372763b06a34d721`. PR CI passed (runs 49071350483 and 49071381871); main CI run 49133760401 (https://github.com/ljofreflor/lean-wiki/actions/runs/49133760401) passed on the merge commit. Local axiom audit: 22 + 7 declarations, standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
+
+Only the components named in the LeanWiki column are formally verified; the remaining parts of each row keep their analytic status.
+
+| ID | Statement | Status | LeanWiki reference | Analytic source |
 |---|---|---|---|---|
-| D0 | Audit of the historical derivations. The E-step and the β and λ M-steps are correct. The historical σ-step (L1 substitute) is not an M-step away from fixed points. Exact zeros are absorbing. The scalar toy was run at the fold `z = 2` | ANALYTICALLY_PROVED | — | §1 |
-| D1 | Reduction to `F_z(b,h) = (zb/(b+h), h√(2/(1+hb)))` (orthogonal design, known σ); profile over the rate gives `log|β|` | ANALYTICALLY_PROVED (profile inequality: formalized, pending merge) | `LeanWikiLib.Optimization.NormalExpEMDynamics.profile_rate` | §2 |
-| D2 | Fixed points: `b+h = z`, `hb = 1`; none for `z < 2`; `(b_±, 1/b_±)` for `z ≥ 2` | ANALYTICALLY_PROVED | `LeanWikiLib.Optimization.NormalExpEMDynamics.isFixed_iff`, `no_fixed_of_lt_two`, `fixed_eq_bPlus_or_bMinus`, `bPlus_fixed` | §3 |
-| D3 | Local type: trace `u+3/4`, determinant `u/2`; `b₊` stable node, `b₋` saddle, fold at `z = 2` with eigenvalues `{1, 1/4}` | ANALYTICALLY_PROVED | `LeanWikiLib.Optimization.NormalExpEMDynamics.jacobian_at_fixed`, `jacobian_trace_det`, `upper_branch_node`, `lower_branch_saddle`, `fold_eigen` | §3 |
-| D4 | Competitive-order monotonicity in the state and in `z`; global dichotomy from `b₀ = z`, `0 < h₀ ≤ 1/z`; collapse from every start when `z < 2`; the cone above `b₊` lies in the basin | ANALYTICALLY_PROVED | `LeanWikiLib.Optimization.NormalExpEMDynamics.emMap_mono`, `emMap_mono_z`, `orbit_below`, `orbit_mono_z`, `limit_fixed`, `collapse_of_super`, `converge_of_super`, `dichotomy_ls_start`, `collapse_all`, `basin_cone` | §5 |
-| D5 | Fold delay: collapse time `≈ 6π/√(2−z)`, `b_k − 1 ≈ 6/k` at `z = 2`, upper-branch rate `1 − √(z−2)/3` | normal form: ANALYTICALLY_PROVED; passage-time asymptotics: HEURISTIC (standard bottleneck estimate) + NUMERICALLY_SUPPORTED | — | §4; `experiments/sim_em_dynamics_scalar.py` |
-| D6 | Shared rate: monotone orbits; limits satisfy `H B̄ = 1`, `B_j ∈ {0, z_j − H}`; collapse when `H·mean(z−H)₊ < 1` for all `H > 0`, in particular when `mean z² < 4` | ANALYTICALLY_PROVED | `LeanWikiLib.Optimization.NormalExpEMSharedRate.sharedMap_mono`, `shared_monotone_orbit`, `shared_limit`, `shared_collapse`, `shared_collapse_of_meanSq` | §7 |
-| D7 | Shared-rate limit is soft thresholding at the smallest root `H* ≥ h₀` of `G(H) = 1`; the trajectory sweeps the soft-thresholding path, so a good intermediate threshold is abandoned when `H*` is larger (always under collapse) | ANALYTICALLY_PROVED | — | §7 |
-| D8 | Individual rates: tolerance supports are upper sets `{z_j > c_k}`, nested, with `c_k ↑ 2`; oracle-window criterion (transient iff `max_null z < min_signal z < 2`) | ANALYTICALLY_PROVED + NUMERICALLY_SUPPORTED | uses `orbit_mono_z`, `dichotomy_ls_start` | §5, §8 |
-| D9 | Limit selector `|Z_j| > 2σ/√n`; null inclusion 4.55% for every `n` and `p`; no selection consistency for `p > s` (refutes O-TM-lambda-i item 1 for the unrestricted EM); oracle normality of the active block for fixed `β_j ≠ 0` | ANALYTICALLY_PROVED | — | §9 |
-| D10 | Estimated σ: at a limit, `σ̂/σ = r(p/n)` solves the self-consistency equation; `r = 0.94, 0.72, 0.35` at `p/n = 0.1, 0.5, 0.9`; no positive solution at `p = n` | HEURISTIC (assumes convergence) + NUMERICALLY_SUPPORTED | — | §9 |
+| E0 | Audit of the historical derivations. The E-step and the β and λ M-steps are correct. The historical σ-step (L1 substitute) is not an M-step away from fixed points. Exact zeros are absorbing. The scalar toy was run at the fold `z = 2` | ANALYTICALLY_PROVED | — | §1 |
+| E1 | Reduction to `F_z(b,h) = (zb/(b+h), h√(2/(1+hb)))` (orthogonal design, known σ); profile over the rate gives `log|β|` | profile inequality: FORMALLY_VERIFIED; reduction: ANALYTICALLY_PROVED | `LeanWikiLib.Optimization.NormalExpEMDynamics.profile_rate` @ `4165255` | §2 |
+| E2 | Fixed points: `b+h = z`, `hb = 1`; none for `z < 2`; `(b_±, 1/b_±)` for `z ≥ 2` | FORMALLY_VERIFIED | `LeanWikiLib.Optimization.NormalExpEMDynamics.isFixed_iff`, `no_fixed_of_lt_two`, `fixed_eq_bPlus_or_bMinus`, `bPlus_fixed` @ `4165255` | §3 |
+| E3 | Local type: trace `u+3/4`, determinant `u/2`; `b₊` stable node, `b₋` saddle, fold at `z = 2` with eigenvalues `{1, 1/4}` | FORMALLY_VERIFIED | `LeanWikiLib.Optimization.NormalExpEMDynamics.jacobian_at_fixed`, `jacobian_trace_det`, `upper_branch_node`, `lower_branch_saddle`, `fold_eigen` @ `4165255` | §3 |
+| E4 | Competitive-order monotonicity in the state and in `z`; global dichotomy from `b₀ = z`, `0 < h₀ ≤ 1/z`; collapse from every start when `z < 2`; the cone above `b₊` lies in the basin | FORMALLY_VERIFIED | `LeanWikiLib.Optimization.NormalExpEMDynamics.emMap_mono`, `emMap_mono_z`, `orbit_below`, `orbit_mono_z`, `limit_fixed`, `collapse_of_super`, `converge_of_super`, `dichotomy_ls_start`, `collapse_all`, `basin_cone` @ `4165255` | §5 |
+| E5 | Fold delay: collapse time `≈ 6π/√(2−z)`, `b_k − 1 ≈ 6/k` at `z = 2`, upper-branch rate `1 − √(z−2)/3` | normal form: ANALYTICALLY_PROVED; passage-time asymptotics: HEURISTIC (standard bottleneck estimate) + NUMERICALLY_SUPPORTED | — | §4; `experiments/sim_em_dynamics_scalar.py` |
+| E6 | Shared rate: monotone orbits; limits satisfy `H B̄ = 1`, `B_j ∈ {0, z_j − H}`; collapse when `H·mean(z−H)₊ < 1` for all `H > 0`, in particular when `mean z² < 4` | FORMALLY_VERIFIED | `LeanWikiLib.Optimization.NormalExpEMSharedRate.sharedMap_mono`, `shared_monotone_orbit`, `shared_limit`, `shared_collapse`, `shared_collapse_of_meanSq` @ `4165255` | §7 |
+| E7 | Shared-rate limit is soft thresholding at the smallest root `H* ≥ h₀` of `G(H) = 1`; the trajectory sweeps the soft-thresholding path, so a good intermediate threshold is abandoned when `H*` is larger (always under collapse) | ANALYTICALLY_PROVED | — | §7 |
+| E8 | Individual rates: tolerance supports are upper sets `{z_j > c_k}`, nested, with `c_k ↑ 2`; oracle-window criterion (transient iff `max_null z < min_signal z < 2`) | ANALYTICALLY_PROVED + NUMERICALLY_SUPPORTED | uses `orbit_mono_z`, `dichotomy_ls_start` @ `4165255` | §5, §8 |
+| E9 | Limit selector `|Z_j| > 2σ/√n`; null inclusion 4.55% for every `n` and `p`; no selection consistency for `p > s` (refutes O-TM-lambda-i item 1 for the unrestricted EM); oracle normality of the active block for fixed `β_j ≠ 0` | ANALYTICALLY_PROVED | — | §9 |
+| E10 | Estimated σ: at a limit, `σ̂/σ = r(p/n)` solves the self-consistency equation; `r = 0.94, 0.72, 0.35` at `p/n = 0.1, 0.5, 0.9`; no positive solution at `p = n` | HEURISTIC (assumes convergence) + NUMERICALLY_SUPPORTED | — | §9 |
+
+## Scale-family rate hierarchies and the oracle EM-LASSO, issue #28
+
+Analytic source: `scale-family-oracle-proof.md`.
+
+LeanWiki formalization: issue #31, PR #32 (https://github.com/ljofreflor/lean-wiki/pull/32), branch `research/31-scale-family-em`.
+- Modules: `LeanWikiLib.Shrinkage.ScaleFamilyEM`, `LeanWikiLib.Shrinkage.ScaleFamilyEMInvariant`, `LeanWikiLib.Statistics.ScaleFamilyOracle`.
+- Local compilation: clean. Local axiom audit (`AxiomAuditScaleFamilyEM.lean`): 28 declarations, standard axioms only.
+- PR CI passed (runs 49138937243 and 49138979172).
+- **The PR is not merged.** Every row below therefore keeps its analytic status. Declarations are listed without a SHA until the merge.
+
+| ID | Statement | Status | LeanWiki reference (PR #32, pending) | Analytic source |
+|---|---|---|---|---|
+| SF1 | Identity `x·mom1 + ∫ψ q_x = (a+1)·mom0` for `g = Cu^{a−1}e^{−V}`, `V′ ≥ 0`, `a > 0`, `E U² < ∞` | ANALYTICALLY_PROVED | `ScaleFamilyEM.tilt_identity`, `BaseLaw.identity` | §1 |
+| SF2 | `t·w_H(t) ≤ a+1` for every `H`, `t`; `E[ψ | t] = a+1 − t w`; `w_H(0) = RH`, `R = E U²/E U` | ANALYTICALLY_PROVED | `BaseLaw.mul_scaleWeight_le`, `BaseLaw.psiMom_div`, `BaseLaw.nullRatio_pos`, `scaleWeight_eq_posteriorMean` | §1 |
+| SF3 | Gamma recovered: `w = H(a+1)/(1+Ht)` (GDP weight), `R = a+1`, `ψ = u` | ANALYTICALLY_PROVED | `scaleWeight_gamma`, `nullRatio_gamma`, `baseLaw_gamma`, `psi_gamma` | §1, §5 |
+| SF4 | `L_G(x) → κ` iff `mom0 ∈ RV_{−κ}` iff `F₁ ∈ RV_κ` at `0` | ANALYTICALLY_PROVED modulo cited BGT Thm 1.7.1–1.7.2 | — | §2 |
+| SF5 | M-step: strict concavity in `log H′`, uniqueness; existence by IVT (properness forces `ψ(∞) > a`); Gamma quadratic; `V = u^r`: `cH^{r+1} + apH^r = rΣE[λ^r]` | uniqueness, Gamma: ANALYTICALLY_PROVED (Lean pending); general existence: ANALYTICALLY_PROVED, not formalized | `mTerm_anti`, `mStep_unique`, `isMStep_gamma_iff`, `isMStep_gamma_hStep`, `mTerm_gamma` | §3 |
+| SF6 | Bracket: `cL ≤ p − (a+1)|supp β|` ⇒ `min(H,L) ≤ H′ ≤ max(H, p/c)` | ANALYTICALLY_PROVED | `mStep_lower`, `mStep_upper`, `sum_lower` | §3 |
+| SF7 | Fixed point: `cĤ = p − Σ|β̂_j|w(|β̂_j|)`, so `(p − (a+1)ŝ)/c ≤ Ĥ ≤ p/c` (`H` pinned by the hyperprior) | ANALYTICALLY_PROVED | `fixedPoint_identity`, `fixedPoint_bracket` | §3 |
+| SF8 | Deterministic trajectory theorem: under (cap), (null), (first), (inv), support `= S`, floors `f_k` and `H ≥ H⁰` for all `m ≥ 1`; bias `≤ A/(n f_k)` for `m ≥ 2`; no convergence assumed | ANALYTICALLY_PROVED | `ScaleFamilyEMInvariant.trajectory_inv`, `trajectory_oracle`, `trajectory_bias`, `scaleEM_trajectory_oracle`, `exists_gammaTrajectory` | §4 |
+| SF9 | Oracle property from the universal start `H⁰ = nτ_n/R`: `p → ∞`, `log p = o(n)`, `√(n log p) = o(p)`, `s` fixed, `β_min ≥ (2+ε)τ_n`; `sup_{m≥2} √n‖β_S − β̂^{or}_S‖∞ ≤ (a+1)/(ε√(2(1+δ)log p)) → 0` | ANALYTICALLY_PROVED | `ScaleFamilyOracle.oracleEvent_superset`, `tendsto_prob_oracleEvent`, `tendsto_sqrt_n_bias` | §4 |
+| SF10 | Sharp constant: `(1+ε)τ_n` suffices (separate active-noise event); below `(1−ε)τ_n` the active is killed at step 1 and absorbed | ANALYTICALLY_PROVED | — (frontier) | §4.3 |
+| SF11 | Necessary conditions for the universal start: `E U² < ∞` (N1); `inf supp G = 0`, else `√n·bias ≥ u₀√(2 log p)/R` (N2); degenerate `G` fails (N3) | ANALYTICALLY_PROVED | — | §6.1 |
+| SF12 | Equilibrium necessity: a zero coordinate of a fixed point has `|Z_j| ≤ Rp/(cn)`; with `Rp/c ≤ (1−η)√(2n log p)` every fixed point has a false positive w.p. → 1 | deterministic part: ANALYTICALLY_PROVED (Lean pending); probability: ANALYTICALLY_PROVED (classical Gaussian maximum), not formalized | `ScaleFamilyEMInvariant.fixedPoint_zero_le`, `fixedPoint_falsePositive` | §6.1 |
+| SF13 | LS start fails: nulls with `|ε_j| ≥ 2√A` survive forever | ANALYTICALLY_PROVED + NUMERICALLY_SUPPORTED | — (floor invariance is `trajectory_inv`) | §6.3 |
+| SF14 | Family classification (Gamma, gen. Gamma, Weibull, half-normal, beta prime `b > 2`: oracle; beta prime `b ≤ 2`, Pareto, degenerate: not oracle) | ANALYTICALLY_PROVED (through S2, S9, S11) + NUMERICALLY_SUPPORTED | — | §5 |
+| SF15 | Lognormal: `L_G(x) ~ log x/σ²`; oracle only for `β_min ≫ log p/√n` | HEURISTIC (Laplace method) + NUMERICALLY_SUPPORTED | — | §6.2 |
+| SF16 | `Cov(λ_i, λ_j) = Var(H)E[U]²`; Gamma–Exp `Corr = a/(a+2)`; positive dependence neither necessary (frozen `H`) nor sufficient (degenerate, Pareto) | ANALYTICALLY_PROVED | — | §6.4, §7 |
+| SF17 | Learned `H` removes transient first-step false positives (exact at the final iterate more often than at every iterate) | NUMERICALLY_SUPPORTED | — | §6.4, §9 |
 
 ## Legacy formalization in this repository
 
