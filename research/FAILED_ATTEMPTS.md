@@ -317,3 +317,15 @@ The fitted atom at `∞` (0.05–0.19) does not estimate `1 − s/p`. Null mass 
 ## 2026-12-12 — Dense-pilot oracle constraint for learned priors
 
 Asking the NPMLE weight to satisfy `w(τ) ≥ nτ` (kill from a dense least-squares pilot) fails by a factor of 12–50 numerically. The learned prior kills through `w(0+)`. **Obstruction:** the dense-pilot constraint is the one-step Gamma gap regime (G5). The relevant constraint for MAP or EM from exact zeros is at `t = 0+`.
+
+## 2026-12-13 — Reading the historical toy map as evidence of generic collapse (issue #26)
+
+`toy_lambda_j_map.R` (glmNetAutoLambda) reported that the free-λ_j map is attracted to `(0, ∞)` "even when `xy` is moderately large".
+
+**Obstruction:** the toy's signal case `xy = 2`, `x2 = 1`, `σ = 1` is exactly `z = 2`, the fold point of the map, and its start `(0.5, 1)` lies below the fold point in the competitive order. Collapse there is the predicted fold behaviour, not a generic property. With the same start, `z = 2.5` converges to `b₊ = 2` (`em-dynamics-proof.md` A6). Do not cite the toy as evidence of collapse for `z > 2`.
+
+## 2026-12-13 — Historical σ-step with the L1 substitute (issue #26)
+
+The single-λ note implements `σ² = (RSS + λσ‖β^{(k+1)}‖₁)/(n+p)`.
+
+**Obstruction:** the L1 term equals the M-step quadratic term `Σ_j ω_j^{(k)}(β_j^{(k+1)})²` only at a fixed point. The iteration is therefore not EM, and no monotonicity argument applies to it. Use the exact quadratic term.

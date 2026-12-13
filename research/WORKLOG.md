@@ -1,6 +1,30 @@
 # glm-oracle worklog
 
 
+## 2026-12-13 — Issue #26: dynamical characterization of the endogenous coordinatewise EM-LASSO
+
+- **Recovered and audited** `ljofreflor/glmNetAutoLambda` @ `80d4e9a`:
+  - the E-step, β-step and λ-steps are correct;
+  - the σ-step (L1 substitute) is not an M-step;
+  - zeros are absorbing;
+  - the scalar toy was run at the fold `z = 2`.
+- **Analytic** (`em-dynamics-proof.md`, D0–D10):
+  - universal map `F_z(b,h) = (zb/(b+h), h√(2/(1+hb)))` and fold at `z = 2`;
+  - competitive-order global dichotomy;
+  - fold delay `6π/√(2−z)`;
+  - shared-rate path sweep with collapse when `H·mean(z−H)₊ < 1`;
+  - limit selector `|Z_j| > 2σ/√n`, a fixed-level 4.55% test, so no selection consistency;
+  - σ̂ bias `r(p/n)`.
+- **Lean** (LeanWiki issue #29, PR #30, branch `research/29-normal-exp-em-dynamics` @ `5c280fa`):
+  - `Optimization.NormalExpEMDynamics` (22 declarations) and `Optimization.NormalExpEMSharedRate` (7);
+  - local audit standard; PR CI passed (runs 49071350483, 49071381871); not merged.
+- **Numerics.**
+  - `sim_em_dynamics_scalar.py`: fixed points, eigenvalues, delay ratio → 1, basins, order checks.
+  - `sim_em_dynamics_vector.py`: six configurations; individual, shared, GE and NPMLE estimators on paired data; `K = 20000`.
+  - Every tested prediction was confirmed. Unfavorable: the total-objective stopping rule never fires, so the plateau is a property of the iterates.
+- **Literature boundary.** The fixed-point equation coincides with that of the normal–Jeffreys EM of Figueiredo (2001/2003). The threshold `2` is not claimed as new.
+
+
 ## 2026-12-12 — Issue #24: NPMLE plug-in selection is decided by likelihood-flat mass near infinite rate
 
 - **Trigger.** The positive LMAP numerics of PR #23 depended on the grid top `100/σ` and on EM stopped at a Lindsay gradient of `1 + 10⁻⁵`.

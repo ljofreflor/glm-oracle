@@ -471,3 +471,26 @@ Analytic results in `inverse-laplace-singular-proof.md`. Lean: LeanWiki PRs #25 
   - Numerics (§8.1): its errors do not change across grid tops and initializations. In every fit it makes at most 3 false positives and no false negatives, and it is exact in 50–80% of the data sets at `n = 400`.
   - The missing pieces are a uniform-in-`p` weak-approximation rate for `π̂` near the boundary and the calibration `Λ = nτ`.
 - **C12c (open).** A rate for the identification of the spike weight `ω` by the NPMLE. Numerics suggest that it is too slow to be useful at `n = 400` (N4).
+
+## C13. Endogenous coordinatewise EM: dynamics and selection (issue #26, 2026-12-13)
+
+Analytic source: `em-dynamics-proof.md`. Lean: LeanWiki PR #30 (issue #29), not merged yet. See `THEOREMS.md`, rows D0–D10.
+
+- **C13a (refuted analytically).** The conjecture was that the free-λ_j EM is selection consistent (O-TM-lambda-i, item 1).
+  - **Scope of the refutation:** orthogonal design, known σ, least-squares start.
+  - **Mechanism:** the limit selector is `|Z_j| > 2σ/√n`, which includes each null with probability 4.55% for every `n` and `p`. Hence `P(Ŝ = S*) ≤ 0.9545^{p−s}`, and consistency fails for every `p > s` (D9).
+  - **Why:** the threshold `2` is the fold bifurcation of the per-coordinate EM map. It equals the existence threshold of interior critical points of the profile log penalty (D1–D4). No hyperparameter pools information across coordinates.
+- **C13b (proved analytically).** Oracle normality of the active block holds for fixed `β_j ≠ 0`: `b₊(z) = z − 1/z + O(z⁻³)` (D9).
+- **C13c (open).** Convergence of the coupled `(β, σ, λ)` EM with σ estimated, and its limit.
+  - **Status:** the limit equation for `σ̂/σ` (D10) assumes convergence.
+  - **Question:** is the coupled map monotone for some order?
+  - **Numerical observation:** σ̂ is biased low, and the dispersion degenerates as `p/n → 1`.
+- **C13d (open).** Non-orthogonal Gaussian designs.
+  - The coordinatewise reduction fails.
+  - **Question:** does the fold persist in a working statistic, for example the partial-residual score `z_j = √n|x_jᵀr_{−j}|/(σ‖x_j‖)`?
+  - **Question:** do the order-theoretic arguments survive when the β-step couples coordinates?
+- **C13e (deferred, P2).** GLM extension. Separate the exact M-step, ECM, generalized EM and the single IRLS step.
+
+**Smallest obstacle** for a learned selector with consistent selection: aggregation across coordinates. Within this hierarchy the individual rates cannot implement a multiplicity-dependent threshold, and the shared rate sweeps the path toward collapse when the signal energy is small (`mean z² < 4`).
+
+Per the directive, no new prior is introduced in this iteration.
