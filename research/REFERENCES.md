@@ -70,6 +70,19 @@ Formalization order: Gaussian tail and maximum bounds; simultaneous finite-sampl
 
 Acquisition and formalization of these specific results are pending unless independently verified in LeanWiki. Audit the mixed dominating measure, normalization, latent support and objective before comparing exact threshold rules. The mixed-measure witness in RQ8 is not a novelty claim.
 
+## Inverse Laplace characterization, singular limits and NPMLE boundary (issue #22; metadata verified 2026-12-12, not ingested into LeanWiki)
+
+| Reference | Use |
+|---|---|
+| Feller (1971). *An Introduction to Probability Theory and Its Applications*, Vol. II, 2nd ed., §XIII.7 (Wiley) | Infinitely divisible laws on ℝ₊ ⇔ `e^{−ψ}` with `ψ′` completely monotone (I4). Section confirmed through secondary citations, not against the book. |
+| Steutel & van Harn (2004). *Infinite Divisibility of Probability Distributions on the Real Line*, Ch. III (Marcel Dekker) | Same characterization (I4) |
+| Widder (1941). *The Laplace Transform*, Ch. VIII (Princeton UP) | Stieltjes inversion (N2) |
+| Winkler (1988). Extreme points of moment sets. *Math. Oper. Res.* 13(4):581–587. DOI [10.1287/moor.13.4.581](https://doi.org/10.1287/moor.13.4.581) | Extreme points with `≤ k+1` atoms (V3, C1c) |
+| Johnstone & Silverman (2004). Needles and straw in haystacks. *Ann. Statist.* 32(4):1594–1649. DOI [10.1214/009053604000000030](https://doi.org/10.1214/009053604000000030) | Marginal MLE of the spike weight; posterior-median thresholding (V5) |
+| Foster & George (1994). The risk inflation criterion for multiple regression. *Ann. Statist.* 22(4):1947–1975. DOI [10.1214/aos/1176325766](https://doi.org/10.1214/aos/1176325766) | `2 log p` penalty; activation-cost scale (§5.4) |
+| Lindsay (1983) (already listed above) | NPMLE existence, support size and gradient characterization (N1, N3) |
+| Tau Ceti, `TauCeti.Analysis.CompletelyMonotone.Bernstein.OpenHalfLine` (Lake dependency of LeanWiki) | Bernstein's theorem on `(0,∞)` (I3) |
+
 ## Pending acquisition (LeanWiki `sources/pending.jsonl`)
 
 - Knight & Fu (2000). Asymptotics for lasso-type estimators. DOI 10.1214/aos/1015957397

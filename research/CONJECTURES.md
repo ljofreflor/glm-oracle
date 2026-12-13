@@ -131,10 +131,10 @@ Finite discrete mixers satisfy `w ≤ max rate` (`FiniteMixer.finiteWeight_le_ma
 Status: **proved** (`PriorAsymptotics.tendsto_highRate_of_tendsto_inactiveTarget`;
 `finiteWeight_le_max`). General-measure ess-sup version open. This does not establish lack of tightness, divergence of any particular moment, or escape of a positive amount of mass.
 
-## C1c. Extreme points of `𝒜` (open)
+## C1c. Extreme points of `𝒜` (classical; formalization open)
 
 Extreme measures of the two-constraint moment set are discrete with support
-cardinality ≤ 3 (Winkler). Status: **open** (PDF pending).
+cardinality ≤ 3. This is Winkler (1988), *Math. Oper. Res.* 13:581–587, DOI 10.1287/moor.13.4.581 (metadata verified 2026-12-12; text not digested). By monotonicity of `w`, the oracle constraints over intervals reduce to exactly two linear moment constraints (`inverse-laplace-singular-proof.md` §5.1), so the theorem applies. Status: **classical result cited; Lean formalization open**.
 
 ## C1d. NPMLE learning rule (partial)
 
@@ -446,3 +446,21 @@ The GLM analogue is open (THEOREMS P5).
 - screening by `|X_jᵀy|` followed by restricted least squares;
 - a thresholded LASSO;
 - a non-convex (GDP-weighted) first step from a small `H`.
+
+## C12. Inverse prior structure: what is forced (issue #22, 2026-12-12)
+
+Analytic results in `inverse-laplace-singular-proof.md`; Lean in open LeanWiki PRs #25 and #26 (see `THEOREMS.md`, rows I1–N4).
+
+- **Resolved (analytic).**
+  - The EM weight determines the rate law up to the spike weight (I1–I3).
+  - Admissibility holds iff `exp(−∫w)` is completely monotone and integrable.
+  - A singular component is never necessary for `w`-based or Lebesgue-penalized estimators (V4). It is necessary for posterior-probability rules (V5).
+  - L0 activation costs arise as limits of penalties without a spike in the rate law (J1–J3).
+  - Gamma never produces a jump (G3).
+- **C12a (open; smallest obstacle).** Learning to feasibility in the exact-zero form. In the sequence model with `τ = √(2 log p / n)` and `b₀ ≥ (2+δ)τ`, the NPMLE `π̂` on `[0,∞]` should satisfy, with probability → 1:
+  - `w_π̂(0+) ≥ (1+δ) nτ`;
+  - `w_π̂(b₀ − τ) = o(√n)`.
+
+  Numerics (§8): the first holds with margin 15–19 at `n = 400`. The second is 0.08–0.28·√n and decreases in `b₀`, so it is not yet visible. The dense-pilot form `w_π̂(τ) ≥ nτ` is numerically false.
+- **C12b (open).** Exact selection by the spike-blind Lebesgue MAP with the learned penalty holds with probability → 1 under C12a. Numerics: 0–0.1 Hamming errors in all 12 cells.
+- **C12c (open).** A rate for the identification of the spike weight `ω` by the NPMLE. Numerics suggest that it is too slow to be useful at `n = 400` (N4).

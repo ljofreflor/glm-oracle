@@ -1,3 +1,15 @@
+# Session report — Inverse prior design: inverse Laplace theorem, singular limits, emergent L0 (2026-12-12)
+
+Issue #22. Formal results merged on LeanWiki `main`: `InverseWeight` @ `2239c30` (PR #25) and `SingularPenalty` @ `427c2cf` (PR #26). The rows I1–I3, I4 (`w′ ≤ 0`), J1, J3, J4 and G1–G5 of `THEOREMS.md` are `FORMALLY_VERIFIED`.
+
+- **Derived, not assumed.**
+  - The EM weight determines the rate law up to exactly one parameter: the mass at infinite rate, which is a spike at zero.
+  - Whether a spike is "needed" depends on the estimator. It is never needed for penalized or EM estimators, and it is needed for posterior-probability selection rules.
+  - L0 costs arise as penalty limits from escaping size-biased mass, while the rate law stays spike-free.
+- **Benchmark.** Gamma–Exponential has no jump in any limit. A one-step kill forces a beta-min of order `log p/√n`. The iterated EM escapes this through exact zeros.
+- **Learning.** The NPMLE on `[0,∞]` exists and is identifiable. In finite samples its spike weight is weakly identified, but its finite-rate penalty selects exactly through `w(0+)`.
+- **Smallest obstacle.** C12a: learning to feasibility in the exact-zero form.
+
 # Session report — Index-equivariant penalty on a fast grid (2026-12-10)
 
 Path `NpmleGaussConvInactive`. An index-equivariant penalty may read every coordinate and is not given `jStar`. Its separation probability is `O(1/n)` and tends to `0` (`tendsto_measureReal_indexEquivariantPenalty_sep`), with constant `exp(2 λ_max |β jStar|)` from the two swapped likelihood ratios. The oracle fast-cap is not equivariant (`fastCapPenalty_not_indexEquivariant`). On `{1, nScale*(n+1)²(A+1)+1}`, the Dirac weight that equals `1` at a global maximum of the absolute values and the large rate otherwise is equivariant, is not a same-value penalty, and exceeds every logarithmic cap (`indexEqFastPenalty_not_sameValue`, `indexEqFastPenalty_escapes_logCap`). Its posterior mean has separation probability tending to `0` (`indexEqFastPosterior_inactive_not_zeroExtract`) and is not a fixed-grid posterior mean (`indexEqFastPosterior_not_fixedGrid`). This does not transfer unconditionally centered `convSampleNpmle` without `ι`. Coordinate values are not conditioned on a slab. `lake build --quiet` EXIT=0 for the LeanWiki module, the glm-oracle module, and both axiom audits. The new declarations use only `propext`, `Classical.choice`, and `Quot.sound`. The goal stays open: the next obligation is a fast-grid posterior mean that reads other coordinates, is not index-equivariant, and is not given `jStar`. A fixed finite window of labels is the natural next class. No commit.

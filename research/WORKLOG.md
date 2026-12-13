@@ -1,5 +1,33 @@
 # glm-oracle worklog
 
+
+## 2026-12-12 — Path research/22: inverse Laplace theorem, singular limits, NPMLE boundary
+
+- **Instructions.** The recentring on the inverse problem (Gamma–Exponential as benchmark; RQ1/8/9/10 as one problem) is merged: glm-oracle #21 `012ac78`, LeanWiki #22 `ad94e69`.
+- **Analytic.** `research/inverse-laplace-singular-proof.md`:
+  - inverse theorem and admissibility iff;
+  - the spike-weight segment;
+  - tilting and cumulants, and the Bernstein ⇔ ID equivalence (classical);
+  - the two-point counterexample;
+  - spike invisibility and absorbing zeros;
+  - L0 + L1 limit, Γ-convergence and the inverse-size-weighting obstruction;
+  - the dichotomy;
+  - the mixed-reference jump;
+  - the Gamma benchmark;
+  - the variational reduction to two linear moment constraints;
+  - the estimator-dependent answer on spike necessity;
+  - NPMLE existence and identifiability on `[0,∞]`.
+- **Lean (LeanWiki; merged after user confirmation: PR #25 → `2239c30`, PR #26 → `427c2cf`, the latter rebased onto `2239c30` and re-run in CI before merge).**
+  - PR #25 (issue #23), `LeanWikiLib.Analysis.LaplaceTransform.InverseWeight`: local compile clean; 21/21 declarations standard axioms. Tau Ceti `Bernstein.OpenHalfLine` was compiled directly with `lean`, because Lake stopped at a ProofWidgets JS reuse error.
+  - PR #26 (issue #24), `LeanWikiLib.Analysis.LaplaceTransform.SingularPenalty`: local compile clean; 16/16 standard.
+  - `gamma_oneStep_gap` was generalized from `nτ = w(τ)` to the kill inequality `nτ ≤ w(τ)`.
+- **Numerics.** `experiments/sim_npmle_boundary.py`, `results_npmle_boundary.json`: `n = 400`, 12 cells plus grid refinement, 10 replicates.
+  - Lindsay certificate `max D ≤ 1 + 10⁻⁴` in every fit.
+  - Boundary mass 0.08–0.13 (refinement: 0.19 → 0.06); near-boundary mass 0.71–0.83; log-likelihood gain of the atom ≤ 0.01.
+  - PIP selects every coordinate; ePIP is unstable; Lebesgue MAP makes 0–0.1 Hamming errors.
+  - `w(0+)/(nτ)` = 15–19; `w(τ)/(nτ)` = 0.02–0.08; `w(b₀−τ)/√n` = 0.08–0.28.
+- **Literature checked** (metadata, web): Winkler 1988; Johnstone & Silverman 2004; Foster & George 1994; Feller II §XIII.7 (via secondary citations; page not checked in the book).
+
 ## 2026-12-12 — Path research/14-15: high dimension, improper a = 0 prior, duality, architecture
 
 - **Architecture** (issue #12): LeanWiki is now the only Lean repository.
