@@ -181,3 +181,21 @@ Digested in LeanWiki PR #32 (`sources/registry/*.yaml`, `wiki/sources/*.md`). Pe
 | Polson & Scott, Mixtures, envelopes and hierarchical duality, arXiv 1406.0177 (above) | `E[λ | β] = φ′(|β|)`; Prop. 1.1 is a quantitative scale-family version | — |
 | Zou & Li (2008); Fan, Xue & Zou (2014) (above) | Mechanism of the trajectory theorem (first step, then LLA); no novelty claimed | — |
 
+## Affine equivariance (issue #30)
+
+Metadata verified 2026-12-13. Entries are in LeanWiki `sources/bibliography.bib` (PR #34, merged as `9db2f15`). They are cited for positioning only; they are not digested into LeanWiki and nothing formal depends on them.
+
+| Reference | Use here |
+|---|---|
+| Tibshirani (1996). Regression shrinkage and selection via the lasso. *JRSS B* 58(1):267–288. DOI 10.1111/j.2517-6161.1996.tb02080.x | Standardization convention for the LASSO |
+| Friedman, Hastie & Tibshirani (2010). Regularization paths for generalized linear models via coordinate descent. *J. Stat. Softw.* 33(1):1–22. DOI 10.18637/jss.v033.i01 | glmnet: `standardize` option and penalty factors |
+| Lee, Shi & Gao (2022). On LASSO for predictive regression. *J. Econometrics* 229(2):322–349. DOI 10.1016/j.jeconom.2021.02.002; arXiv 1810.03140 | Plain LASSO is scale-variant. The standardized LASSO and the adaptive LASSO with OLS pilot and `γ = 1` are scale-invariant. This is the known single-fit result behind AF6 |
+| Piironen & Vehtari (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. *EJS* 11(2):5018–5051. DOI 10.1214/17-EJS1337SI | §2.1: scaling local scales by `s_j` is equivalent to standardizing. Antecedent of intrinsic rates (AF3) |
+| Kunstner, Kumar & Schmidt (2021). Homeomorphic-invariance of EM…. *AISTATS*, PMLR 130; arXiv 2011.01170 | Exact EM is invariant under continuous invertible reparametrizations (they attribute this to Varadhan–Roland 2004). Known principle behind AF9 |
+| Liang, Paulo, Molina, Clyde & Berger (2008). Mixtures of g priors for Bayesian variable selection. *JASA* 103(481):410–423. DOI 10.1198/016214507000001337 | g-priors are invariant under linear reparametrization, including column mixing; contrast with AF15 |
+| Gelman, Jakulin, Pittau & Su (2008). A weakly informative default prior distribution for logistic and other regression models. *Ann. Appl. Stat.* 2(4):1360–1383. DOI 10.1214/08-AOAS191 | Rescales inputs before placing independent priors |
+| Boyd & Vandenberghe (2004). *Convex Optimization*, §9.5 | Affine invariance of Newton's method (unpenalized IRLS) |
+
+Lean dependencies:
+- The Mathlib Gaussian library `Probability/Distributions/Gaussian/` (`stdGaussian_map`, `Measure.ext_of_charFunDual`, `charFunDual_pi`, `charFun_gaussianReal`), used for AF13.
+- Earlier LeanWiki modules: `ScaleFamilyEM`, `ScaleFamilyEMInvariant`, `ScaleFamilyOracle` (SF rows at `c7ca66a`), `WeightedLassoDuality`, and `GaussianMax` (`iidInactiveGaussianMeasure`).

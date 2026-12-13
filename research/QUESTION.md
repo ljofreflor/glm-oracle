@@ -311,6 +311,18 @@ with all other columns unchanged and an unpenalized intercept. Under the paramet
 
 This is an open research requirement, not a claim that the current estimator already satisfies it. Keep the scope on hierarchical EM-LASSO with proper or improper individual rate priors.
 
+**Status (2026-12-13, issue #30; `affine-equivariance-proof.md`, THEOREMS rows AF1–AF16; Lean in LeanWiki PR #34, merged as `9db2f15`).**
+- **Obligation 1.**
+  - Equivariant rate priors are characterized: the law of `λ/s(X)` must be constant on orbits.
+  - Jacobians and improper mixtures are handled.
+  - The E-step and H-step are derived in intrinsic units. An H-step fed with original-unit weights is not equivariant.
+- **Obligation 2.** The whole selected trajectory is equivariant at every iteration (AF9). This covers minimizer-set correspondence for any loss of the linear predictor, an equivariant tie-break, and intrinsic start and stopping rules.
+- **Obligation 3.** Proved only for orthogonally standardizable designs with Gaussian errors (AF11–AF13). Non-orthogonal designs and GLMs remain open (C15c).
+- **Obligation 4.** Dual feasibility and the screening-test outcome are invariant on `1ᵀu = 0` (AF14).
+- **Obligation 5.** Constant columns, rank deficiency and ties are treated. The paired simulations are in §13.1.
+- **Obligation 6.** Done only for the intrinsic magnitudes in the E- and H-steps. The singular boundary of the inverse Laplace representation is analytic only (proof note §11).
+- **Not resolved.** Endogenous learning of the regularization level: the C14 caveats on `H⁰` and `c` apply unchanged.
+
 ## Central proof obligations
 
 1. Define a mathematically well-posed hyperparameter learning procedure. Compare joint marginal MAP in $(\beta,\theta)$, empirical Bayes based on the marginal likelihood integrating out $\beta$ (and latent rates), and hierarchical estimation with a proper hyperprior. These are distinct estimators; do not silently identify them.

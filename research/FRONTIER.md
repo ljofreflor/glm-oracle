@@ -1,6 +1,30 @@
 # glm-oracle research frontier
 
 
+## Affine-equivariant hierarchical EM-LASSO (issue #30; 2026-12-13)
+
+- **Done** (analytic and formal; LeanWiki issue #33, PR #34, merged as `9db2f15`; main CI run 49176410034 passed; 5 modules, 55 audited declarations, standard axioms only; formal scope per THEOREMS AF rows):
+  - group action and invariants (AF1, AF2);
+  - characterization of equivariant rate priors (AF3);
+  - E, β and H steps (AF5–AF8);
+  - main trajectory theorem (AF9);
+  - oracle transfer for orthogonally standardizable designs (AF11–AF13);
+  - certificate invariance (AF14);
+  - counterexamples (AF15).
+- **Paired simulations** (`affine-equivariance-proof.md` §13.1):
+  - the intrinsic methods show `dS = 0` in every replication of four designs, including rank-deficient and `p > n`;
+  - errors at machine precision (Gamma) or at the optimizer tolerance, about 1e−7 (half-normal);
+  - the original-unit H-step and the unstandardized LASSO change support in every replication.
+- **Open, in order:**
+  1. **C15c.** Transfer the design-level oracle theorem to the intrinsic H-step. The H-step bracket of `GammaExpEMDesignOracle` must be redone with intrinsic weights.
+  2. **Reuse of the Mathlib Gaussian library.** It was used to discharge the AF13 noise law, via `stdGaussian`, `Measure.ext_of_charFunDual` and `charFunDual_pi`. The same library (`multivariateGaussian`, `IsGaussian.ext`, `HasGaussianLaw.map`) is the natural route to the T6 `hlaw` of `GammaExpEMDesignOracle` (issue #9). That is not attempted here.
+  3. **C15d.** Existence of a selected trajectory for general `G` and general designs.
+  4. **GLM oracle in intrinsic units.** Only algorithmic equivariance is done.
+  5. **C15e.** Robust scales.
+- **Next.**
+  - LeanWiki #34 merged on user confirmation (2026-12-13) as `9db2f15`; SHA recorded in AF1–AF16 and in the manuscript.
+  - Next: attempt C15c.
+
 ## Scale-family rate hierarchies (issue #28; 2026-12-13)
 
 - **Done** (analytic; Lean in LeanWiki PR #32, merged as `c7ca66a`, main CI 49168706067 passed; formal scope per THEOREMS SF rows):

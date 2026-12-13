@@ -519,3 +519,42 @@ Setting: `λ_j = H U_j`, `U_j ~ G` iid, `H ~ Exp(c)`, orthogonal design, EM join
 - **C14e (resolved negatively).** "Positive dependence between rates ⇒ oracle" is false. The degenerate `G` (Corr = 1) and Pareto are counterexamples. Frozen `H` (Corr = 0) is oracle.
 
 **What the answer does not provide.** The start `H⁰ = nτ_n/R` is the universal threshold, a deterministic `(n,p)`-calibrated choice. At equilibrium `H ≈ p/c`, so `c` acts as a hidden scale. The hierarchy does not learn the regularization level from the data.
+
+## C15. Affine-equivariant hierarchical EM-LASSO (issue #30, 2026-12-13)
+
+Analytic source: `affine-equivariance-proof.md`. Lean: LeanWiki issue #33, PR #34, merged as `9db2f15`; main CI run 49176410034 passed. See `THEOREMS.md`, rows AF1–AF16.
+
+Setting:
+- coordinatewise affine group `X' = XD + 1bᵀ`, with `d_j ≠ 0`;
+- unpenalized intercept;
+- intrinsic rates `λ_j = s_j(X) r_j`, with `r_j = H U_j`;
+- EM jointly in `(β₀, β, H)`.
+
+- **C15a (proved; FORMALLY_VERIFIED at LeanWiki `9db2f15`).** Selected-trajectory equivariance.
+  - Assumptions:
+    - the rate law is equivariant;
+    - E-step on intrinsic rates;
+    - H-step on intrinsic magnitudes `s_j|β_j|`;
+    - intrinsic tie-break;
+    - start `x'⁽⁰⁾ = T x⁽⁰⁾`.
+  - Conclusion: `x'⁽ᵏ⁾ = T x⁽ᵏ⁾` for every `k`. Hence `S'⁽ᵏ⁾ = S⁽ᵏ⁾`, `β'⁽ᵏ⁾ = D⁻¹β⁽ᵏ⁾` and `H'⁽ᵏ⁾ = H⁽ᵏ⁾`, in finite samples, for any loss of the linear predictor.
+  - Rate priors: a design-indexed rate prior is equivariant iff the law of `λ/s(X)` is constant on orbits.
+  - The H-step in original units is not equivariant (counterexample).
+- **C15b (proved; FORMALLY_VERIFIED at LeanWiki `9db2f15`).** Oracle transfer.
+  - For designs whose standardized centered columns are orthogonal, the SF8/SF9 whole-trajectory oracle theorem holds in intrinsic units, with intrinsic beta-min `min_{j∈S} s_j|β*_j|`.
+  - For iid `N(0,1)` errors, the law of `Zᵀε/n` (iid `N(0, 1/n)`) is proved in Lean from `ZᵀZ = nI` (`map_noiseMap_gaussian`), so `tendsto_prob_affOracleEvent_gaussian` has no law hypothesis. The noise variance is normalized to 1, as in SF9.
+- **C15c (open).** Non-orthogonal designs and GLMs.
+  - Algorithmic equivariance holds for any loss `L(η)` (C15a). This includes the penalized IRLS subproblem.
+  - The design-level oracle theorem (`GammaExpEMDesignOracle`) has not been transferred to the intrinsic H-step. Its H-step bracket must be redone with intrinsic weights.
+  - Entry from the null start still needs a weighted sign-irrepresentable condition on centered columns, which is invariant in that form.
+- **C15d (open).** Existence of a selected trajectory for general `G` and general (non-orthogonal) designs.
+  - The tie-break exists for continuous losses.
+  - Existence of the H-root is formalized only for Gamma (`exists_affTraj_gamma`, orthogonal case).
+- **C15e (open).** Robust or alternative equivariant scales (MAD, range).
+  - Any equivariant positive scale works for C15a.
+  - Their effect on the oracle constants is not studied.
+
+**What C15 does not provide.**
+- Equivariance follows from the reparametrization together with design-equivariant rates. It is not a property of the hierarchy as such.
+- The hierarchy contributes the learned weights and `H`. C15a shows that they are compatible with the group.
+- Endogenous learning of the regularization level is not resolved: the C14 caveats on `H⁰` and on `c` still apply.

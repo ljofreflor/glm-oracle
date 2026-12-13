@@ -1,3 +1,44 @@
+# Session report — Affine-equivariant hierarchical EM-LASSO (2026-12-13)
+
+Issue #30 (RQ10, #18). LeanWiki issue #33, PR #34: 55 declarations audited with standard axioms only; PR CI runs 49175054828 and 49175058691 passed; merged on user confirmation as `9db2f15` (main CI run 49176410034 passed). THEOREMS rows AF1–AF16 are FORMALLY_VERIFIED in their listed components.
+
+- **Question.** Is the hierarchical EM-LASSO (intrinsic rates `λ_j = s_j(X) H U_j`, unpenalized intercept, learned `H`) equivariant under `X' = XD + 1bᵀ` at every iteration? Does the oracle theorem transfer?
+- **Main theorem (AF9).**
+  - Assumptions: convex loss of the linear predictor, equivariant positive scales, `ψ` nondecreasing, intrinsic tie-break, exact H-step on intrinsic magnitudes, related starts.
+  - Conclusion: for every `k`, `S'⁽ᵏ⁾ = S⁽ᵏ⁾`, `β'⁽ᵏ⁾ = D⁻¹β⁽ᵏ⁾` and `H'⁽ᵏ⁾ = H⁽ᵏ⁾`.
+  - Scope: finite samples; no convergence, uniqueness or true-support assumption.
+  - The step relation is conjugated, `F_{X'}∘T = T∘F_X`, for any loss `L(η)`.
+- **Supporting results.**
+  - Characterization of equivariant rate priors, both directions (AF3).
+  - Laplace Jacobians for proper and improper mixtures (AF4).
+  - Minimizer-set correspondence without uniqueness (AF6).
+  - Tie-break: unique for convex losses, exists for continuous losses (AF7).
+  - Gamma closed form (AF5, AF8).
+  - Invariant certificates on `1ᵀu = 0` (AF14).
+- **Oracle transfer (AF11–AF13).**
+  - Setting: designs whose centered standardized columns are orthogonal.
+  - The EM reduces exactly to the sequence-model EM with `ζ = Zᵀy/n = D⁻¹β* + Zᵀε/n`.
+  - SF8/SF9 then give the whole-trajectory oracle property in intrinsic units, with beta-min `min s_j|β*_j|`.
+  - For iid `N(0,1)` errors, the law of `Zᵀε/n` is proved in Lean through a new general lemma: orthogonal-row images of iid `N(0,1)` are iid `N(0,v)`. No law hypothesis remains.
+- **Counterexamples (formal and numerical).** Each of the following breaks invariance:
+  - H-step on original-unit weights;
+  - unstandardized penalty;
+  - column mixing;
+  - original-unit stopping rules;
+  - tie-break by minimal ℓ1 norm of original coefficients;
+  - penalized intercept.
+- **Numerics** (§13.1, 70 paired replications, `|d| ∈ [10⁻³, 10³]` with mixed signs and shifts):
+  - Intrinsic methods: `dS = 0` everywhere. Errors are about 1e−13 for Gamma, and about 1e−7 for the numerically optimized half-normal H-step (optimizer tolerance).
+  - Original-unit H-step and unstandardized LASSO: support changes in every replication.
+- **Originality.**
+  - Equivariance of the standardized LASSO and of exact EM under reparametrization is known (Lee–Shi–Gao 2022; Kunstner–Kumar–Schmidt 2021; Piironen–Vehtari 2017).
+  - The contribution is the formal joint package for the learned hierarchy: prior characterization, H-step counterexample, tie-break, whole trajectory and oracle transfer.
+- **Not done.**
+  - C15c: design-level oracle with the intrinsic H-step, and the GLM oracle.
+  - C15d: existence of a selected trajectory for general `G` and designs.
+  - C15e: robust scales.
+  - Endogenous learning of the regularization level (C14 caveats unchanged).
+
 # Session report — Scale-family rate hierarchies and the oracle EM-LASSO (2026-12-13)
 
 Issue #28. LeanWiki issue #31, PR #32: merged on user confirmation as `c7ca66a` (main CI run 49168706067 passed). LeanWiki PR #30 (issue #26 dynamics) was merged by the user as `4165255`; registry rows E1–E4 and E6 are now FORMALLY_VERIFIED.
