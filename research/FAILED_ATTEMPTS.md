@@ -1,5 +1,18 @@
 # Failed attempts and precise obstructions
 
+## NPMLE plug-in selection through `w(0+)` (issue #24; 2026-12-12)
+
+- **Claim withdrawn.** The claim was that the NPMLE's spike-blind Lebesgue-MAP penalty selects exactly and satisfies `w(0+) ≥ nτ` with margin 15–19 (PR #23, §8, finding 3).
+  - It was read from EM fits stopped at a Lindsay gradient of `1 + 10⁻⁵`, 0.02–0.13 nats below the optimum.
+  - Those fits kept 0.7–0.86 of the mass at rates `≥ 10/σ`, up to the grid top `100/σ`.
+  - At the converged fit on the same grid and data, the mass moves to the atom at `∞` when `Q < 0`. LMAP then makes 1737–1810 Hamming errors out of 2000 coordinates (6 of 9 converged cases; §8.1).
+- **Obstruction.**
+  - `w(0+) = ∫λ² dπ / ∫λ dπ` and the LMAP jump are unbounded functionals on `[0, ∞]`. Moving a fixed mass from `∞` to a large finite rate changes the likelihood by `o(1)` and sends both to `∞` (N5, Lean PR #28).
+  - No likelihood-based learning theorem can control them without controlling the fine structure of the NPMLE near the boundary. That structure is decided by the sign of the curvature `Q` (N6), a fluctuation (N8).
+- **Do not** report plug-in quantities that weight large rates (`w(0+)`, `κ`, LMAP thresholds) from early-stopped or grid-truncated NPMLE fits.
+- **Do not** read the grid top as a modeling choice: it silently sets `w(0+)`.
+- Use converged fits (`sim_npmle_gridtop.py`, Newton-polished) and weakly continuous functionals (N9).
+
 ## Gamma–Exponential joint EM: initializations and regimes that fail (2026-12-11)
 
 - **Least-squares start.** For `|Z_j|` above a fixed level, no EM iterate ever zeroes coordinate `j` (`GammaExpEM.emIter_abs_ge_of_large`). Starting at `β = Z` therefore keeps all `p` coordinates with noise of order `√(log p / n)` alive once `H` adapts. Simulations: 3.8–151 false positives. Do not use LS pilots for this witness.

@@ -1,3 +1,22 @@
+# Session report — NPMLE plug-in selection and flat directions at infinite rate (2026-12-12)
+
+Issue #24, on the PR #23 branch. LeanWiki PR #28 (issue #27): CI passed, **not merged**. Rows N5–N7 are therefore ANALYTICALLY_PROVED, not FORMALLY_VERIFIED.
+
+- **Correction.** The positive LMAP numerics of PR #23 (§8: exact selection, `w(0+) ≈ 15–19 nτ`) came from EM stopped at a Lindsay gradient of `1 + 10⁻⁵`, 0.02–0.13 nats below the optimum, with residual mass at the grid top.
+- **Mechanism (analytic, Lean in PR #28).**
+  - Moving the atom at `∞` to a large finite rate is invisible to the likelihood (`o(1)`) but makes LMAP discard every observation (N5).
+  - `w ≤ sup supp` (N7).
+  - The boundary curvature `Q` decides between the atom and large rates. A maximizer that charges `∞` has `Q ≤ 0` (N6).
+- **Numerics (converged fits).**
+  - `Q ≤ 0` in 50–60% of data sets.
+  - On that event LMAP is dense in 32 of 33 data sets, and never when `Q > 0` (0 of 27).
+  - C12a/C12b are refuted numerically.
+- **Derived structure.**
+  - Stable selection must use weakly continuous functionals on `[0, ∞]`, and hence treat a neighborhood `[nτ, ∞]` of the boundary as null (N9).
+  - The compactified PIP is invariant across grids and initializations: at most 3 false positives, no false negatives.
+  - The spike that emerges is a neighborhood of `λ = ∞`, not an atom.
+- **Smallest obstacle.** C12d: exact selection by the compactified PIP with probability → 1.
+
 # Session report — Inverse prior design: inverse Laplace theorem, singular limits, emergent L0 (2026-12-12)
 
 Issue #22. Formal results merged on LeanWiki `main`: `InverseWeight` @ `2239c30` (PR #25) and `SingularPenalty` @ `427c2cf` (PR #26). The rows I1–I3, I4 (`w′ ≤ 0`), J1, J3, J4 and G1–G5 of `THEOREMS.md` are `FORMALLY_VERIFIED`.
@@ -7,8 +26,9 @@ Issue #22. Formal results merged on LeanWiki `main`: `InverseWeight` @ `2239c30`
   - Whether a spike is "needed" depends on the estimator. It is never needed for penalized or EM estimators, and it is needed for posterior-probability selection rules.
   - L0 costs arise as penalty limits from escaping size-biased mass, while the rate law stays spike-free.
 - **Benchmark.** Gamma–Exponential has no jump in any limit. A one-step kill forces a beta-min of order `log p/√n`. The iterated EM escapes this through exact zeros.
-- **Learning.** The NPMLE on `[0,∞]` exists and is identifiable. In finite samples its spike weight is weakly identified, but its finite-rate penalty selects exactly through `w(0+)`.
-- **Smallest obstacle.** C12a: learning to feasibility in the exact-zero form.
+- **Learning.** The NPMLE on `[0,∞]` exists and is identifiable. In finite samples its spike weight is weakly identified.
+  - The claim that its finite-rate penalty selects exactly through `w(0+)` is **withdrawn**; see the next report (issue #24).
+- **Smallest obstacle.** C12a (superseded by C12d; see the next report).
 
 # Session report — Index-equivariant penalty on a fast grid (2026-12-10)
 
