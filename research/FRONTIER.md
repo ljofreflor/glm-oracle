@@ -9,13 +9,19 @@
   - **Lean (merged).**
     - `InverseWeight` @ `2239c30` (LeanWiki PR #25, 21/21 standard);
     - `SingularPenalty` @ `427c2cf` (LeanWiki PR #26, 16/16 standard).
-- **Precise obstacle (C12a).** Learning to feasibility for the NPMLE in the exact-zero form, `w_π̂(0+) ≥ (1+δ)nτ` and `w_π̂(b₀ − τ) = o(√n)`. Equivalently: deviation bounds for the size-biased tilted means of the NPMLE at `t = 0+` and `t = b₀ − τ`.
+- **C12a/C12b refuted numerically (issue #24, §6.1, §8.1).** Spike-blind plug-in selection from the NPMLE is decided by mass near `λ = ∞` that the likelihood barely sees.
+  - Mechanism: N5–N7, formal in LeanWiki `7844d80` (PR #28, issue #27; main CI run 49059083182; audit 20/20 standard), except the Gaussian instance and N5.3–N5.4, which are analytic.
+  - Probability of the failure event, numerical: N8.
+- **Precise obstacle (C12d).** Exact selection by the compactified PIP `P_π̂(λ_j < nτ | z_j) > 1/2` with probability → 1. Needed:
+  - a rate for the weak approximation of the NPMLE on `[0, ∞]` near the boundary, uniform over coordinates;
+  - a justification of the calibration `Λ = nτ`.
 - **Missing lemmas.**
   - A vague-limit converse for J2 (the jump is equivalent to escaping size-biased mass), formal.
   - A two-point "not completely monotone" counterexample (I5), formal.
   - The infinite-divisibility equivalence (Feller XIII.7). No Lean source is known yet; search Mathlib and Tau Ceti first.
 - **Next.**
-  - Attempt C12a in the sequence model.
+  - Attempt C12d in the sequence model. Possible first step: posterior probabilities of `[Λ, ∞]` under the true two-group law, then a stability bound under weak perturbation of the prior.
+  - Formalize the Gaussian instance of N6 (`φ_σ` bounded, `C²`, `∂²_β φ_σ(z − β)|_{β=0} = φ_σ″(z)`) and the weak continuity of N9.
   - Extend the NPMLE experiment to larger `n` to see the bias term.
 
 ## High dimension (p ≫ n) and the improper a = 0 prior (issues #14, #15; 2026-12-12)

@@ -449,7 +449,7 @@ The GLM analogue is open (THEOREMS P5).
 
 ## C12. Inverse prior structure: what is forced (issue #22, 2026-12-12)
 
-Analytic results in `inverse-laplace-singular-proof.md`; Lean in open LeanWiki PRs #25 and #26 (see `THEOREMS.md`, rows I1–N4).
+Analytic results in `inverse-laplace-singular-proof.md`. Lean: LeanWiki PRs #25 and #26, merged as `2239c30` and `427c2cf`, and LeanWiki PR #28, merged as `7844d80`, for N5–N7. See `THEOREMS.md`, rows I1–N9.
 
 - **Resolved (analytic).**
   - The EM weight determines the rate law up to the spike weight (I1–I3).
@@ -457,10 +457,17 @@ Analytic results in `inverse-laplace-singular-proof.md`; Lean in open LeanWiki P
   - A singular component is never necessary for `w`-based or Lebesgue-penalized estimators (V4). It is necessary for posterior-probability rules (V5).
   - L0 activation costs arise as limits of penalties without a spike in the rate law (J1–J3).
   - Gamma never produces a jump (G3).
-- **C12a (open; smallest obstacle).** Learning to feasibility in the exact-zero form. In the sequence model with `τ = √(2 log p / n)` and `b₀ ≥ (2+δ)τ`, the NPMLE `π̂` on `[0,∞]` should satisfy, with probability → 1:
+- **C12a (refuted numerically, for the exact NPMLE; issue #24).** The conjecture was learning to feasibility in the exact-zero form. In the sequence model with `τ = √(2 log p / n)` and `b₀ ≥ (2+δ)τ`, the NPMLE `π̂` on `[0,∞]` should satisfy, with probability → 1:
   - `w_π̂(0+) ≥ (1+δ) nτ`;
   - `w_π̂(b₀ − τ) = o(√n)`.
 
-  Numerics (§8): the first holds with margin 15–19 at `n = 400`. The second is 0.08–0.28·√n and decreases in `b₀`, so it is not yet visible. The dense-pilot form `w_π̂(τ) ≥ nτ` is numerically false.
-- **C12b (open).** Exact selection by the spike-blind Lebesgue MAP with the learned penalty holds with probability → 1 under C12a. Numerics: 0–0.1 Hamming errors in all 12 cells.
+  Status:
+  - The "margin 15–19" reported in §8 came from EM stopped at a Lindsay gradient of `1 + 10⁻⁵`, with residual mass at the grid top `100/σ` (§8.1).
+  - At the converged NPMLE the first condition fails on the event `Q(π̂) ≤ 0`, which has non-vanishing probability (N6–N8). There the null mass sits on the atom at `∞`, which `w` cannot see, and `w_π̂(0+)/(nτ) ≈ 0.03`.
+  - The mechanism is analytic (N5–N7); the probability of the failure event is numerical (N8).
+- **C12b (refuted numerically).** Exact selection by the spike-blind Lebesgue MAP with the learned penalty fails on `{Q(π̂) ≤ 0}`: LMAP keeps ≈ `p − s` coordinates (§8.1). At the converged NPMLE, LMAP is dense in 32 of 33 data sets with `Q ≤ 0` and in none of 27 with `Q > 0`. The earlier "0–0.1 Hamming errors" is an optimization artifact.
+- **C12d (open; new smallest obstacle).** Stable selection by the compactified PIP, which includes `j` iff `P_π̂(λ_j < nτ | z_j) > 1/2`. In the sequence model with `b₀ ≥ (2+δ)τ`, does it select exactly with probability → 1?
+  - It is a weakly continuous functional of `π̂` on `[0,∞]` (N9), so the NPMLE's weak consistency applies to it, unlike `w(0+)`.
+  - Numerics (§8.1): its errors do not change across grid tops and initializations. In every fit it makes at most 3 false positives and no false negatives, and it is exact in 50–80% of the data sets at `n = 400`.
+  - The missing pieces are a uniform-in-`p` weak-approximation rate for `π̂` near the boundary and the calibration `Λ = nτ`.
 - **C12c (open).** A rate for the identification of the spike weight `ω` by the NPMLE. Numerics suggest that it is too slow to be useful at `n = 400` (N4).

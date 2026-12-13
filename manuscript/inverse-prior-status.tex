@@ -565,23 +565,41 @@ $\mathrm{Laplace}(\infty)=\delta_0$, so an atom of $\pi$ at $\lambda=\infty$
   $K(z,0)=0$. The NPMLE exists, has at most $p$ atoms and never charges
   $\lambda=0$ (Lindsay, 1983). The law on $(0,\infty]$, spike included, is
   identifiable from the $z$-marginal via Stieltjes inversion.
-  \item {[N]} \textbf{Learned priors} (\texttt{experiments/sim\_npmle\_boundary.py};
-  $n=400$, $p\in\{500,2000\}$, $s\in\{5,25\}$, $b_0\in\{2,3,4\}\tau$, 10
-  replications per cell).
+  \item {[A, V]} \textbf{Flat directions at infinite rate.} Moving the mass
+  $\varepsilon$ of the atom at $\lambda=\infty$ to a finite rate $M$ changes the
+  mixture log-likelihood by $o(1)$. For $M$ large, it makes the spike-blind Lebesgue
+  MAP (LMAP) set every bounded observation to zero. The EM weight is bounded by the
+  largest charged rate, $w_\pi(t)\le\sup\operatorname{supp}\pi_f$. Since
+  $\lambda^2\{K(z,\lambda)-\phi_\sigma(z)\}\to\phi_\sigma''(z)$, the Lindsay gradient
+  satisfies $D(\lambda)=D(\infty)+\sigma^{-4}Q\lambda^{-2}+o(\lambda^{-2})$, and a
+  maximizer that charges $\infty$ has $Q\le 0$. These statements are formalized in
+  LeanWiki \texttt{7844d80} (PR~\#28; see \texttt{research/THEOREMS.md},
+  N5--N7). The Gaussian instance is analytic.
+  \item {[N]} \textbf{Learned priors} (\texttt{experiments/sim\_npmle\_gridtop.py};
+  converged fits; $n=400$; $(p,s,b_0/\tau)\in\{(500,5,2),(2000,25,3),(10000,10,3)\}$;
+  20 data sets each). The earlier report of exact LMAP selection with
+  $w(0+)\approx(15\text{--}19)\,n\tau$ came from EM stopped at a Lindsay gradient of
+  $1+10^{-5}$ and is withdrawn.
   \begin{itemize}
-    \item The fitted atom at $\infty$ carries mass $0.08$--$0.13$, against true
-    null fractions $0.95$--$0.998$. It decreases under grid refinement, and it
-    improves the log-likelihood by at most $0.01$ nats: in finite samples the
-    spike is weakly identified.
-    \item The posterior-inclusion rule built on that atom selects every
-    coordinate. The spike-blind Lebesgue MAP with the learned penalty makes
-    $0$--$0.1$ Hamming errors in every cell.
-    \item The learned weight kills noise through $w(0+)\approx(15\text{--}19)\,n\tau$,
-    not through $w(\tau)\approx(0.02\text{--}0.08)\,n\tau$.
+    \item At the converged NPMLE the event $Q(\hat\pi)\le0$ has frequency
+    $50$--$60\%$. On it, $\hat\pi$ puts mass $0.98$--$0.998$ on the atom,
+    $w_{\hat\pi}(0+)/(n\tau)=0.025$--$0.063$, and LMAP is dense (32 of 33 data
+    sets). It is never dense when $Q>0$ (0 of 27).
+    \item On grids reaching $10^4/\sigma$, the split of the null mass between the
+    grid top and $\infty$ is set by the initialization, and it decides LMAP and the
+    spike-based PIP.
+    \item The compactified PIP, which includes $j$ iff
+    $P_{\hat\pi}(\lambda_j<n\tau\mid z_j)>1/2$, is a weakly continuous functional
+    on $[0,\infty]$. Its errors do not change across grids and initializations: at
+    most 3 false positives and no false negatives.
   \end{itemize}
-  \item \textbf{Open.} Learning to feasibility: whether, with probability tending to
-  one, the NPMLE satisfies $w_{\hat\pi}(0+)\ge(1+\delta)n\tau$ and
-  $w_{\hat\pi}(b_0-\tau)=o(\sqrt n)$.
+  \item {[A]} \textbf{Emergent spike-and-slab.} A selection rule that depends on the
+  learned prior through weakly continuous functionals and treats $\delta_\infty$ as
+  null must treat a whole neighborhood $[\Lambda,\infty]$ of the boundary as null.
+  The spike is that neighborhood, not the atom.
+  \item \textbf{Open.} Learning to feasibility in the spike-blind form
+  ($w_{\hat\pi}(0+)\ge(1+\delta)n\tau$) is refuted numerically. Open: exact
+  selection by the compactified PIP with probability tending to one (C12d).
 \end{enumerate}
 
 \section{Literature audit}

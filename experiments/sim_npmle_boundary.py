@@ -27,6 +27,10 @@ Reported (research/inverse-laplace-singular-proof.md, sections 6 and 8):
              Laplace scale is below a tenth of the noise count as null);
       LMAP : Lebesgue-MAP with the slab penalty -log m1 (blind to the spike);
   * log-likelihood gain of the atom at inf over the same grid without it.
+
+Correction (issue #24): EM here stops at max D <= 1 + 1e-5, 0.02-0.13 nats below the
+optimum, with residual mass at the grid top. The LMAP and w(0+) outputs describe that
+residual mass, not the NPMLE. Use sim_npmle_gridtop.py (converged fits) instead.
 """
 from __future__ import annotations
 

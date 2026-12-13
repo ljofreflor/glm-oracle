@@ -1,6 +1,6 @@
 # Inverse prior design: singular Laplace transforms, boundary atoms and emergent spike-and-slab
 
-Issue: glm-oracle #22. LeanWiki: #23 (`Analysis.LaplaceTransform.InverseWeight`, merged `2239c30`), #24 (`Analysis.LaplaceTransform.SingularPenalty`, merged `427c2cf`). Research question: `QUESTION.md`, RQ1, RQ8, RQ9 and RQ10, read as one inverse problem.
+Issue: glm-oracle #22 (and #24 for §6.1, §8.1). LeanWiki: #23 (`Analysis.LaplaceTransform.InverseWeight`, merged `2239c30`), #24 (`Analysis.LaplaceTransform.SingularPenalty`, merged `427c2cf`), #27 (`Probability.LaplaceLocationLimit`, `Analysis.LaplaceTransform.EscapeSelection`, merged `7844d80`). Research question: `QUESTION.md`, RQ1, RQ8, RQ9 and RQ10, read as one inverse problem.
 
 Status labels follow `research/THEOREMS.md`:
 - **[F]** formally verified (LeanWiki PR merged; cited by SHA in `THEOREMS.md`);
@@ -329,7 +329,53 @@ with `K(z, ∞) = φ_σ(z)` and `K(z, 0) = 0`.
 - a spike-free candidate is optimal only if `D(∞) = p⁻¹ Σ_j φ_σ(z_j)/f_π̂(z_j) ≤ 1`;
 - `D(∞) > 1` certifies that the NPMLE charges `λ = ∞`.
 
-**Learning to oracle [N, open].** Whether `π̂` lands in `𝓕(nτ, o(√n), τ, D)` is not proved. See §8 and `experiments/sim_npmle_boundary.py`.
+**Learning to oracle.** See §6.1: the spike-blind plug-in form of this question (C12a) fails with non-vanishing probability.
+
+### 6.1 Flat directions at infinite rate and plug-in selection (N5–N9; issue #24)
+
+Fix data `z_1, …, z_p`, all nonzero, and write `ℓ(π) = Σ_j log f_π(z_j)`. LMAP denotes the spike-blind Lebesgue-MAP rule with penalty `ρ_π = −log m₁^π` (finite-rate part, S1). Its slope at `0+` is `w_π(0+)`.
+
+**N5 (escape is flat for the likelihood and decisive for LMAP) [F, A].** Let `π = π_f + εδ_∞` with `ε > 0` and `m₁^{π_f}(0) = ∫ λ π_f(dλ) < ∞`. Put `π_M = π_f + εδ_M`.
+1. `ℓ(π_M) → ℓ(π)` as `M → ∞`. [F] `tendsto_sum_log_escape`, with `A_j = f_{π_f}(z_j)` and `g_j = φ_σ(z_j − ·)`. The argument is `K(z, M) → φ_σ(z)`, the first-order limit `tendsto_integral_lapKernel`.
+2. For every `a > 0` there is `M₀` such that, for `M ≥ M₀`, LMAP with `π_M` sets every `|z| ≤ a` to zero, and zero is its unique minimizer. [F] `eventually_lmap_kills`.
+   - The proof bounds `ρ_M(t) ≥ log((c + εM)/(c + εM e^{−Mt}))`, with `c = m₁^{π_f}(0)`.
+   - That bound is concave in `t` (`concaveOn_neg_log_add_exp`), vanishes at `0`, and exceeds `n a²` at `t = a` once `M` is large.
+3. LMAP with `π` itself keeps every `z_j` with `n|z_j| > w_π(0+)`. [A] `ρ_π′(0+) = w_π(0+)`, so `b = 0` is not a local minimizer of `(n/2)(|z_j| − b)² + ρ_π(b)`.
+4. Conversely, suppose `π̂` has no spike but mass `η` on `[Λ, ∞)`. Moving that mass to `∞` changes `ℓ` by at most `Σ_j log(1 + η sup_{λ ≥ Λ} |K(z_j, λ) − φ_σ(z_j)| / f(z_j))`, which tends to `0` as `Λ → ∞`. [A] Same argument as in item 1.
+
+So if a likelihood maximizer charges `∞`, every likelihood neighborhood of it contains priors whose LMAP rule discards every observation. The functionals `w(0+) = ∫ λ² dπ / ∫ λ dπ` and the activation jump are unbounded on `[0, ∞]`, hence not weakly continuous. The NPMLE controls only weakly continuous functionals: its consistency (Kiefer–Wolfowitz) holds in the weak topology of the compactified rate space.
+
+**N6 (boundary curvature: the atom or large rates) [F, A].**
+- Since `Laplace(λ)` has variance `2/λ²`, `λ²(K(z, λ) − φ_σ(z)) → φ_σ″(z)`. [F] `tendsto_sq_mul_integral_lapKernel_sub` with `g = φ_σ(z − ·)`.
+- Hence the Lindsay gradient satisfies `D(λ) = D(∞) + σ⁻⁴ Q λ⁻² + o(λ⁻²)`, with
+  `Q(π) = p⁻¹ Σ_j (x_j² − 1) φ_σ(z_j)/f_π(z_j)`, `x_j = z_j/σ`. [F] `tendsto_sq_mul_lindsay_sub`.
+
+Consequences:
+- If the NPMLE charges `∞`, Lindsay's conditions give `D(∞) = 1 ≥ D(λ)`, so `Q(π̂) ≤ 0`. [F] `lindsay_curvature_nonpos`.
+- If `Q(π̂) > 0`, then `π̂` does not charge `∞`.
+- If `Q(π̂) < 0`, then `D(λ) < 1` for all large `λ`. By complementary slackness, `π̂` puts no mass on some `[Λ, ∞)`.
+
+**N7 (the weight is bounded by the largest rate) [F].** `w_π(t) ≤ sup supp π_f` for `t ≥ 0` (`emWeight_le_of_support`). The C12a requirement `w_π̂(0+) ≥ nτ` therefore forces `π̂` to charge rates `λ ≥ nτ`, that is `λσ ≥ √(2 log p)`: Laplace scales below `σ/√(2 log p)`. These are exactly the components that the likelihood sees only through the `O((λσ)⁻²)` term of N6.
+
+**N8 (the sign of `Q` is a fluctuation) [H, N].**
+- *Heuristic.* On the bulk of the null coordinates, `f_π̂ ≈ (1 − ω) φ_σ`, and signal coordinates contribute `φ_σ(z_j)/f(z_j) ≈ 0`. So `Q ≈ (1 − ω)⁻¹ p⁻¹ Σ_{null} (x_j² − 1)`, up to tail corrections. This is the centered empirical second moment of the null noise, whose sign is asymptotically a fair coin by the CLT.
+- *Mechanism.* On the event `Q(π̂) < 0`, N6 removes the large finite rates. If the remaining finite support lies below `nτ`, N7 gives `w_π̂(0+) < nτ`, and N5.3 makes LMAP keep every null coordinate with `|z_j| > w_π̂(0+)/n`.
+- *Numerics (§8.1).* At the converged NPMLE, `Q(π̂) ≤ 0` in 50–60% of the data sets. On 32 of those 33 data sets the NPMLE puts mass 0.98–0.998 on the atom, `w_π̂(0+)/(nτ) = 0.025–0.063` (medians), and LMAP keeps more than `(p − s)/2` null coordinates. With `Q > 0` it never does.
+
+**Consequence for C12a/C12b.** Spike-blind plug-in selection from the NPMLE (C12a/C12b) fails with non-vanishing probability. The analytic chain is N5–N7; the probability of the failure event is numerical (N8).
+
+**N9 (what is stable: a neighborhood of `∞` is null) [A; calibration H; N].**
+- For fixed data, the map `π ↦ P_π(λ_j ∈ [Λ, ∞] | z_j) = ∫_{[Λ,∞]} K(z_j, λ) π(dλ) / f_π(z_j)` is weakly continuous on `[0, ∞]` at every `π` with `π({Λ}) = 0`. The reason is that `λ ↦ K(z_j, λ)` is bounded and continuous on the compact space `[0, ∞]` (N1).
+- In particular the flat moves of N5, which slide mass inside `[Λ', ∞]` with `Λ' > Λ`, leave it unchanged.
+- Any selection rule that depends on `π` through weakly continuous functionals and treats `δ_∞` as null must therefore treat a whole neighborhood `[Λ, ∞]` of the boundary as null.
+- N7 suggests the calibration `Λ = nτ` [H]: a component with rate `λ` has its own weight `w ≤ λ`, so it kills at the universal threshold only if `λ ≥ nτ`.
+
+This gives the compactified posterior-probability rule **cPIP**: include `j` iff `P_π̂(λ_j < nτ | z_j) > 1/2`. Numerically it is invariant under the flat moves and near-exact, with at most 3 false positives and no false negatives (§8.1; conjecture C12d).
+
+**Emergent spike-and-slab.** The dichotomy is not assumed. It is forced by requiring that selection be a stable (weakly continuous) functional of a learned prior on the compactified rate space:
+- the "spike" is the neighborhood `[nτ, ∞]` of the boundary, not the atom;
+- the "slab" is its complement;
+- the atom at `∞` itself is weakly identified (N4) and selection-irrelevant.
 
 ## 7. Affine invariance
 
@@ -340,6 +386,8 @@ The boundary atom is invariant: `∞/s = ∞`. The jump `κ` of J1–J3 is scale
 Per-coordinate standardization (`λ_j = s_j r_j`, RQ10) is therefore compatible with every result above, provided the reference length is the noise scale of each coordinate.
 
 ## 8. Numerics [N]
+
+> **Correction (issue #24).** The fits in this section stop EM at a Lindsay gradient of `1 + 10⁻⁵`. That is 0.02–0.13 nats short of the optimum, with residual mass at the top of the grid. The LMAP rows and finding 3 describe that residual mass, not the NPMLE. §8.1 gives converged fits. The claims about the converged NPMLE are those of §8.1 and §6.1.
 
 `experiments/sim_npmle_boundary.py` (seed `20261212`) fits the NPMLE of §6 by fixed-grid EM on the mixing weights. The grid is `K` geometric rates on `[0.1, 100/σ]` plus the atom `λ = ∞`. Every fit reaches a Lindsay gradient `max D ≤ 1 + 10⁻⁴`.
 
@@ -366,9 +414,48 @@ Grid refinement (`K = 20, 40, 80`) moves the boundary mass from `0.19 → 0.10 �
 
 **Findings.**
 1. **The spike weight is weakly identified in finite samples (N4).** N2 identifies `ω` only in the limit. At `n = 400` the likelihood cannot tell `δ_∞` from `Laplace(λ)` with `λσ ≫ 1`. The fitted `π̂({∞})` is an artifact of the grid and is not an estimate of `1 − s/p`.
-2. **Rules that depend on `ω` inherit this instability.** PIP and ePIP do; the spike-blind LMAP rule does not. This is the empirical face of V4/V5: the learned prior supports exact selection through its penalty, not through its spike.
-3. **The learned weight kills through `w(0+)`, not through `w(τ)`.** The one-step constraint from a dense pilot (`w(τ) ≥ nτ`, §0) fails by a factor of 12–50. The constraint at exact zeros (`w(0+) ≥ nτ`) holds with a margin of 15–19. This is the G2 mechanism, `w(0)/w(d) = 1 + Hd`, for a nonparametric prior. The oracle constraints relevant to MAP or EM from exact zeros are therefore `w(0+) ≥ nτ` and `w(b₀ − τ) = o(√n)`, not the dense-pilot pair.
+2. **Rules that depend on how the null mass approaches `∞` inherit this instability.** This holds for PIP, ePIP *and* LMAP. The apparent stability of LMAP here is an artifact of the early-stopped EM (§8.1).
+3. **Withdrawn (issue #24).** This finding read "the learned weight kills through `w(0+)`, with margin 15–19". That margin is `w(0+) ≈ (residual mass) × 100/σ`, set by the grid top. By N7, `w(0+)` is at most the largest charged rate. At the converged NPMLE it is ≈ `0.03 nτ` on the event `Q ≤ 0` (§8.1). The dense-pilot statement `w(τ) < nτ` stands.
 4. **Efficiency is not yet visible at `n = 400`.** The bias is 0.08–0.28 standard errors and shrinks with `c`.
+
+### 8.1 Converged fits, grid top and initialization (issue #24) [N]
+
+`experiments/sim_npmle_gridtop.py` (seed `20261213`; raw output `results_npmle_gridtop.json`).
+
+**Kernel.** The kernel is evaluated through the Mills ratio, `K = (λσ/2) φ_σ(z) [R(λσ − |z|/σ) + R(λσ + |z|/σ)]`. It agrees with the form used in §8 to `10⁻¹²` and stays exact up to `λσ = 10⁸`.
+
+**Fits.** Each fit runs a short EM warm start, then L-BFGS-B and active-set Newton on the reformulation of Kim, Carbonetto, Stephens & Anitescu (2020). Settings:
+- `n = 400`; `(p, s, b₀/τ) ∈ {(500, 5, 2), (2000, 25, 3), (10000, 10, 3)}`; 20 data sets each;
+- grid tops `T ∈ {10, 10², 10³, 10⁴, 10⁶}/σ`, 8 grid points per decade, plus the atom at `∞`;
+- three initializations: uniform, 99% on the atom, 99% on the grid top.
+
+**Early-stopped EM against the converged fit** (`p = 2000, s = 25, b₀ = 3τ`; grid and stopping rule of §8; 12 data sets).
+- In 9 of 12 the Newton polish converged (`max D − 1 ≤ 10⁻¹⁴`). In 3 it did not (`max D − 1` up to `2.5·10⁻³`).
+- In the 9 converged cases:
+  - the §8 fit is 0.020–0.127 nats below the optimum;
+  - LMAP Hamming error goes from 0 to 1737–1810 in the 6 cases with `Q < 0`, and stays at 0 in the 3 cases with `Q > 0`;
+  - at the converged optimum with `Q < 0`, the atom carries 0.980–0.983 of the mass and rates `≥ 10/σ` carry none.
+
+**Converged NPMLE on well-conditioned grids** (`T ≤ 10²/σ`; best fit over the three initializations; `max D − 1 ≤ 6.5·10⁻¹³` for `T = 10/σ`).
+
+| `(p, s, b₀/τ)` | `Q(π̂) ≤ 0` | LMAP dense (`FP > (p−s)/2`), `Q ≤ 0` / `Q > 0` | LMAP exact, `Q > 0` | `w_π̂(0+)/(nτ)`, dense cases (median) | Atom mass, dense cases (median) | PIP exact, `Q ≤ 0` |
+|---|---|---|---|---|---|---|
+| (500, 5, 2) | 12/20 | 12/12 / 0/8 | 8/8 | 0.063 | 0.981 | 11/12 |
+| (2000, 25, 3) | 10/20 | 10/10 / 0/10 | 9/10 | 0.032 | 0.981 | 5/10 |
+| (10000, 10, 3) | 11/20 | 10/11 / 0/9 | 8/9 | 0.025 | 0.998 | 10/11 |
+
+**Grid top and initialization** (all fits; fraction of fits with exact selection).
+
+| Rule | `T = 10/σ` | `10²/σ` | `10³/σ` | `10⁴/σ` | `10⁶/σ` |
+|---|---|---|---|---|---|
+| LMAP | 0.40–0.45 | 0.48–0.57 | 0.72–0.90 | 0.87–1.00 | 0.68–1.00 |
+| PIP | 0.35–0.60 | 0.25–0.48 | 0.15–0.35 | 0.08–0.18 | 0.08–0.18 |
+| cPIP | 0.50–0.80 | 0.50–0.80 | 0.50–0.80 | 0.50–0.80 | 0.50–0.80 |
+
+**Findings.**
+1. **The dichotomy of N6/N8 is sharp.** At the converged NPMLE, spike-blind LMAP is dense in 32 of the 33 data sets with `Q ≤ 0` and in none of the 27 with `Q > 0`. The event `Q ≤ 0` has frequency 50–60%.
+2. **Large grid tops reproduce the artifact.** For `T ≥ 10⁴/σ`, the split of the null mass between the grid top and `∞` is set by the initialization; the median log-likelihood deficit between initializations is about 0.01 nats. A residual mass of about 0.005 at `T` is enough for LMAP to discard the nulls (N5). LMAP "succeeds" and PIP fails, for reasons unrelated to the data. At `T = 10⁶/σ` with `b₀ = 2τ`, the same mechanism also discards signals: LMAP is exact in only 68% of fits, with up to 1.1 false negatives on average.
+3. **The compactified PIP is invariant.** Across all grid tops and all three initializations it makes the same errors on each data set: at most 3 false positives and no false negatives in every fit. It is exact in 50–80% of the data sets. It is stable, but not yet exact with high probability at `n = 400` (C12d).
 
 ## 9. Answers to the §16 questions (current state)
 
@@ -381,7 +468,10 @@ Grid refinement (`K = 20, 40, 80`) moves the boundary mass from `0.19 → 0.10 �
 7. **Variational functional.** For the oracle problem: the risk of the chosen estimator, linear in `π` for Bayes risks, over the convex set `𝓕` of two linear moment constraints (V1–V2). For learning: the marginal log-likelihood over `(0,∞]` (§6).
 8. **Does the optimum exist?** Yes, for the NPMLE (N1). For linear risks it exists on a compactified `𝓕` if the risk is lower semicontinuous. This is not checked for every risk.
 9. **Finite-support optimal measures?** Yes, at most three atoms for linear objectives (V3) and at most `p` for the NPMLE (N1).
-10. **Can the optimal prior be estimated?** The NPMLE is identifiable in the limit (N2), but its spike weight is weakly identified at realistic `n` (§8, N4). The learned finite-rate penalty gives exact selection numerically. Whether it satisfies the oracle constraints is open.
+10. **Can the optimal prior be estimated?**
+    - The NPMLE is identifiable in the limit (N2), but its spike weight is weakly identified at realistic `n` (N4).
+    - Its spike-blind LMAP plug-in does **not** select stably. It depends on likelihood-flat mass near `λ = ∞` (N5) and fails on the event `Q(π̂) ≤ 0` (N6–N8, §8.1).
+    - What can be estimated stably is the posterior probability of a neighborhood `[nτ, ∞]` of the boundary (N9, compactified PIP).
 11. **External hyperparameters.**
     - Gamma: one window scale (`c`).
     - Oracle-feasible laws: `(A, B, τ, D)` are dimension-calibrated.
@@ -389,6 +479,12 @@ Grid refinement (`K = 20, 40, 80`) moves the boundary mass from `0.19 → 0.10 �
 12. **Comparison with Gamma.** Gamma has no jump in any limit (G3), L0 only after rescaling by `log H` (G4), and a one-step beta-min gap (G5), which the iterated EM avoids through exact zeros (G2).
 13. **Beta-min.** One-step selection plus efficiency improves from `log p/√n` (Gamma, dense pilot) to `√(log p/n)` (two-point benchmark), for a calibrated, not learned, law.
 14. **Affine invariance.** Yes, with the noise-scale reference length (§7).
-15. **Does the actual EM achieve the oracle?** For Gamma, under H3–H5 (formal). For the latent-rate EM with a spike, zeros are absorbing (S2), so ECME is needed. For NPMLE-driven EM, open.
-16. **Formally verified.** I1–I3, `w′ ≤ 0`, J1, J3, J4 and G1–G5 at LeanWiki `2239c30` (`InverseWeight`) and `427c2cf` (`SingularPenalty`); see `THEOREMS.md`. Everything else here is analytic, classical or numerical.
-17. **Smallest unresolved obstacle.** A learning-to-feasibility theorem in the exact-zero form suggested by §8: with probability → 1, the NPMLE satisfies `w_π̂(0+) ≥ (1+δ)nτ` and `w_π̂(b₀ − τ) = o(√n)`. Equivalently: a lower bound on the size-biased tilted mean `E_{ν̂_0}[λ]` and an upper bound on `E_{ν̂_t}[λ]` at `t = b₀ − τ`. The dense-pilot form `w_π̂(τ) ≥ nτ` is numerically false (§8, finding 3).
+15. **Does the actual EM achieve the oracle?**
+    - For Gamma, under H3–H5 (formal).
+    - For the latent-rate EM with a spike, zeros are absorbing (S2), so ECME is needed.
+    - For NPMLE-driven, spike-blind LMAP/EM: no, with non-vanishing probability (§6.1).
+    - For the compactified PIP: open (C12d).
+16. **Formally verified.** I1–I3, `w′ ≤ 0`, J1, J3, J4 and G1–G5 at LeanWiki `2239c30` (`InverseWeight`) and `427c2cf` (`SingularPenalty`); N5.1–N5.2, N6 (general bounded `C²` kernel) and N7 at `7844d80` (`LaplaceLocationLimit`, `EscapeSelection`); see `THEOREMS.md`. Everything else here is analytic, classical or numerical.
+17. **Smallest unresolved obstacle.**
+    - The previous obstacle (C12a: `w_π̂(0+) ≥ (1+δ)nτ` with probability → 1) is refuted numerically. `w(0+)` is an unbounded, not weakly continuous functional on `[0, ∞]`, and the likelihood does not control it (N5–N8).
+    - The new obstacle is C12d: exact selection, with probability → 1, by the compactified PIP `P_π̂(λ_j < nτ | z_j) > 1/2`. It needs a rate for the weak approximation of the NPMLE on `[0,∞]` near the boundary, uniformly over the `p` coordinates, and a justification of the calibration `Λ = nτ`.
