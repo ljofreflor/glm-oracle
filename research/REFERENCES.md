@@ -183,7 +183,7 @@ Digested in LeanWiki PR #32 (`sources/registry/*.yaml`, `wiki/sources/*.md`). Pe
 
 ## Affine equivariance (issue #30)
 
-Metadata verified 2026-12-13. Entries are in LeanWiki `sources/bibliography.bib` (PR #34). They are cited for positioning only; they are not digested into LeanWiki and nothing formal depends on them.
+Metadata verified 2026-12-13. Entries are in LeanWiki `sources/bibliography.bib` (PR #34, merged as `9db2f15`). They are cited for positioning only; they are not digested into LeanWiki and nothing formal depends on them.
 
 | Reference | Use here |
 |---|---|

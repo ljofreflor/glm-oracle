@@ -3,7 +3,7 @@
 
 ## Affine-equivariant hierarchical EM-LASSO (issue #30; 2026-12-13)
 
-- **Done** (analytic; Lean in LeanWiki issue #33, PR #34 (open, CI in progress, not merged), 5 modules, 55 audited declarations, standard axioms only, local build clean):
+- **Done** (analytic and formal; LeanWiki issue #33, PR #34, merged as `9db2f15`; main CI run 49176410034 passed; 5 modules, 55 audited declarations, standard axioms only; formal scope per THEOREMS AF rows):
   - group action and invariants (AF1, AF2);
   - characterization of equivariant rate priors (AF3);
   - E, β and H steps (AF5–AF8);
@@ -22,9 +22,8 @@
   4. **GLM oracle in intrinsic units.** Only algorithmic equivariance is done.
   5. **C15e.** Robust scales.
 - **Next.**
-  - Merge LeanWiki #34 after CI passes and the user confirms.
-  - Record its SHA in AF1–AF16 and in the manuscript.
-  - Then attempt C15c.
+  - LeanWiki #34 merged on user confirmation (2026-12-13) as `9db2f15`; SHA recorded in AF1–AF16 and in the manuscript.
+  - Next: attempt C15c.
 
 ## Scale-family rate hierarchies (issue #28; 2026-12-13)
 

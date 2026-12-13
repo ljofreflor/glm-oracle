@@ -1,6 +1,6 @@
 # Session report — Affine-equivariant hierarchical EM-LASSO (2026-12-13)
 
-Issue #30 (RQ10, #18). LeanWiki issue #33, PR #34: local build clean, 55 declarations audited with standard axioms only. **Not merged; CI not yet confirmed at the time of writing.** THEOREMS rows AF1–AF16 keep analytic status until the merge SHA is recorded.
+Issue #30 (RQ10, #18). LeanWiki issue #33, PR #34: 55 declarations audited with standard axioms only; PR CI runs 49175054828 and 49175058691 passed; merged on user confirmation as `9db2f15` (main CI run 49176410034 passed). THEOREMS rows AF1–AF16 are FORMALLY_VERIFIED in their listed components.
 
 - **Question.** Is the hierarchical EM-LASSO (intrinsic rates `λ_j = s_j(X) H U_j`, unpenalized intercept, learned `H`) equivariant under `X' = XD + 1bᵀ` at every iteration? Does the oracle theorem transfer?
 - **Main theorem (AF9).**

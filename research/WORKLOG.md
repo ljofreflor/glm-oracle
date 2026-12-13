@@ -17,7 +17,7 @@
 - **Lean** (LeanWiki issue #33, PR #34, branch `research/33-affine-equivariance`, commit `5988790`):
   - modules `Statistics.AffinePredictorTransform`, `Optimization.WeightedLassoEquivariance`, `Shrinkage.ScaleFamilyEMEquivariance`, `Statistics.AffineOracleTransfer`, plus the general module `Probability.GaussianOrthogonalImage` (commit `b974f1f`);
   - 55 audited declarations, standard axioms only; local build clean, no warnings;
-  - PR CI runs 49173742815 and 49173828453 were in progress at the time of writing; **not merged**.
+  - PR CI runs 49175054828 and 49175058691 (head `b974f1f`) passed. Merged on user confirmation (2026-12-13) as `9db2f150fc70c90d8a67e4a3f3de37d480109782`; main CI run 49176410034 passed. AF1–AF16 marked FORMALLY_VERIFIED in their listed components.
 - **Noise law discharged.**
   - The first version (`5988790`) took the law of `Zᵀε/n` as an explicit hypothesis.
   - The pinned Mathlib does contain rotation invariance (`stdGaussian_map`, `charFunDual_pi`, `Measure.ext_of_charFunDual`).

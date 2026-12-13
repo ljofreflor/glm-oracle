@@ -522,7 +522,7 @@ Setting: `λ_j = H U_j`, `U_j ~ G` iid, `H ~ Exp(c)`, orthogonal design, EM join
 
 ## C15. Affine-equivariant hierarchical EM-LASSO (issue #30, 2026-12-13)
 
-Analytic source: `affine-equivariance-proof.md`. Lean: LeanWiki issue #33, PR #34 (open, CI in progress, not merged). See `THEOREMS.md`, rows AF1–AF16.
+Analytic source: `affine-equivariance-proof.md`. Lean: LeanWiki issue #33, PR #34, merged as `9db2f15`; main CI run 49176410034 passed. See `THEOREMS.md`, rows AF1–AF16.
 
 Setting:
 - coordinatewise affine group `X' = XD + 1bᵀ`, with `d_j ≠ 0`;
@@ -530,7 +530,7 @@ Setting:
 - intrinsic rates `λ_j = s_j(X) r_j`, with `r_j = H U_j`;
 - EM jointly in `(β₀, β, H)`.
 
-- **C15a (proved analytically; Lean in PR #34).** Selected-trajectory equivariance.
+- **C15a (proved; FORMALLY_VERIFIED at LeanWiki `9db2f15`).** Selected-trajectory equivariance.
   - Assumptions:
     - the rate law is equivariant;
     - E-step on intrinsic rates;
@@ -540,7 +540,7 @@ Setting:
   - Conclusion: `x'⁽ᵏ⁾ = T x⁽ᵏ⁾` for every `k`. Hence `S'⁽ᵏ⁾ = S⁽ᵏ⁾`, `β'⁽ᵏ⁾ = D⁻¹β⁽ᵏ⁾` and `H'⁽ᵏ⁾ = H⁽ᵏ⁾`, in finite samples, for any loss of the linear predictor.
   - Rate priors: a design-indexed rate prior is equivariant iff the law of `λ/s(X)` is constant on orbits.
   - The H-step in original units is not equivariant (counterexample).
-- **C15b (proved analytically; Lean in PR #34).** Oracle transfer.
+- **C15b (proved; FORMALLY_VERIFIED at LeanWiki `9db2f15`).** Oracle transfer.
   - For designs whose standardized centered columns are orthogonal, the SF8/SF9 whole-trajectory oracle theorem holds in intrinsic units, with intrinsic beta-min `min_{j∈S} s_j|β*_j|`.
   - For iid `N(0,1)` errors, the law of `Zᵀε/n` (iid `N(0, 1/n)`) is proved in Lean from `ZᵀZ = nI` (`map_noiseMap_gaussian`), so `tendsto_prob_affOracleEvent_gaussian` has no law hypothesis. The noise variance is normalized to 1, as in SF9.
 - **C15c (open).** Non-orthogonal designs and GLMs.

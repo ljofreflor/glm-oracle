@@ -1,6 +1,6 @@
 # Affine-equivariant hierarchical EM-LASSO: whole-trajectory equivariance and oracle transfer
 
-Issue: glm-oracle #30 (RQ10, #18). LeanWiki: issue #33, PR #34 (branch `research/33-affine-equivariance`). Builds on issue #28 (`scale-family-oracle-proof.md`; LeanWiki `c7ca66a`).
+Issue: glm-oracle #30 (RQ10, #18). LeanWiki: issue #33, PR #34, merged as `9db2f15`. Builds on issue #28 (`scale-family-oracle-proof.md`; LeanWiki `c7ca66a`).
 
 Status labels follow `THEOREMS.md` (rows AF1–AF16). Lean names refer to the modules
 - `Statistics.AffinePredictorTransform` (**APT**),
@@ -8,7 +8,7 @@ Status labels follow `THEOREMS.md` (rows AF1–AF16). Lean names refer to the mo
 - `Shrinkage.ScaleFamilyEMEquivariance` (**SFE**),
 - `Statistics.AffineOracleTransfer` (**AOT**).
 
-PR #34 is open. Nothing below is `FORMALLY_VERIFIED` until it is merged and its SHA is recorded.
+PR #34 is merged as `9db2f15` (main CI run 49176410034 passed). The formal scope of each statement is listed in `THEOREMS.md`, rows AF1–AF16; statements described below as analytic or not formalized remain so.
 
 ## 0. Setting and what is proved
 

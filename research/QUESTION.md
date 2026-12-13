@@ -311,7 +311,7 @@ with all other columns unchanged and an unpenalized intercept. Under the paramet
 
 This is an open research requirement, not a claim that the current estimator already satisfies it. Keep the scope on hierarchical EM-LASSO with proper or improper individual rate priors.
 
-**Status (2026-12-13, issue #30; `affine-equivariance-proof.md`, THEOREMS rows AF1–AF16; Lean in LeanWiki PR #34, not merged).**
+**Status (2026-12-13, issue #30; `affine-equivariance-proof.md`, THEOREMS rows AF1–AF16; Lean in LeanWiki PR #34, merged as `9db2f15`).**
 - **Obligation 1.**
   - Equivariant rate priors are characterized: the law of `λ/s(X)` must be constant on orbits.
   - Jacobians and improper mixtures are handled.
