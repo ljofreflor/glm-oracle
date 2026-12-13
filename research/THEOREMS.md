@@ -156,6 +156,34 @@ LeanWiki formalization: issue #31, PR #32 (https://github.com/ljofreflor/lean-wi
 | SF16 | `Cov(λ_i, λ_j) = Var(H)E[U]²`; Gamma–Exp `Corr = a/(a+2)`; positive dependence neither necessary (frozen `H`) nor sufficient (degenerate, Pareto) | ANALYTICALLY_PROVED | — | §6.4, §7 |
 | SF17 | Learned `H` removes transient first-step false positives (exact at the final iterate more often than at every iterate) | NUMERICALLY_SUPPORTED | — | §6.4, §9 |
 
+## Affine-equivariant hierarchical EM-LASSO, issue #30 (RQ10)
+
+Analytic source: `affine-equivariance-proof.md`.
+
+LeanWiki formalization: issue #33, PR #34 (https://github.com/ljofreflor/lean-wiki/pull/34), branch `research/33-affine-equivariance`.
+- Modules: `LeanWikiLib.Statistics.AffinePredictorTransform`, `LeanWikiLib.Optimization.WeightedLassoEquivariance`, `LeanWikiLib.Shrinkage.ScaleFamilyEMEquivariance`, `LeanWikiLib.Probability.GaussianOrthogonalImage`, `LeanWikiLib.Statistics.AffineOracleTransfer`.
+- Local compilation: clean, no warnings. Local axiom audit (`AxiomAuditAffineEquivariance.lean`): 55 declarations, standard axioms only (branch head `b974f1f`).
+- **The PR is not merged.** Every row keeps its analytic status, and declarations are listed without a SHA until the merge.
+
+| ID | Statement | Status | LeanWiki reference (PR #34, pending) | Analytic source |
+|---|---|---|---|---|
+| AF1 | Group action `X' = XD + 1bᵀ`, `T(β₀,β) = (β₀ − bᵀD⁻¹β, D⁻¹β)`: linear predictor and support preserved; bijection; composition; elementary one-column map; negative scales allowed | ANALYTICALLY_PROVED | `AffinePredictorTransform.linPred_affParam`, `affParam_ne_zero_iff`, `affParamEquiv`, `affParam_comp`, `affDesign_elementary`, `affParam_elementary` | §1 |
+| AF2 | sd and centered norm scale by `\|d_j\|`; centered intercept invariant; `θ'_j = sign(d_j)θ_j`; constant columns (`sd = 0`) preserved, exclusion convention equivariant | ANALYTICALLY_PROVED | `colSd_affDesign`, `colCNorm_affDesign`, `cInt_affParam`, `mul_affParam`, `abs_mul_affParam`, `colSd_eq_zero_iff`, `colSd_affDesign_pos_iff` | §2 |
+| AF3 | Characterization: a design-indexed rate prior is equivariant iff the law of `λ/s(X)` is constant on orbits (both directions); design-free intrinsic laws are sufficient | ANALYTICALLY_PROVED | `ScaleFamilyEMEquivariance.prior_equivariant_iff`, `prior_equivariant_of_intrinsic` | §3 |
+| AF4 | Laplace Jacobian `\|d_j\|` for densities and every (proper or improper) scale mixture; `J_{X'}(Tx) = J_X(x) + Σ log\|d_j\|` | ANALYTICALLY_PROVED | `laplaceDens_affine`, `laplaceMix_affine`, `laplaceMix_intrinsic`, `logPost_stateMap` | §4 |
+| AF5 | E-step on intrinsic rates: `w'_j = \|d_j\|w_j`; Gamma weight `s_j(a+1)/(1/H + s_j\|β_j\|)` | ANALYTICALLY_PROVED | `emW_stateMap`, `emW_gamma` | §5 |
+| AF6 | Minimizer sets of the weighted LASSO with intercept correspond, `𝓑_{X'}(\|d\|w) = T𝓑_X(w)`, for every loss of the linear predictor (no convexity or uniqueness) | ANALYTICALLY_PROVED | `WeightedLassoEquivariance.isWLIntMin_affParam_iff`, `wlIntMinSet_affDesign` | §6 |
+| AF7 | Intrinsic tie-break (centered intercept + intrinsic coefficients): equivariant; unique for convex loss; exists for continuous loss | ANALYTICALLY_PROVED | `qForm_affParam`, `isTieBreak_affParam_iff`, `isTieBreak_unique`, `exists_isTieBreak` | §6 |
+| AF8 | H-step invariant; Gamma H-step `hStep(Σ ω_H(t_j))` with intrinsic moments; the original-unit `hStep(Σ w_j)` is not invariant | ANALYTICALLY_PROVED | `isMStep_intrinsic_affParam`, `isMStep_intrinsic_gamma_iff`, `originalUnits_hStep_not_invariant(_example)` | §7 |
+| AF9 | **Main theorem.** `F_{X'}∘T = T∘F_X`; selected trajectories with `x'⁽⁰⁾ = Tx⁽⁰⁾` satisfy `x'⁽ᵏ⁾ = Tx⁽ᵏ⁾` for all `k`; support, `β' = D⁻¹β` and `H' = H` at every iteration, finite samples, no convergence assumed | ANALYTICALLY_PROVED | `isAffEMStep_conj`, `isAffTraj_stateMap_iff`, `affTraj_eq_stateMap`, `selTraj_equivariant`, `selTraj_support`, `stateMap_nullStart` | §8 |
+| AF10 | Non-vacuity: for Gamma and orthogonally standardizable designs, exact trajectories exist and are selected trajectories | ANALYTICALLY_PROVED | `AffineOracleTransfer.exists_affTraj_gamma`, `isSelTraj_of_isAffTraj_stdOrth` | §8 |
+| AF11 | Orthogonal standardized design: unique β-step `(ȳ, soft(w/n, ζ))`; EM trajectories are sequence-model trajectories with `ζ = Zᵀy/n` | ANALYTICALLY_PROVED | `wlIntObj_stdOrth`, `isWLIntMin_stdOrth_iff`, `isAffTraj_stdOrth` | §9 |
+| AF12 | Deterministic oracle transfer of SF8 in intrinsic units; `ζ = D⁻¹β* + Zᵀε/n` | ANALYTICALLY_PROVED | `affEM_oracle_transfer`, `zeta_model` | §9 |
+| AF13 | Probabilistic oracle transfer (beta-min `(2+ε)τ` in intrinsic units, `σ = 1`) for iid `N(0,1)` errors; the law `Zᵀε/n ~ iid N(0,1/n)` is derived from `ZᵀZ = nI` (rotation invariance) | ANALYTICALLY_PROVED | `preimage_oracleEvent_subset`, `tendsto_prob_affOracleEvent`, `GaussianOrthogonalImage.map_pi_gaussianReal_of_orthogonal_rows`, `map_noiseMap_gaussian`, `tendsto_prob_affOracleEvent_gaussian` | §9 |
+| AF14 | Dual feasibility on `1ᵀu = 0`, duality gap and Gap Safe test outcome invariant; translations matter off `1ᵀu = 0` | feasibility, test outcome: ANALYTICALLY_PROVED; gap invariance and validity of the intercept Gap Safe rule: ANALYTICALLY_PROVED, not formalized | `dualFeasible_affDesign_iff`, `screenTest_affDesign_iff`, `corr_affDesign_of_sum_zero`, `corr_translation_ne` | §11 |
+| AF15 | Counterexamples: column mixing changes support; plain LASSO changes support under rescaling | ANALYTICALLY_PROVED + NUMERICALLY_SUPPORTED | `mixing_changes_support`, `unstandardized_lasso_not_invariant` | §1, §12 |
+| AF16 | GLM algorithmic equivariance (score, Fisher information, KKT, penalized IRLS subproblem, GEM relation, dispersion); invariant weighted irrepresentability | ANALYTICALLY_PROVED (IRLS subproblem through AF6, which holds for any `L(η)`); rest not formalized | — (AF6 covers the IRLS subproblem) | §10 |
+
 ## Legacy formalization in this repository
 
 The former `GlmOracle/` library (984 declarations) is now `LeanWikiLib.OracleLasso` on LeanWiki `main` @ `fa890bf` (PR #14). Modules `GlmOracle.X` became `LeanWikiLib.OracleLasso.X`, and the declaration namespace `GlmOracle` became `OracleLasso`; declaration names are otherwise unchanged. Its sources were removed from this repository in glm-oracle PR #16, after all 91 files were compared with the migrated copies modulo this renaming (issue #12). Earlier documents that cite `GlmOracle.*` declarations refer to the corresponding `OracleLasso.*` declarations @ `fa890bf`.

@@ -1,5 +1,25 @@
 # Failed attempts and precise obstructions
 
+## Affine equivariance: constructions that are not equivariant (issue #30; 2026-12-13)
+
+- **H-step on original-unit weights `hStep(Σ w_j)`.**
+  - `w' = |d|w` changes the sum unless all `|d_j| = 1`.
+  - Lean: `originalUnits_hStep_not_invariant(_example)`.
+  - Numerically, support differs in every replication (20/20/20/10).
+  - Use intrinsic magnitudes `s_j|β_j|`.
+- **Unstandardized penalty `λΣ|β_j|`.**
+  - Lean: `unstandardized_lasso_not_invariant`.
+  - Mean support difference 18–92 in the simulations.
+- **Original-unit stopping rules** (EM and inner solver). The EM stopping iteration differs in 64 of 70 replications. The inner-solver rule breaks exact equivariance at the level of its tolerance.
+- **Tie-break by minimal ℓ1 norm of original coefficients.** Different supports on a collinear pair. Use the intrinsic quadratic tie-break.
+- **First probabilistic-transfer attempt.**
+  - Taking the image measure of a non-measurable event with `Measure.le_map_apply` gives the wrong inequality direction.
+  - Replaced by the measurable event `{∀j, |ω_j| ≤ τ}` with `Measure.map_apply`.
+- **Treating Gaussian rotation invariance as missing.**
+  - The first version stated the law of `Zᵀε/n` as an explicit hypothesis, without searching the Gaussian part of Mathlib.
+  - The pinned Mathlib has `stdGaussian`, `charFunDual_pi` and `Measure.ext_of_charFunDual`, which were enough to prove it (commit `b974f1f`).
+  - Lesson: search `Mathlib/Probability/Distributions/Gaussian/` before recording a Gaussian law as a frontier.
+
 ## Scale-family EM: starts and hypotheses that do not work (issue #28; 2026-12-13)
 
 - **Least-squares start, any `G` with bounded tail index `A`.**

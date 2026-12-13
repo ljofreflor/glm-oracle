@@ -754,6 +754,88 @@ $E[\lambda\mid\beta]=\varphi'(|\beta|)$; Ghosh--Chakrabarti (2017) prove contrac
 multiple-testing optimality for global--local priors with regularly varying tails on
 $\lambda^2$, not the oracle property of an EM trajectory.
 
+\section{Affine equivariance of the intrinsic-rate EM-LASSO}\label{sec:affine}
+Issue \#30 (RQ10); analytical source \texttt{research/affine-equivariance-proof.md};
+registry rows AF1--AF16. Formalization: LeanWiki PR~\#34 (issue \#33), modules
+\texttt{Statistics.AffinePredictorTransform}, \texttt{Optimization.WeightedLassoEquivariance},
+\texttt{Shrinkage.ScaleFamilyEMEquivariance}, \texttt{Probability.GaussianOrthogonalImage},
+\texttt{Statistics.AffineOracleTransfer}; 55 declarations, standard axioms only, local build
+clean. \emph{The PR is not merged}; its CI had not yet completed when this was written, so no result below is
+labelled [F]. Labels: [A] analytic; [A, L] analytic with a Lean proof in the open PR;
+[N] numerical.
+
+\textbf{Setting.} Data $(X,y)$, unpenalized intercept, loss $L(\eta)$ of the linear
+predictor $\eta=\beta_01+X\beta$. The group $\{(d,b):d_j\neq0\}$ acts by $X'=XD+1b^\top$ and
+on parameters by $T(\beta_0,\beta)=(\beta_0-b^\top D^{-1}\beta,\,D^{-1}\beta)$, which preserves
+$\eta$ and the support. Intrinsic rates: $\beta_j\mid r_j\sim\mathrm{Laplace}(s_j(X)r_j)$,
+$r_j=HU_j$, $U_j\sim G$ iid, $H\sim\mathrm{Exp}(c)$, with an equivariant scale
+$s_j(XD+1b^\top)=|d_j|s_j(X)>0$.
+\begin{enumerate}
+  \item {[A, L]} \textbf{Priors.} A design-indexed rate prior is equivariant iff the law of
+  $\lambda/s(X)$ is constant on orbits; design-free intrinsic laws suffice. The standard
+  deviation is not forced: any equivariant positive scale works.
+  \item {[A, L]} \textbf{Objective.} The Laplace density and every proper or improper scale
+  mixture pick up the Jacobian $|d_j|$, so the log posterior shifts by the constant
+  $\sum_j\log|d_j|$; MAP sets correspond.
+  \item {[A, L]} \textbf{Steps.} E-step $w'_j=|d_j|w_j$ (Gamma:
+  $w_j=s_j(a+1)/(1/H+s_j|\beta_j|)$). The minimizer sets of the weighted LASSO with
+  intercept correspond, $\mathcal B_{X'}(|d|w)=T\mathcal B_X(w)$, for \emph{every} loss
+  $L(\eta)$ (no convexity, uniqueness or $p\le n$). The intrinsic tie-break
+  $(\beta_0+\bar x^\top\beta)^2+\sum_j(s_j\beta_j)^2$ is equivariant, unique for convex $L$
+  and exists for continuous $L$. The H-step depends only on $s_j|\beta_j|$ and is
+  invariant; an H-step fed with original-unit weights $\sum_jw_j$ is not (formal
+  counterexample).
+  \item {[A, L]} \textbf{Main theorem.} $F_{X'}\circ T=T\circ F_X$ as step relations. For
+  selected trajectories (intrinsic tie-break, exact H-step) with $x'^{(0)}=Tx^{(0)}$:
+  $x'^{(k)}=Tx^{(k)}$ for every $k$, i.e.\ $S'^{(k)}=S^{(k)}$,
+  $\beta'^{(k)}=D^{-1}\beta^{(k)}$, $H'^{(k)}=H^{(k)}$, in finite samples and without
+  convergence assumptions. The null start is fixed by $T$.
+  \item {[A, L]} \textbf{Oracle transfer.} If $Z=XD+1b^\top$ has centered columns and
+  $Z^\top Z=nI$, the $\beta$-step has the unique minimizer
+  $(\bar y,\mathrm{soft}(w/n,\zeta))$, $\zeta=Z^\top y/n=D^{-1}\beta^*+Z^\top\varepsilon/n$,
+  and every EM trajectory on $X$ is, in intrinsic units, a sequence-model trajectory
+  (Section~\ref{sec:scalefam}). For iid $N(0,1)$ errors, $Z^\top\varepsilon/n$ is iid
+  $N(0,1/n)$; this is proved (orthogonal-row images of iid standard Gaussians are iid
+  Gaussian, via characteristic functions on the dual). Hence the whole-trajectory oracle
+  theorem holds on $X$ with intrinsic beta-min $\min_{j\in S}s_j|\beta^*_j|\ge
+  (2+\varepsilon)\tau_n$.
+  \item {[A, L]} \textbf{Certificates.} Dual feasibility on $\{1^\top u=0\}$ and the outcome
+  of the centered Gap Safe test are invariant; off that subspace translations change the
+  correlations. [A] Invariance of the duality gap and validity of the intercept Gap Safe
+  rule.
+  \item {[A]} \textbf{GLM.} Score, Fisher information (transformed by the Jacobian of $T$),
+  KKT conditions, the penalized IRLS subproblem (a loss of $\eta$, item 3) and dispersion
+  updates are equivariant. The design-level oracle theorem has not been transferred to the
+  intrinsic H-step (open).
+  \item {[N]} \textbf{Paired simulations} (\texttt{experiments/sim\_affine\_equivariance.py};
+  orthogonal, AR(0.6), rank-deficient and $p>n$ designs; 70 paired replications;
+  $|d_j|\in[10^{-3},10^3]$ with mixed signs and shifts). The intrinsic Gamma and
+  half-normal EM have identical supports at all 30 iterations of every replication, with
+  coefficient errors $\le6.4\times10^{-12}$ (Gamma) and $\le1.1\times10^{-7}$ (half-normal,
+  scalar optimizer tolerance). The original-unit H-step and the unstandardized LASSO
+  change the support in every replication; original-unit stopping rules stop at different
+  iterations in 64 of 70 replications.
+\end{enumerate}
+\textbf{Answer and limits.} With design-equivariant rates, intrinsic H-moments, an
+intrinsic tie-break and intrinsic start and stopping rules, the hierarchical EM-LASSO is
+exactly equivariant along its whole trajectory, and the oracle theorem transfers to any
+orthogonally standardizable design in intrinsic units. Invariance comes from the
+reparametrization together with equivariant rates; it is not a property of the hierarchy,
+which only has to be shown compatible with it. Invariance does not imply the oracle
+property, and the oracle property is not used to prove invariance. The endogenous learning
+of the regularization level is \emph{not} resolved (Section~\ref{sec:scalefam}). Open:
+non-orthogonal designs and GLMs at the oracle level, existence of selected trajectories
+for general $G$, robust scales.
+
+\textbf{Literature boundary.} Scale variance of the plain LASSO and invariance of the
+standardized and OLS-pilot adaptive LASSO (Lee--Shi--Gao 2022); equivalence of
+$s_j$-scaled local scales with standardization (Piironen--Vehtari 2017); invariance of
+exact EM under bijective reparametrizations (Kunstner--Kumar--Schmidt 2021, citing
+Varadhan--Roland 2004); linear invariance of $g$-priors (Liang et al.\ 2008). These make the
+equivariance principle known. Not found in the literature: the characterization of
+equivariant rate priors, the H-step counterexample, the tie-break analysis, the
+whole-trajectory statement for a learned global scale, and the oracle transfer.
+
 \section{Literature audit}
 Zhang (2015) Bernstein Thm~17 uses \emph{prescribed} $(\eta_n,\alpha_n)$, not learned
 mixers. Zhang--Li (2013) subordinators/ECME require care with properness.

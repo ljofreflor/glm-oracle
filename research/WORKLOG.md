@@ -1,5 +1,36 @@
 # glm-oracle worklog
 
+## 2026-12-13 — Issue #30: affine-equivariant hierarchical EM-LASSO
+
+- **Analytic** (`affine-equivariance-proof.md`, AF1–AF16):
+  - group `X' = XD + 1bᵀ` and parameter map `T`;
+  - characterization of equivariant rate priors (both directions);
+  - Jacobian and normalizer bookkeeping, including improper mixtures (objective shift `Σ log|d_j|`);
+  - correspondence of minimizer sets of the weighted LASSO with intercept, for any `L(η)`;
+  - intrinsic tie-break (equivariant; unique for convex loss; exists for continuous loss);
+  - invariant H-step, and a counterexample for the original-unit H-step;
+  - main theorem: selected-trajectory equivariance at every iteration;
+  - oracle transfer through the standardized design;
+  - GLM algorithmic equivariance;
+  - certificate invariance;
+  - counterexamples.
+- **Lean** (LeanWiki issue #33, PR #34, branch `research/33-affine-equivariance`, commit `5988790`):
+  - modules `Statistics.AffinePredictorTransform`, `Optimization.WeightedLassoEquivariance`, `Shrinkage.ScaleFamilyEMEquivariance`, `Statistics.AffineOracleTransfer`, plus the general module `Probability.GaussianOrthogonalImage` (commit `b974f1f`);
+  - 55 audited declarations, standard axioms only; local build clean, no warnings;
+  - PR CI runs 49173742815 and 49173828453 were in progress at the time of writing; **not merged**.
+- **Noise law discharged.**
+  - The first version (`5988790`) took the law of `Zᵀε/n` as an explicit hypothesis.
+  - The pinned Mathlib does contain rotation invariance (`stdGaussian_map`, `charFunDual_pi`, `Measure.ext_of_charFunDual`).
+  - `GaussianOrthogonalImage.map_pi_gaussianReal_of_orthogonal_rows` now proves that a matrix with orthogonal rows of squared norm `v` maps iid `N(0,1)` to iid `N(0,v)`. `map_noiseMap_gaussian` and `tendsto_prob_affOracleEvent_gaussian` follow, with no law hypothesis.
+- **Numerics.** `experiments/sim_affine_equivariance.py` and `summarize_affine_equivariance.py`:
+  - 4 designs, 70 paired replications;
+  - transforms with `|d| ∈ [10⁻³, 10³]`, mixed signs and shifts;
+  - stopping-rule and inner-stop experiments.
+  - See §13.1.
+- **Literature.**
+  - Equivariance of the standardized LASSO and of exact EM under reparametrization is known: Lee–Shi–Gao 2022; Piironen–Vehtari 2017; Kunstner–Kumar–Schmidt 2021.
+  - The contribution is the joint verification for the hierarchical estimator with learned `H`, the counterexamples, the prior characterization and the oracle transfer.
+
 ## 2026-12-13 — Issue #28: which scale laws of the rates give an oracle EM-LASSO
 
 - **Registry maintenance.**
