@@ -1,9 +1,9 @@
 # Session report — NPMLE plug-in selection and flat directions at infinite rate (2026-12-12)
 
-Issue #24, on the PR #23 branch. LeanWiki PR #28 (issue #27): CI passed, **not merged**. Rows N5–N7 are therefore ANALYTICALLY_PROVED, not FORMALLY_VERIFIED.
+Issue #24, on the PR #23 branch. LeanWiki PR #28 (issue #27) merged after user confirmation as `7844d80`; main CI run 49059083182 passed. Rows N5.1–N5.2, N6 (general kernel) and N7 are FORMALLY_VERIFIED.
 
 - **Correction.** The positive LMAP numerics of PR #23 (§8: exact selection, `w(0+) ≈ 15–19 nτ`) came from EM stopped at a Lindsay gradient of `1 + 10⁻⁵`, 0.02–0.13 nats below the optimum, with residual mass at the grid top.
-- **Mechanism (analytic, Lean in PR #28).**
+- **Mechanism (Lean @ `7844d80`).**
   - Moving the atom at `∞` to a large finite rate is invisible to the likelihood (`o(1)`) but makes LMAP discard every observation (N5).
   - `w ≤ sup supp` (N7).
   - The boundary curvature `Q` decides between the atom and large rates. A maximizer that charges `∞` has `Q ≤ 0` (N6).

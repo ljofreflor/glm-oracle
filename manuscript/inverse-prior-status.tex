@@ -565,7 +565,7 @@ $\mathrm{Laplace}(\infty)=\delta_0$, so an atom of $\pi$ at $\lambda=\infty$
   $K(z,0)=0$. The NPMLE exists, has at most $p$ atoms and never charges
   $\lambda=0$ (Lindsay, 1983). The law on $(0,\infty]$, spike included, is
   identifiable from the $z$-marginal via Stieltjes inversion.
-  \item {[A, partly V]} \textbf{Flat directions at infinite rate.} Moving the mass
+  \item {[A, V]} \textbf{Flat directions at infinite rate.} Moving the mass
   $\varepsilon$ of the atom at $\lambda=\infty$ to a finite rate $M$ changes the
   mixture log-likelihood by $o(1)$. For $M$ large, it makes the spike-blind Lebesgue
   MAP (LMAP) set every bounded observation to zero. The EM weight is bounded by the
@@ -573,7 +573,7 @@ $\mathrm{Laplace}(\infty)=\delta_0$, so an atom of $\pi$ at $\lambda=\infty$
   $\lambda^2\{K(z,\lambda)-\phi_\sigma(z)\}\to\phi_\sigma''(z)$, the Lindsay gradient
   satisfies $D(\lambda)=D(\infty)+\sigma^{-4}Q\lambda^{-2}+o(\lambda^{-2})$, and a
   maximizer that charges $\infty$ has $Q\le 0$. These statements are formalized in
-  LeanWiki PR~\#28 (CI passed, not yet merged; see \texttt{research/THEOREMS.md},
+  LeanWiki \texttt{7844d80} (PR~\#28; see \texttt{research/THEOREMS.md},
   N5--N7). The Gaussian instance is analytic.
   \item {[N]} \textbf{Learned priors} (\texttt{experiments/sim\_npmle\_gridtop.py};
   converged fits; $n=400$; $(p,s,b_0/\tau)\in\{(500,5,2),(2000,25,3),(10000,10,3)\}$;

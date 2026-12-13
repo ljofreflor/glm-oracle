@@ -449,7 +449,7 @@ The GLM analogue is open (THEOREMS P5).
 
 ## C12. Inverse prior structure: what is forced (issue #22, 2026-12-12)
 
-Analytic results in `inverse-laplace-singular-proof.md`. Lean: LeanWiki PRs #25 and #26, merged as `2239c30` and `427c2cf`, and LeanWiki PR #28 (open) for N5–N7. See `THEOREMS.md`, rows I1–N9.
+Analytic results in `inverse-laplace-singular-proof.md`. Lean: LeanWiki PRs #25 and #26, merged as `2239c30` and `427c2cf`, and LeanWiki PR #28, merged as `7844d80`, for N5–N7. See `THEOREMS.md`, rows I1–N9.
 
 - **Resolved (analytic).**
   - The EM weight determines the rate law up to the spike weight (I1–I3).

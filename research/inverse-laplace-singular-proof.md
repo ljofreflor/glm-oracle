@@ -1,6 +1,6 @@
 # Inverse prior design: singular Laplace transforms, boundary atoms and emergent spike-and-slab
 
-Issue: glm-oracle #22. LeanWiki: #23 (`Analysis.LaplaceTransform.InverseWeight`, merged `2239c30`), #24 (`Analysis.LaplaceTransform.SingularPenalty`, merged `427c2cf`). Research question: `QUESTION.md`, RQ1, RQ8, RQ9 and RQ10, read as one inverse problem.
+Issue: glm-oracle #22 (and #24 for §6.1, §8.1). LeanWiki: #23 (`Analysis.LaplaceTransform.InverseWeight`, merged `2239c30`), #24 (`Analysis.LaplaceTransform.SingularPenalty`, merged `427c2cf`), #27 (`Probability.LaplaceLocationLimit`, `Analysis.LaplaceTransform.EscapeSelection`, merged `7844d80`). Research question: `QUESTION.md`, RQ1, RQ8, RQ9 and RQ10, read as one inverse problem.
 
 Status labels follow `research/THEOREMS.md`:
 - **[F]** formally verified (LeanWiki PR merged; cited by SHA in `THEOREMS.md`);
@@ -484,7 +484,7 @@ Grid refinement (`K = 20, 40, 80`) moves the boundary mass from `0.19 → 0.10 �
     - For the latent-rate EM with a spike, zeros are absorbing (S2), so ECME is needed.
     - For NPMLE-driven, spike-blind LMAP/EM: no, with non-vanishing probability (§6.1).
     - For the compactified PIP: open (C12d).
-16. **Formally verified.** I1–I3, `w′ ≤ 0`, J1, J3, J4 and G1–G5 at LeanWiki `2239c30` (`InverseWeight`) and `427c2cf` (`SingularPenalty`); see `THEOREMS.md`. Everything else here is analytic, classical or numerical.
+16. **Formally verified.** I1–I3, `w′ ≤ 0`, J1, J3, J4 and G1–G5 at LeanWiki `2239c30` (`InverseWeight`) and `427c2cf` (`SingularPenalty`); N5.1–N5.2, N6 (general bounded `C²` kernel) and N7 at `7844d80` (`LaplaceLocationLimit`, `EscapeSelection`); see `THEOREMS.md`. Everything else here is analytic, classical or numerical.
 17. **Smallest unresolved obstacle.**
     - The previous obstacle (C12a: `w_π̂(0+) ≥ (1+δ)nτ` with probability → 1) is refuted numerically. `w(0+)` is an unbounded, not weakly continuous functional on `[0, ∞]`, and the likelihood does not control it (N5–N8).
     - The new obstacle is C12d: exact selection, with probability → 1, by the compactified PIP `P_π̂(λ_j < nτ | z_j) > 1/2`. It needs a rate for the weak approximation of the NPMLE on `[0,∞]` near the boundary, uniformly over the `p` coordinates, and a justification of the calibration `Λ = nτ`.

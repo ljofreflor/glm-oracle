@@ -15,7 +15,7 @@
     - `Probability.LaplaceLocationLimit`: first- and second-order Laplace smoothing limits via Mathlib's peak-function theorem and `taylor_isLittleO`; likelihood continuity under escape; Lindsay curvature limit and sign;
     - `Analysis.LaplaceTransform.EscapeSelection`: `w ≤ Λ`; concavity; escape makes LMAP select nothing.
   - Local compile clean; axiom audit 20/20 standard.
-  - PR CI passed (runs 49054400311, 49054406358). Not merged.
+  - PR CI passed (runs 49054400311, 49054406358). Merged after user confirmation as `7844d80`; main CI run 49059083182 passed.
   - One semantic bug was caught before the PR: `∫ x, f x - g 0` parses as `∫ (f − g 0)`. Every such subtraction is now parenthesized.
 - **Numerics.** `experiments/sim_npmle_gridtop.py`, `results_npmle_gridtop.json`.
   - Setup: stable Mills-ratio kernel; converged fits (EM warm start, then L-BFGS-B and Newton on the Kim–Carbonetto–Stephens–Anitescu reformulation); 3 configurations × 20 data sets × 5 grid tops × 3 initializations; plus a comparison of early-stopped EM against the converged fit.

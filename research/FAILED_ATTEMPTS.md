@@ -7,7 +7,7 @@
   - Those fits kept 0.7–0.86 of the mass at rates `≥ 10/σ`, up to the grid top `100/σ`.
   - At the converged fit on the same grid and data, the mass moves to the atom at `∞` when `Q < 0`. LMAP then makes 1737–1810 Hamming errors out of 2000 coordinates (6 of 9 converged cases; §8.1).
 - **Obstruction.**
-  - `w(0+) = ∫λ² dπ / ∫λ dπ` and the LMAP jump are unbounded functionals on `[0, ∞]`. Moving a fixed mass from `∞` to a large finite rate changes the likelihood by `o(1)` and sends both to `∞` (N5, Lean PR #28).
+  - `w(0+) = ∫λ² dπ / ∫λ dπ` and the LMAP jump are unbounded functionals on `[0, ∞]`. Moving a fixed mass from `∞` to a large finite rate changes the likelihood by `o(1)` and sends both to `∞` (N5, LeanWiki `7844d80`).
   - No likelihood-based learning theorem can control them without controlling the fine structure of the NPMLE near the boundary. That structure is decided by the sign of the curvature `Q` (N6), a fluctuation (N8).
 - **Do not** report plug-in quantities that weight large rates (`w(0+)`, `κ`, LMAP thresholds) from early-stopped or grid-truncated NPMLE fits.
 - **Do not** read the grid top as a modeling choice: it silently sets `w(0+)`.
