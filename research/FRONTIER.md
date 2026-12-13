@@ -10,7 +10,7 @@
     - `InverseWeight` @ `2239c30` (LeanWiki PR #25, 21/21 standard);
     - `SingularPenalty` @ `427c2cf` (LeanWiki PR #26, 16/16 standard).
 - **C12a/C12b refuted numerically (issue #24, §6.1, §8.1).** Spike-blind plug-in selection from the NPMLE is decided by mass near `λ = ∞` that the likelihood barely sees.
-  - Mechanism, analytic: N5–N7. Lean in LeanWiki PR #28 (issue #27); local audit 20/20 standard; not yet merged.
+  - Mechanism: N5–N7, formal in LeanWiki `7844d80` (PR #28, issue #27; main CI run 49059083182; audit 20/20 standard), except the Gaussian instance and N5.3–N5.4, which are analytic.
   - Probability of the failure event, numerical: N8.
 - **Precise obstacle (C12d).** Exact selection by the compactified PIP `P_π̂(λ_j < nτ | z_j) > 1/2` with probability → 1. Needed:
   - a rate for the weak approximation of the NPMLE on `[0, ∞]` near the boundary, uniform over coordinates;
