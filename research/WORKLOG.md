@@ -1,6 +1,31 @@
 # glm-oracle worklog
 
 
+## 2026-12-12 — Issue #24: NPMLE plug-in selection is decided by likelihood-flat mass near infinite rate
+
+- **Trigger.** The positive LMAP numerics of PR #23 depended on the grid top `100/σ` and on EM stopped at a Lindsay gradient of `1 + 10⁻⁵`.
+- **Analytic** (§6.1 of `inverse-laplace-singular-proof.md`):
+  - N5: escape is flat for the likelihood and decisive for LMAP;
+  - N6: boundary curvature `Q` and the KKT sign condition;
+  - N7: `w ≤ sup supp`;
+  - N8: `sign Q` is a CLT fluctuation (heuristic);
+  - N9: weak continuity of neighborhood posterior probabilities; compactified PIP; emergent "spike = neighborhood of `∞`".
+- **Lean (LeanWiki PR #28, issue #27, branch `research/npmle-boundary-instability`).**
+  - New modules:
+    - `Probability.LaplaceLocationLimit`: first- and second-order Laplace smoothing limits via Mathlib's peak-function theorem and `taylor_isLittleO`; likelihood continuity under escape; Lindsay curvature limit and sign;
+    - `Analysis.LaplaceTransform.EscapeSelection`: `w ≤ Λ`; concavity; escape makes LMAP select nothing.
+  - Local compile clean; axiom audit 20/20 standard.
+  - PR CI passed (runs 49054400311, 49054406358). Not merged.
+  - One semantic bug was caught before the PR: `∫ x, f x - g 0` parses as `∫ (f − g 0)`. Every such subtraction is now parenthesized.
+- **Numerics.** `experiments/sim_npmle_gridtop.py`, `results_npmle_gridtop.json`.
+  - Setup: stable Mills-ratio kernel; converged fits (EM warm start, then L-BFGS-B and Newton on the Kim–Carbonetto–Stephens–Anitescu reformulation); 3 configurations × 20 data sets × 5 grid tops × 3 initializations; plus a comparison of early-stopped EM against the converged fit.
+  - Results:
+    - early-stopped EM is 0.02–0.13 nats below the optimum;
+    - at the converged NPMLE, LMAP is dense on `Q ≤ 0` (32/33) and never on `Q > 0` (0/27);
+    - the compactified PIP is invariant, with at most 3 false positives and no false negatives.
+  - Three of 12 Newton polishes in the comparison did not converge (`max D − 1` up to `2.5·10⁻³`); they are reported as such.
+- **References** (metadata verified): Kiefer & Wolfowitz 1956; Kim, Carbonetto, Stephens & Anitescu 2020.
+
 ## 2026-12-12 — Path research/22: inverse Laplace theorem, singular limits, NPMLE boundary
 
 - **Instructions.** The recentring on the inverse problem (Gamma–Exponential as benchmark; RQ1/8/9/10 as one problem) is merged: glm-oracle #21 `012ac78`, LeanWiki #22 `ad94e69`.

@@ -81,6 +81,8 @@ Acquisition and formalization of these specific results are pending unless indep
 | Johnstone & Silverman (2004). Needles and straw in haystacks. *Ann. Statist.* 32(4):1594–1649. DOI [10.1214/009053604000000030](https://doi.org/10.1214/009053604000000030) | Marginal MLE of the spike weight; posterior-median thresholding (V5) |
 | Foster & George (1994). The risk inflation criterion for multiple regression. *Ann. Statist.* 22(4):1947–1975. DOI [10.1214/aos/1176325766](https://doi.org/10.1214/aos/1176325766) | `2 log p` penalty; activation-cost scale (§5.4) |
 | Lindsay (1983) (already listed above) | NPMLE existence, support size and gradient characterization (N1, N3) |
+| Kiefer & Wolfowitz (1956). Consistency of the maximum likelihood estimator in the presence of infinitely many incidental parameters. *Ann. Math. Statist.* 27(4):887–906. DOI [10.1214/aoms/1177728066](https://doi.org/10.1214/aoms/1177728066) (metadata verified 2026-12-12; text not read) | Consistency of the mixing-distribution MLE in a weak topology; context for N5 and N9 (issue #24) |
+| Kim, Carbonetto, Stephens & Anitescu (2020). A fast algorithm for maximum likelihood estimation of mixture proportions using sequential quadratic programming. *J. Comput. Graph. Statist.* 29(2):261–273. DOI [10.1080/10618600.2019.1689985](https://doi.org/10.1080/10618600.2019.1689985); arXiv 1806.01412 (metadata verified 2026-12-12) | Unconstrained reformulation `min −mean log(Kx) + Σx`, `x ≥ 0`, used by the converged fits of `sim_npmle_gridtop.py` (issue #24) |
 | Tau Ceti, `TauCeti.Analysis.CompletelyMonotone.Bernstein.OpenHalfLine` (Lake dependency of LeanWiki) | Bernstein's theorem on `(0,∞)` (I3) |
 
 ## Pending acquisition (LeanWiki `sources/pending.jsonl`)
