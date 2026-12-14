@@ -594,9 +594,9 @@ Setting:
 
 ### C16 update (issue #35, 2026-12-14): C16c split
 
-Analytic source: `bounded-scale-selection-proof.md`. Lean: LeanWiki PR #38 (open). See `THEOREMS.md`, rows BS1–BS9.
+Analytic source: `bounded-scale-selection-proof.md`. Lean: LeanWiki PR #38, merged as `29bfeaa`; main CI run 49299733755 passed. See `THEOREMS.md`, rows BS1–BS9.
 
-- **C16c-fixed (proved, analytic; Lean on open PR).** Fixed design-free penalty.
+- **C16c-fixed (proved; FORMALLY_VERIFIED at LeanWiki `29bfeaa`, scope per BS rows).** Fixed design-free penalty.
   - Setting: orthogonal design, global-MAP selection.
   - A fixed design-free penalty whose level is set from `(n, p, δ, d₊)` gives `P(∀ d ∈ [d₋,d₊]^p : Ŝ_d = S) → 1` under a ramp/signal window (BS6–BS7).
   - The log/GDP (Gamma-rate) penalty meets the window when `d₊/d₋` is fixed, and more generally when `log(d₊/d₋) = o(log p)` (BS9).

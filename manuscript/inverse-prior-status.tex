@@ -905,20 +905,21 @@ priors. Not found in the sources reviewed: items 1 (no proper equivariant law), 
 Issue \#35 (C16c); analytical source \texttt{research/bounded-scale-selection-proof.md};
 rows BS1--BS9. Formalization: LeanWiki PR~\#38 (issue \#37), modules
 \texttt{Optimization.DualRescaling}, \texttt{Statistics.BoundedScaleSelection}; 19
-declarations, local axiom audit with standard axioms only. \emph{The PR is not merged}; items
-marked [A,L] have a Lean proof on the open branch.
+declarations, standard axioms only; merged into LeanWiki \texttt{main} as \texttt{29bfeaa}
+(PR CI runs 49295717784 and 49295730909, main CI run 49299733755 passed). [F] formally verified
+at that commit.
 \begin{enumerate}
-  \item {[A,L]} \textbf{Dual.} An affine majorant $(\lambda,b)$ of $\rho(\cdot/d)$ is the
+  \item {[F]} \textbf{Dual.} An affine majorant $(\lambda,b)$ of $\rho(\cdot/d)$ is the
   same as a majorant $(d\lambda,b)$ of $\rho$, so $(\rho_d)^\star(\lambda)=\rho^\star(d\lambda)$:
   rescaling dilates the surrogate weight. For a rescaling-invariant $\rho$ the majorants are
   $\{\lambda\ge0,\ b\ge\sup\rho\}$ and every majorant tangent at some $t>0$ has $\lambda=0$; the
   MM/LLA/EM surrogate of $L_0$ leaves active coordinates unpenalized and cannot select.
-  \item {[A,L]} \textbf{Window.} For $\rho$ nondecreasing with $\rho(0)=0$, if
+  \item {[F]} \textbf{Window.} For $\rho$ nondecreasing with $\rho(0)=0$, if
   $\min(n\tau d_+s,\,n\tau^2/2)\le\rho(s)$ for $s>0$ and $\rho(m/d_-)<nm^2/2$, then nulls with
   $|z_j|\le\tau$ are excluded and signals with $|z_j|\ge m$ are selected for \emph{every}
   $d\in[d_-,d_+]^p$. In the Gaussian sequence model with universal $\tau$, $m=(1+\varepsilon)\tau$
   and beta-min $(2+\varepsilon)\tau$, $P(\forall d\in[d_-,d_+]^p:\hat S_d=S)\to1$.
-  \item {[A,L]} \textbf{Log/GDP instance.} $\rho(s)=A\log(1+s/\eta)$ with
+  \item {[F]} \textbf{Log/GDP instance.} $\rho(s)=A\log(1+s/\eta)$ with
   $\eta=(\tau/(2d_+))/(e^{n\tau^2/(2A)}-1)$ meets the window whenever
   $A\log(2(1+\varepsilon)d_+/d_-+1)<(2\varepsilon+\varepsilon^2)n\tau^2/2$; with
   $n\tau^2/2=(1+\delta)\log p$ this holds eventually for fixed $d_+/d_-$. [A] For $A=a+1$, $\rho$ is

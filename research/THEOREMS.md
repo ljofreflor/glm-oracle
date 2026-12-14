@@ -218,22 +218,22 @@ LeanWiki formalization: issue #35, PR #36 (https://github.com/ljofreflor/lean-wi
 
 Analytic source: `bounded-scale-selection-proof.md`.
 
-LeanWiki formalization: issue #37, **PR #38 open** (https://github.com/ljofreflor/lean-wiki/pull/38), branch `research/37-bounded-scale-selection`. Not merged.
+LeanWiki formalization: issue #37, PR #38 (https://github.com/ljofreflor/lean-wiki/pull/38), squash-merged into LeanWiki `main` as `29bfeaa93fe1041e52b1c5e28a26fba13f949b3a` (`29bfeaa`). PR CI runs 49295717784 and 49295730909 passed; main CI run 49299733755 passed.
 - Modules: `LeanWikiLib.Optimization.DualRescaling`, `LeanWikiLib.Statistics.BoundedScaleSelection`.
-- Local verification: both modules compile with no errors or warnings. The local axiom audit (`AxiomAuditBoundedScaleSelection.lean`, 19 declarations) uses standard axioms only.
-- **Status rule.** The rows below keep analytic status until the PR is merged and its SHA is recorded here.
+- Axiom audit (`AxiomAuditBoundedScaleSelection.lean`): 19 declarations, standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
+- All declarations below are at `29bfeaa`. FORMALLY_VERIFIED covers exactly the listed declarations. Parts marked as not formalized keep analytic status.
 
-| ID | Statement | Status | LeanWiki declarations (PR #38, not merged) | Analytic source |
+| ID | Statement | Status | LeanWiki reference (@ `29bfeaa`) | Analytic source |
 |---|---|---|---|---|
-| BS1 | `(λ,b)` majorizes `ρ(·/d)` iff `(dλ,b)` majorizes `ρ`; `(ρ_d)⋆(λ) = ρ⋆(dλ)` | ANALYTICALLY_PROVED; Lean on open PR | `isMajorant_rescale_iff`, `concaveConjugate_rescale` | §1 |
-| BS2 | Invariant `ρ`: dilation-invariant conjugate; majorants = `{λ ≥ 0, b ≥ sup ρ}`; tangent majorant at `t > 0` has `λ = 0` (the surrogate cannot select); `L0` is invariant | ANALYTICALLY_PROVED; Lean on open PR | `concaveConjugate_dilation_of_invariant`, `le_intercept_of_invariant`, `isMajorant_iff_of_invariant`, `tangent_weight_eq_zero_of_invariant`, `scaleInvariant_l0` | §1 |
-| BS3 | Nondecreasing `ρ`: exclusion antitone in the scale | ANALYTICALLY_PROVED; Lean on open PR | `excluded_rescale_anti` | §2 |
-| BS4 | Ramp `min(nτds, nτ²/2) ≤ ρ(s)` ⇒ every `\|z\| ≤ τ` excluded at `d` | ANALYTICALLY_PROVED; Lean on open PR | `excluded_of_ramp` | §2 |
-| BS5 | `m ≤ \|z\|`, `ρ(m/d) < nm²/2` ⇒ selected | ANALYTICALLY_PROVED; Lean on open PR | `not_excluded_of_lt` | §2 |
-| BS6 | Deterministic invariance over `[d₋,d₊]^p` under the window | ANALYTICALLY_PROVED; Lean on open PR | `classSelected_of_window` | §2 |
-| BS7 | Gaussian sequence model: `P(∀ d in class: Ŝ_d = S) → 1` when the window holds eventually | ANALYTICALLY_PROVED; Lean on open PR | `tendsto_prob_classSelected` | §3 |
-| BS8 | Chord lemma for concave nondecreasing penalties | ANALYTICALLY_PROVED; Lean on open PR | `ramp_of_concave` | §4 |
-| BS9 | Log/GDP penalty with `η = (τ/(2d₊))/(exp(nτ²/(2A)) − 1)` meets the window if `A log(2(1+ε)d₊/d₋ + 1) < (2ε+ε²)nτ²/2`; asymptotic class invariance for fixed `d₊/d₋`. Gamma ↔ log identification: analytic only | ANALYTICALLY_PROVED; Lean on open PR (identification not formalized). NUMERICALLY_SUPPORTED | `logPen`, `logPen_mono`, `logPen_concave`, `logPen_window`, `tendsto_prob_classSelected_logPen` | §4 |
+| BS1 | `(λ,b)` majorizes `ρ(·/d)` iff `(dλ,b)` majorizes `ρ`; `(ρ_d)⋆(λ) = ρ⋆(dλ)` | FORMALLY_VERIFIED | `isMajorant_rescale_iff`, `concaveConjugate_rescale` | §1 |
+| BS2 | Invariant `ρ`: dilation-invariant conjugate; majorants = `{λ ≥ 0, b ≥ sup ρ}`; tangent majorant at `t > 0` has `λ = 0` (the surrogate cannot select); `L0` is invariant | FORMALLY_VERIFIED | `concaveConjugate_dilation_of_invariant`, `le_intercept_of_invariant`, `isMajorant_iff_of_invariant`, `tangent_weight_eq_zero_of_invariant`, `scaleInvariant_l0` | §1 |
+| BS3 | Nondecreasing `ρ`: exclusion antitone in the scale | FORMALLY_VERIFIED | `excluded_rescale_anti` | §2 |
+| BS4 | Ramp `min(nτds, nτ²/2) ≤ ρ(s)` ⇒ every `\|z\| ≤ τ` excluded at `d` | FORMALLY_VERIFIED | `excluded_of_ramp` | §2 |
+| BS5 | `m ≤ \|z\|`, `ρ(m/d) < nm²/2` ⇒ selected | FORMALLY_VERIFIED | `not_excluded_of_lt` | §2 |
+| BS6 | Deterministic invariance over `[d₋,d₊]^p` under the window | FORMALLY_VERIFIED | `classSelected_of_window` | §2 |
+| BS7 | Gaussian sequence model: `P(∀ d in class: Ŝ_d = S) → 1` when the window holds eventually | FORMALLY_VERIFIED | `tendsto_prob_classSelected` | §3 |
+| BS8 | Chord lemma for concave nondecreasing penalties | FORMALLY_VERIFIED | `ramp_of_concave` | §4 |
+| BS9 | Log/GDP penalty with `η = (τ/(2d₊))/(exp(nτ²/(2A)) − 1)` meets the window if `A log(2(1+ε)d₊/d₋ + 1) < (2ε+ε²)nτ²/2`; asymptotic class invariance for fixed `d₊/d₋`. Gamma ↔ log identification: analytic only | FORMALLY_VERIFIED + NUMERICALLY_SUPPORTED; Gamma ↔ log identification: ANALYTICALLY_PROVED, not formalized | `logPen`, `logPen_mono`, `logPen_concave`, `logPen_window`, `tendsto_prob_classSelected_logPen` | §4 |
 
 **Scope.** Global minimizers, orthogonal design, externally fixed level `η`. The endogenous learning of the level is not addressed.
 

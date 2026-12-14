@@ -1,6 +1,6 @@
 # Dual surrogates under rescaling and selection invariance over bounded scale classes
 
-Issue #35 (C16c of RQ10b, #32). Lean: LeanWiki issue #37, PR #38 (`LeanWikiLib.Optimization.DualRescaling`, `LeanWikiLib.Statistics.BoundedScaleSelection`; 19 audited declarations). **Status:** analytic proof complete. The PR's CI and merge are pending, so nothing here is FORMALLY_VERIFIED yet. See `THEOREMS.md`, rows BS1–BS9.
+Issue #35 (C16c of RQ10b, #32). Lean: LeanWiki issue #37, PR #38 (`LeanWikiLib.Optimization.DualRescaling`, `LeanWikiLib.Statistics.BoundedScaleSelection`; 19 audited declarations). **Status:** analytic proof complete. Lean merged in LeanWiki as `29bfeaa` (main CI run 49299733755 passed); formal scope per `THEOREMS.md`. See `THEOREMS.md`, rows BS1–BS9.
 
 ## 0. Setting and question
 

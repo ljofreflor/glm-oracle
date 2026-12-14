@@ -1,6 +1,6 @@
 # Session report — Dual surrogates and selection over bounded scale classes (2026-12-14)
 
-Issue #35 (C16c). LeanWiki issue #37, PR #38: 2 modules, 19 declarations audited locally with standard axioms only. CI pending; **not merged**.
+Issue #35 (C16c). LeanWiki issue #37, PR #38: 2 modules, 19 declarations audited with standard axioms only. PR CI runs 49295717784 and 49295730909 passed; merged on user confirmation as `29bfeaa` (main CI run 49299733755 passed).
 
 - **Dual.**
   - Rescaling a predictor dilates the dual variable of its penalty, `(ρ_d)⋆(λ) = ρ⋆(dλ)` (BS1).

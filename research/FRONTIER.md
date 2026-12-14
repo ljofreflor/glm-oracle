@@ -3,7 +3,7 @@
 
 ## Bounded scale classes and dual surrogates (issue #35, C16c; 2026-12-14)
 
-- **Done (analytic; Lean on LeanWiki PR #38, not merged).** BS1–BS9.
+- **Done** (analytic and formal; LeanWiki issue #37, PR #38, merged as `29bfeaa`; main CI run 49299733755 passed; 19 audited declarations). BS1–BS9.
   - Rescaling dilates the dual variable.
   - Invariant penalties have zero tangent surrogate weight.
   - Window conditions give simultaneous invariance over `[d₋,d₊]^p`, with probability → 1 in the Gaussian sequence model.
@@ -16,7 +16,7 @@
   2. Non-orthogonal designs.
   3. EM trajectories instead of global MAP.
   4. C16e.
-- **Next.** CI and merge of LeanWiki #38 (on user confirmation), then record the SHA.
+- **Next.** LeanWiki #38 merged on user confirmation (2026-12-14) as `29bfeaa`; SHA recorded in BS1–BS9 and in the manuscript. Next: C16c-learned.
 
 ## Design-independent priors and scale-invariant selection (issue #32, RQ10b; 2026-12-14)
 

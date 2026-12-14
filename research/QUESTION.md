@@ -347,7 +347,7 @@ This is an open research requirement, not a claim that the current estimator alr
   - Nontrivial exact selection invariance forces L0. No finite-mean mixture and no reachable proper L0 limit gives it.
   - Large scales force selection in the design-free Gamma EM.
 - **Bounded scale classes (issue #35, BS1–BS9).**
-  - A fixed design-free log/GDP penalty is asymptotically invariant over `[d₋,d₊]^p` for bounded `d₊/d₋` (C16c-fixed; Lean on LeanWiki PR #38).
+  - A fixed design-free log/GDP penalty is asymptotically invariant over `[d₋,d₊]^p` for bounded `d₊/d₋` (C16c-fixed; Lean merged in LeanWiki as `29bfeaa`).
   - Learning the level remains open.
 - **Open:**
   - asymptotic invariance with an EM-learned level (C16c-learned);
