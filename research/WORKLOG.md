@@ -1809,3 +1809,20 @@ Pending: Ročková 2018 AoS, Ročková–George 2016, BGT and Feller.
 ### Next
 1. C16c: asymptotic invariance over bounded scale classes.
 2. (done) LeanWiki #36 merged as `6b5c3f7`; SHA recorded in THEOREMS DI1–DI16.
+
+## 2026-12-14 — Session: dual surrogates and bounded scale classes (issue #35, C16c)
+
+- **Analytic.** `research/bounded-scale-selection-proof.md`, BS1–BS9.
+- **LeanWiki.**
+  - Issue #37, branch `research/37-bounded-scale-selection`, PR #38.
+  - Modules `Optimization.DualRescaling` and `Statistics.BoundedScaleSelection`.
+  - Local audit: 19 declarations, standard axioms only.
+  - CI pending. Not merged.
+- **Numerics.**
+  - Command: `python experiments/sim_bounded_scale_selection.py`. Seed 20261216, R = 300, n = 200, A = 2, ε = 0.5, δ = 0.1.
+  - Output: `experiments/results_bounded_scale_selection.json`.
+  - Exact class-selection frequencies:
+    - `logpen_class`: 0.95–0.99 wherever the window holds, and also in several cells where it does not (the window is only sufficient);
+    - `lasso` and `logpen_unit`: at most 0.05 for `r ≥ 10`;
+    - `l0`: 1.
+- **Next.** C16c-learned.

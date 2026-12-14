@@ -591,3 +591,18 @@ Setting:
 - It does not claim that RQ10b is impossible in general.
 - The negative results hold for the class above: exact invariance, separable priors, global MAP or monotone EM.
 - Asymptotic and non-separable versions remain open.
+
+### C16 update (issue #35, 2026-12-14): C16c split
+
+Analytic source: `bounded-scale-selection-proof.md`. Lean: LeanWiki PR #38 (open). See `THEOREMS.md`, rows BS1–BS9.
+
+- **C16c-fixed (proved, analytic; Lean on open PR).** Fixed design-free penalty.
+  - Setting: orthogonal design, global-MAP selection.
+  - A fixed design-free penalty whose level is set from `(n, p, δ, d₊)` gives `P(∀ d ∈ [d₋,d₊]^p : Ŝ_d = S) → 1` under a ramp/signal window (BS6–BS7).
+  - The log/GDP (Gamma-rate) penalty meets the window when `d₊/d₋` is fixed, and more generally when `log(d₊/d₋) = o(log p)` (BS9).
+- **C16c-learned (open).** Does an EM that learns the level (`η`, equivalently `H`) from the data stay inside the BS9 window over bounded classes?
+  - DI16 shows failure for unbounded classes from the start `(0, p/c)`.
+  - DI12–DI13 limit how far `H` can move.
+- **C16e (new, open).**
+  - Dual reading (BS2): tangent surrogates of invariant penalties have zero weight.
+  - Question: is there a non-tangent (non-MM) learning rule that realizes `L0`-type selection while keeping the EM monotonicity guarantees?
