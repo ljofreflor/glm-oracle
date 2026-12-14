@@ -1,6 +1,23 @@
 # glm-oracle research frontier
 
 
+## Bounded scale classes and dual surrogates (issue #35, C16c; 2026-12-14)
+
+- **Done** (analytic and formal; LeanWiki issue #37, PR #38, merged as `29bfeaa`; main CI run 49299733755 passed; 19 audited declarations). BS1–BS9.
+  - Rescaling dilates the dual variable.
+  - Invariant penalties have zero tangent surrogate weight.
+  - Window conditions give simultaneous invariance over `[d₋,d₊]^p`, with probability → 1 in the Gaussian sequence model.
+  - The design-free log/GDP penalty with a fixed level meets the window for bounded `d₊/d₋`.
+- **Numerics** (`experiments/sim_bounded_scale_selection.py`, R = 300, exact class test):
+  - log penalty tuned on the class: 0.95–0.99 in every cell where the sufficient window holds;
+  - LASSO and the log penalty tuned at `d₊ = 1`: 0 to 0.05 for `d₊/d₋ ≥ 10`.
+- **Open:**
+  1. C16c-learned: learning the level by EM while staying in the window.
+  2. Non-orthogonal designs.
+  3. EM trajectories instead of global MAP.
+  4. C16e.
+- **Next.** LeanWiki #38 merged on user confirmation (2026-12-14) as `29bfeaa`; SHA recorded in BS1–BS9 and in the manuscript. Next: C16c-learned.
+
 ## Design-independent priors and scale-invariant selection (issue #32, RQ10b; 2026-12-14)
 
 - **Done** (analytic and formal; LeanWiki issue #35, PR #36, merged as `6b5c3f7`; main CI run 49220750976 passed; 6 modules, 46 audited declarations; formal scope per THEOREMS DI rows):

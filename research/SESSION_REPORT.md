@@ -1,3 +1,24 @@
+# Session report — Dual surrogates and selection over bounded scale classes (2026-12-14)
+
+Issue #35 (C16c). LeanWiki issue #37, PR #38: 2 modules, 19 declarations audited with standard axioms only. PR CI runs 49295717784 and 49295730909 passed; merged on user confirmation as `29bfeaa` (main CI run 49299733755 passed).
+
+- **Dual.**
+  - Rescaling a predictor dilates the dual variable of its penalty, `(ρ_d)⋆(λ) = ρ⋆(dλ)` (BS1).
+  - For an invariant penalty, every tangent affine surrogate at an active coordinate has zero weight. MM/LLA/EM surrogates of `L0` therefore cannot select (BS2).
+- **Window.** A ramp at `d₊` (slope `nτd₊` at 0, level `nτ²/2`) plus a signal inequality at `d₋` gives simultaneous selection of `S` for every scale vector in `[d₋,d₊]^p` (BS3–BS6). Probability → 1 in the Gaussian sequence model (BS7).
+- **Instance.**
+  - The design-free log/GDP penalty with a fixed level `η` meets the window when `A log(2(1+ε)d₊/d₋+1) < (2ε+ε²)(1+δ) log p` (BS9).
+  - Its level shifts by about `A log(d₊/d₋)`, and the null–signal gap grows like `log p`.
+- **Numerics.**
+  - Exact class test: the class-tuned log penalty succeeds in 95–99% of replications.
+  - Plain LASSO and the log penalty tuned without the class fail for `d₊/d₋ ≥ 10`.
+- **Not done.**
+  - C16c-learned (EM-learned level);
+  - non-orthogonal designs;
+  - EM trajectories;
+  - Lean proof of the Gamma ↔ log identification;
+  - C16e.
+
 # Session report — Design-independent priors and affine-invariant selection (2026-12-14)
 
 Issue #32 (RQ10b). LeanWiki issue #35, PR #36 (branch `research/35-scale-invariant-selection`, commit `ae88fcf`): 6 modules, 46 declarations audited locally with standard axioms only; PR CI runs 49211459386 and 49211492376 passed; merged on user confirmation as `6b5c3f7` (main CI run 49220750976 passed).

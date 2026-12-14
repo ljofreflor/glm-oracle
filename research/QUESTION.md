@@ -346,8 +346,11 @@ This is an open research requirement, not a claim that the current estimator alr
   - Exact E-step equivariance forces the improper power law, which has no MAP.
   - Nontrivial exact selection invariance forces L0. No finite-mean mixture and no reachable proper L0 limit gives it.
   - Large scales force selection in the design-free Gamma EM.
+- **Bounded scale classes (issue #35, BS1–BS9).**
+  - A fixed design-free log/GDP penalty is asymptotically invariant over `[d₋,d₊]^p` for bounded `d₊/d₋` (C16c-fixed; Lean merged in LeanWiki as `29bfeaa`).
+  - Learning the level remains open.
 - **Open:**
-  - asymptotic invariance over bounded scale classes (C16c);
+  - asymptotic invariance with an EM-learned level (C16c-learned);
   - exactly equivariant non-MAP algorithms (Haar EM: a fixed-level test, not selection consistent);
   - non-separable (spike-and-slab LASSO type) priors.
 
