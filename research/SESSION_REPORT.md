@@ -1,11 +1,11 @@
 # Session report — Design-independent priors and affine-invariant selection (2026-12-14)
 
-Issue #32 (RQ10b). LeanWiki issue #35, PR #36 (branch `research/35-scale-invariant-selection`, commit `ae88fcf`): 6 modules, 46 declarations audited locally with standard axioms only; PR CI runs 49211459386 and 49211492376 passed; **not merged**.
+Issue #32 (RQ10b). LeanWiki issue #35, PR #36 (branch `research/35-scale-invariant-selection`, commit `ae88fcf`): 6 modules, 46 declarations audited locally with standard axioms only; PR CI runs 49211459386 and 49211492376 passed; merged on user confirmation as `6b5c3f7` (main CI run 49220750976 passed).
 
 - **Question.**
   - Is there a design-independent hierarchical rate family (`H ~ Π`, `λ_j | H ~ G_H`) that, learned by EM, gives both oracle properties and affine-invariant selection?
   - AF1–AF16 (design-dependent) are kept as the benchmark, not as the answer.
-- **Results** (ANALYTICALLY_PROVED; Lean on open PR):
+- **Results** (FORMALLY_VERIFIED at LeanWiki `6b5c3f7`, scope per THEOREMS DI rows):
   - DI1–DI5: equivariant EM weights are exactly `κ/t`; no proper law has them; the power law `λ^{κ-2}dλ` (Haar for `κ = 1`) does; no finite dilation-invariant measure exists.
   - DI6–DI7: no MAP for any `κ` (any design, link, `p`); one-dimensional propriety iff `κ < 1`.
   - DI8–DI11:

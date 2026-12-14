@@ -561,21 +561,21 @@ Setting:
 
 ## C16. Design-independent priors and affine-invariant selection (issue #32, 2026-12-14)
 
-Analytic source: `design-independent-invariance-proof.md`. Lean: LeanWiki issue #35, PR #36 (open, not merged). See `THEOREMS.md`, rows DI1–DI16.
+Analytic source: `design-independent-invariance-proof.md`. Lean: LeanWiki issue #35, PR #36, merged as `6b5c3f7`; main CI run 49220750976 passed. See `THEOREMS.md`, rows DI1–DI16.
 
 Setting:
 - `λ_j | H ~iid G_H` with `G_H` and the prior on `H` independent of `X`;
 - Laplace coefficients;
 - coordinatewise rescaling `X' = X diag(d)`.
 
-- **C16a (refuted within the class; ANALYTICALLY_PROVED, Lean on open PR).** Exact invariance.
+- **C16a (refuted within the class; FORMALLY_VERIFIED at LeanWiki `6b5c3f7`, scope per DI rows).** Exact invariance.
   - No proper `G_H` has equivariant EM weights (DI3).
   - The equivariant improper power law has no MAP (DI6).
   - Nontrivial exact invariance of the global-MAP selection with a nondecreasing penalty forces L0 (DI10).
   - Finite-mean mixtures are not invariant (DI11).
   - Proper L0 limits have `m_H(0) → 0`, so monotone learning keeps `H` bounded and cannot reach them (DI12–DI13).
   - Scope: scalar/orthogonal problem, global minimizers, separable priors.
-- **C16b (refuted; ANALYTICALLY_PROVED, Lean on open PR).** Uniform invariance over unbounded scale classes.
+- **C16b (refuted; FORMALLY_VERIFIED at LeanWiki `6b5c3f7`).** Uniform invariance over unbounded scale classes.
   - For the design-free Gamma–Exp EM, any null orthogonal column with `x_jᵀy ≠ 0` is selected once `d_j|x_jᵀy| > (a+1)p/c` (DI16).
   - Hence `sup_{d} P(support changes) → 1`.
 - **C16c (open).** Asymptotic invariance over a bounded scale class `𝒟 = [d_-, d_+]^p`.

@@ -1788,7 +1788,7 @@ python sim_monotone_threshold_em.py
 ### LeanWiki
 - Issue #35, branch `research/35-scale-invariant-selection`, commit `ae88fcf`, PR #36 (open).
 - 6 modules; local audit of 46 declarations, standard axioms only; each module compiled locally.
-- PR CI runs 49211459386 and 49211492376 passed. **Not merged.**
+- PR CI runs 49211459386 and 49211492376 passed. Merged on user confirmation as `6b5c3f7`; main CI run 49220750976 passed.
 
 ### Literature
 10 sources digested in LeanWiki:
@@ -1808,4 +1808,4 @@ Pending: Ročková 2018 AoS, Ročková–George 2016, BGT and Feller.
 
 ### Next
 1. C16c: asymptotic invariance over bounded scale classes.
-2. Merge PR #36 after CI and user confirmation; record the SHA.
+2. (done) LeanWiki #36 merged as `6b5c3f7`; SHA recorded in THEOREMS DI1–DI16.

@@ -3,7 +3,7 @@
 
 ## Design-independent priors and scale-invariant selection (issue #32, RQ10b; 2026-12-14)
 
-- **Done (analytic; Lean on LeanWiki PR #36, not merged).**
+- **Done** (analytic and formal; LeanWiki issue #35, PR #36, merged as `6b5c3f7`; main CI run 49220750976 passed; 6 modules, 46 audited declarations; formal scope per THEOREMS DI rows):
   - Rows DI1–DI16 and the §6 synthesis of `design-independent-invariance-proof.md`.
   - Within separable design-independent mixtures, global-MAP or monotone-EM selection and coordinatewise rescaling, exact invariance, existence of the estimator and nontrivial selection are incompatible.
   - AF1–AF16 (design-dependent, RQ10) stay as the benchmark.
@@ -16,7 +16,7 @@
   5. **C16d.** Non-separable SSL. Blocked on Ročková 2018 and Ročková–George 2016 (pending).
   6. **C14c Karamata.** Still blocked on BGT; Kevei and Meerschaert–Scheffler do not replace it.
 - **Next.**
-  - Merge LeanWiki PR #36 after CI and user confirmation, then record its SHA in the DI rows.
+  - LeanWiki #36 merged on user confirmation (2026-12-14) as `6b5c3f7`; SHA recorded in DI1–DI16 and in the manuscript.
   - Attempt C16c.
 
 ## Affine-equivariant hierarchical EM-LASSO (issue #30; 2026-12-13)
