@@ -202,7 +202,7 @@ Lean dependencies:
 
 ## Design-independent priors and scale-invariant selection (issue #32)
 
-Digests in LeanWiki `wiki/sources/` (branch `research/35-scale-invariant-selection`, PR #36).
+Digests in LeanWiki `wiki/sources/` (PR #36, merged as `6b5c3f7`).
 
 | Reference | Use here |
 |---|---|

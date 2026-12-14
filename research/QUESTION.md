@@ -341,7 +341,7 @@ This is an open research requirement, not a claim that the current estimator alr
 - AF1–AF16 remain valid for that model and serve as the benchmark.
 - They are not a solution of RQ10b. RQ10b forbids `s_j(X)`.
 
-**Status (2026-12-14; `design-independent-invariance-proof.md`, THEOREMS rows DI1–DI16; Lean in LeanWiki PR #36, not merged).**
+**Status (2026-12-14; `design-independent-invariance-proof.md`, THEOREMS rows DI1–DI16; Lean in LeanWiki PR #36, merged as `6b5c3f7`).**
 - **Exact answer, within the class studied** (separable design-independent mixtures, global MAP or monotone EM, coordinatewise rescaling): **negative**.
   - Exact E-step equivariance forces the improper power law, which has no MAP.
   - Nontrivial exact selection invariance forces L0. No finite-mean mixture and no reachable proper L0 limit gives it.
