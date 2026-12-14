@@ -836,6 +836,71 @@ equivariance principle known. Not found in the literature: the characterization 
 equivariant rate priors, the H-step counterexample, the tie-break analysis, the
 whole-trajectory statement for a learned global scale, and the oracle transfer.
 
+\section{Design-independent priors and scale-invariant selection}\label{sec:designfree}
+Issue \#32 (RQ10b); analytical source \texttt{research/design-independent-invariance-proof.md};
+registry rows DI1--DI16. Formalization: LeanWiki PR~\#36 (issue \#35), modules
+\texttt{Analysis.LaplaceTransform.ScaleInvariantWeight}, \texttt{Shrinkage.PowerLawRatePrior},
+\texttt{Optimization.ScaleInvariantSelection}, \texttt{Analysis.LaplaceTransform.MixtureSelection},
+\texttt{Analysis.LaplaceTransform.ProperL0Limit}, \texttt{Statistics.DesignFreeRescaling};
+46 declarations, local axiom audit with standard axioms only. \emph{The PR is not merged}, so
+no item below carries the label [F]. Labels: [A] analytic (with a Lean proof on the open
+branch where marked [A,L]), [N] numerical.
+
+\textbf{Question.} Section~\ref{sec:affine} obtains invariance from design-indexed rates
+$\lambda_j=s_j(X)HU_j$. Here the hierarchy is $H\sim\Pi$, $\lambda_j\mid H\sim G_H$ iid,
+$\beta_j\mid\lambda_j\sim\mathrm{Laplace}(\lambda_j)$, and neither $G_H$ nor $\Pi$ may depend on
+$X$. With $m(t)=\int\lambda e^{-t\lambda}G(d\lambda)$, $w=m_2/m_1$ and
+$\rho(t)=\log(m(0)/m(t))$, rescaling column $j$ by $d>0$ replaces $\rho$ by $\rho(\cdot/d)$
+and $w$ by $w(\cdot/d)/d$.
+\begin{enumerate}
+  \item {[A,L]} \textbf{Equivariant weights.} $w(t/d)=d\,w(t)$ for all $t,d>0$ iff
+  $w(t)=\kappa/t$; then $m_1\propto t^{-\kappa}$, which is not integrable, so no proper $G$
+  qualifies. The power law $\lambda^{\kappa-2}d\lambda$ has $m_1=\Gamma(\kappa)t^{-\kappa}$ and
+  weight $\kappa/t$; $\kappa=1$ is the Haar measure, whose marginal $1/|\beta|$ is Figueiredo's
+  Jeffreys hierarchy. No finite measure is dilation invariant. [A] Uniqueness among
+  $\sigma$-finite laws.
+  \item {[A,L]} \textbf{No estimator.} If $m(t)\to\infty$ as $t\to0^+$, the log posterior is
+  unbounded above for every design, link and $p$: there is no MAP. In one dimension the
+  posterior is proper near $0$ iff $\kappa<1$.
+  \item {[A,L]} \textbf{Selection threshold.} For the scalar problem
+  $\tfrac n2(b-z)^2+\rho(|b|)$, $0$ is a global minimizer iff
+  $|z|\le\inf_{t>0}\{t/2+\rho(t)/(nt)\}$. Under rescaling with $d\to\infty$ the threshold tends to
+  $\sqrt{2\rho(0^+)/n}$. For $\rho\ge0$ nondecreasing, the exclusion set is the same for all
+  $d$ and nontrivial iff $\rho$ is a positive constant ($L_0$). Finite-mean mixtures have
+  $\rho(0^+)=0$, so every $z\neq0$ is eventually selected.
+  \item {[A,L]} \textbf{Learning cannot reach $L_0$.} Proper laws whose penalty ratios
+  converge to $L_0$ have $m_H(0)\to0$; since $J(\beta,H)\le\sup\ell+\sup\log\pi+p\log m_H(0)$,
+  any trajectory with $J\ge J_0$ keeps $H$ bounded. Two-point witness
+  $G_H=(1-q_H)\delta_{1/H}+q_H\delta_H$: size-biased weights $(1-\omega,\omega)$, penalty
+  $\to-\log(1-\omega)$; its rate augmentation cannot move $H$. [A] EM monotonicity of the
+  indicator augmentation (not formalized).
+  \item {[A,L]} \textbf{Rescaling is a coordinate hyperparameter.}
+  $w_H(t/d)/d=w_{H/d}(t)$. For the design-free Gamma--Exponential EM started at $(0,H_0)$ with
+  $H_0\le p/c$ and an orthogonal column $j$, $d_j|x_j^\top y|>(a+1)p/c$ forces
+  $\beta_j^{(m)}\neq0$ for every $m\ge1$.
+  \item {[N]} \textbf{Simulations} (\texttt{experiments/sim\_design\_free\_invariance.py},
+  seed 20261215, $R=30$, $n=200$, $p=50$, scales $10^{U(-r,r)}$). Design-free Gamma EM: mean
+  support change $0.63/5.37/12.83$ for $r=0.3/1/2$ (orthogonal); a single rescaled null
+  column is selected in $60\%$ of runs at $d=10$ and in all runs for $d\ge10^3$. Two-point
+  indicator ECM: $H=1$ at every iterate, 40--43 false positives among 45 nulls. Haar EM
+  ($\kappa=1$): no support change, about 2 false positives among 45 nulls, matching the
+  fixed level $P(|Z|>2)$.
+\end{enumerate}
+\textbf{Answer and limits.} Within separable design-independent Laplace-rate mixtures,
+global-MAP or monotone-EM selection and coordinatewise rescalings, exact invariance,
+existence of the estimator and nontrivial selection cannot hold together. This is not a
+general impossibility. Open: asymptotic invariance over bounded scale classes
+$[d_-,d_+]^p$ (C16c), exactly equivariant non-MAP algorithms (the Haar EM is a fixed-level
+test and is not selection consistent), and non-separable spike-and-slab priors (C16d).
+Finite simulations do not establish consistency.
+
+\textbf{Literature boundary.} Carter--Rossell--Smith (2024) characterize equivariant
+penalties ($L_0$ or log) for precision matrices and conjecture selection invariance;
+item 3 is the scalar version. Figueiredo (2001, 2003) leave the MAP and propriety questions
+open; item 2 settles them. Bayarri et al.\ (2012) obtain invariance with design-dependent
+priors. Not found in the sources reviewed: items 1 (no proper equivariant law), 3
+(characterization and mixtures), 4 and 5.
+
 \section{Literature audit}
 Zhang (2015) Bernstein Thm~17 uses \emph{prescribed} $(\eta_n,\alpha_n)$, not learned
 mixers. Zhang--Li (2013) subordinators/ECME require care with properness.

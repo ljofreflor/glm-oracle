@@ -25,7 +25,8 @@ The primary problem has four interconnected parts. They are not independent trac
 | RQ1 | Which rate laws are admissible? Inverse Laplace characterization of the EM weight, including singular boundary behavior, and the variational problem that selects among admissible laws | RQ1 and "Variational problem" |
 | RQ8 | Which hierarchical representation and EM/ECM augmentation realize the selection operator, with exact zeros and reactivation? | RQ8 |
 | RQ9 | When does spike-and-slab or $L_0$ structure emerge from the optimization or learning problem? | RQ9 |
-| RQ10 | How is coordinatewise affine invariance preserved by the prior, the learning rule and the algorithm? | RQ10 |
+| RQ10 | How is coordinatewise affine invariance preserved by the prior, the learning rule and the algorithm? (design-dependent rates allowed) | RQ10 |
+| RQ10b | Is there a design-independent hierarchical family of rates that, learned by EM, gives both oracle properties and affine-invariant selection? | RQ10b |
 
 RQ2–RQ7 are supporting tracks (dimension, oracle transfer, monotone deletion, convergence, finite-sample evidence, noise calibration).
 
@@ -322,6 +323,33 @@ This is an open research requirement, not a claim that the current estimator alr
 - **Obligation 5.** Constant columns, rank deficiency and ties are treated. The paired simulations are in §13.1.
 - **Obligation 6.** Done only for the intrinsic magnitudes in the E- and H-steps. The singular boundary of the inverse Laplace representation is analytic only (proof note §11).
 - **Not resolved.** Endogenous learning of the regularization level: the C14 caveats on `H⁰` and `c` apply unchanged.
+
+## RQ10b. Design-independent priors for affine-invariant oracle selection
+
+**Research question (issue #32, 2026-12-14).** Is there a hierarchical family of regularization rates, independent of the design, that, learned by EM, gives both oracle properties and selection invariant under affine transformations of the predictors?
+
+**Hierarchy.**
+- `H ~ Π`;
+- `λ_j | H ~iid G_H`;
+- `β_j | λ_j ~ Laplace(λ_j)`;
+- `Y | X, β ~ GLM`.
+- Neither `G_H` nor `Π` may depend on `X`.
+- No standardization or design-dependent scale may enter the prior.
+
+**Relation to RQ10.**
+- RQ10 (resolved for orthogonal designs, AF1–AF16) allows design-indexed rates `λ_j = s_j(X) H U_j`. Its invariance comes from the reparametrization together with the design scale `s_j(X)`.
+- AF1–AF16 remain valid for that model and serve as the benchmark.
+- They are not a solution of RQ10b. RQ10b forbids `s_j(X)`.
+
+**Status (2026-12-14; `design-independent-invariance-proof.md`, THEOREMS rows DI1–DI16; Lean in LeanWiki PR #36, not merged).**
+- **Exact answer, within the class studied** (separable design-independent mixtures, global MAP or monotone EM, coordinatewise rescaling): **negative**.
+  - Exact E-step equivariance forces the improper power law, which has no MAP.
+  - Nontrivial exact selection invariance forces L0. No finite-mean mixture and no reachable proper L0 limit gives it.
+  - Large scales force selection in the design-free Gamma EM.
+- **Open:**
+  - asymptotic invariance over bounded scale classes (C16c);
+  - exactly equivariant non-MAP algorithms (Haar EM: a fixed-level test, not selection consistent);
+  - non-separable (spike-and-slab LASSO type) priors.
 
 ## Central proof obligations
 

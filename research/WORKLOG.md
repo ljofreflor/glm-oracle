@@ -1771,3 +1771,41 @@ python sim_monotone_threshold_em.py
 1. Finish `HasDerivAt` for activation cost (eta-safe).
 2. Audit/package joint Fin-s calibrated oracle + limit estimator measurability.
 3. Block B support stabilization / discontinuous majorant.
+
+## 2026-12-14 — Session: design-independent priors and affine-invariant selection (issue #32, RQ10b)
+
+### Question
+- RQ10b (new). Design-independent hierarchy `H ~ Π`, `λ_j | H ~ G_H`, Laplace coefficients.
+- AF1–AF16 (RQ10, design-dependent) are kept as the benchmark.
+
+### Analytic
+`research/design-independent-invariance-proof.md`, DI1–DI16 and the §6 synthesis:
+- equivariant weights force the improper power law (no MAP);
+- exact selection invariance forces L0;
+- proper L0 limits are unreachable by monotone learning;
+- large scales force selection.
+
+### LeanWiki
+- Issue #35, branch `research/35-scale-invariant-selection`, commit `ae88fcf`, PR #36 (open).
+- 6 modules; local audit of 46 declarations, standard axioms only; each module compiled locally.
+- CI pending at time of writing. **Not merged.**
+
+### Literature
+10 sources digested in LeanWiki:
+- Carter–Rossell–Smith 2024; Figueiredo 2001/2003; Bayarri et al. 2012;
+- Rudy–Sapsis 2021; Bai–Ročková–George 2021; Butucea et al. 2018;
+- Pinelis 2016; Kevei 2020; Meerschaert–Scheffler 2013.
+
+Pending: Ročková 2018 AoS, Ročková–George 2016, BGT and Feller.
+
+### Numerics
+- Command: `python experiments/sim_design_free_invariance.py`, then `python experiments/summarize_design_free_invariance.py`. Seed 20261215, R = 30.
+- Output: `experiments/results_design_free_invariance.json`.
+- Results:
+  - `haar_free` and the design-dependent benchmarks: `dS = 0`;
+  - `gamma_free` and `twopoint_free` change support;
+  - `twopoint_free` stays at `H = 1`.
+
+### Next
+1. C16c: asymptotic invariance over bounded scale classes.
+2. Merge PR #36 after CI and user confirmation; record the SHA.

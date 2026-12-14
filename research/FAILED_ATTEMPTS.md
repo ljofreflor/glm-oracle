@@ -367,3 +367,18 @@ Asking the NPMLE weight to satisfy `w(τ) ≥ nτ` (kill from a dense least-squa
 The single-λ note implements `σ² = (RSS + λσ‖β^{(k+1)}‖₁)/(n+p)`.
 
 **Obstruction:** the L1 term equals the M-step quadratic term `Σ_j ω_j^{(k)}(β_j^{(k+1)})²` only at a fixed point. The iteration is therefore not EM, and no monotonicity argument applies to it. Use the exact quadratic term.
+
+## 2026-12-14 — Learning the two-point L0 witness by EM (issue #32)
+
+- **Attempt.** Learn the two-point witness `G_H = (1-q_H)δ_{1/H} + q_Hδ_H` by EM, hoping that `H → ∞` reaches the L0 limit (DI14).
+- **Rate augmentation.** Augmenting the rates `λ_j` is degenerate. The supports `{1/H₀, H₀}` and `{1/H, H}` are disjoint for `H ≠ H₀`, so the M-step cannot move `H` (`rateAug_support_disjoint`).
+- **Indicator ECM.** With indicator augmentation, `H` stayed at `1` at every iterate of every replication (§12), with roughly 40–43 false positives out of 45 nulls.
+- **Obstruction (DI12–DI13).** Proper laws converging to L0 have `m_H(0) → 0`, so the marginal objective drops as `p log m_H(0)` when `H` grows. A monotone learner therefore never reaches the L0 limit.
+- **Do not retry** without a learning rule that does not ascend this objective.
+
+## 2026-12-14 — Design-free Gamma EM as an approximately invariant selector (issue #32)
+
+- **Expectation.** The design-free joint Gamma–Exp EM, which keeps no design scale, would be approximately invariant.
+- **Result.** It is not. Rescaling column `j` by `d` acts as the coordinate hyperparameter `H/d` (DI15), and large `d` forces selection (DI16).
+- **Numerics.** Support changes 0.63 / 5.37 / 12.83 for `r = 0.3 / 1 / 2` (orthogonal design). A single rescaled null column is selected in 60% of runs at `d = 10` and in 100% at `d ≥ 1000`.
+- **Obstruction.** A design-free hierarchy cannot distinguish a large coefficient from a large predictor scale.

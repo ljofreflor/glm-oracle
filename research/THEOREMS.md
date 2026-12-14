@@ -184,6 +184,36 @@ LeanWiki formalization: issue #33, PR #34 (https://github.com/ljofreflor/lean-wi
 | AF15 | Counterexamples: column mixing changes support; plain LASSO changes support under rescaling | FORMALLY_VERIFIED + NUMERICALLY_SUPPORTED | `mixing_changes_support`, `unstandardized_lasso_not_invariant` | §1, §12 |
 | AF16 | GLM algorithmic equivariance (score, Fisher information, KKT, penalized IRLS subproblem, GEM relation, dispersion); invariant weighted irrepresentability | penalized IRLS subproblem (through AF6, any `L(η)`) and score scaling on `1ᵀu = 0`: FORMALLY_VERIFIED; Fisher information, GEM relation, dispersion and weighted irrepresentability: ANALYTICALLY_PROVED, not formalized | `isWLIntMin_affParam_iff` (AF6), `AffinePredictorTransform.corr_affDesign_of_sum_zero` | §10 |
 
+## Design-independent priors and scale-invariant selection, issue #32 (RQ10b)
+
+Analytic source: `design-independent-invariance-proof.md`.
+
+LeanWiki formalization: issue #35, **PR #36 open** (https://github.com/ljofreflor/lean-wiki/pull/36), branch `research/35-scale-invariant-selection`, head commit `ae88fcf`. Not merged. Remote CI was pending when this was written.
+- Modules: `LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight`, `LeanWikiLib.Shrinkage.PowerLawRatePrior`, `LeanWikiLib.Optimization.ScaleInvariantSelection`, `LeanWikiLib.Analysis.LaplaceTransform.MixtureSelection`, `LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit`, `LeanWikiLib.Statistics.DesignFreeRescaling`.
+- Local verification: every module compiles without errors or warnings. The local axiom audit (`AxiomAuditScaleInvariance.lean`, 46 declarations) uses standard axioms only.
+- **Status rule.** Until the PR is merged and its SHA is recorded here, every row keeps its analytic status. The Lean column names the declarations on the open branch.
+
+| ID | Statement | Status | LeanWiki declarations (PR #36, not merged) | Analytic source |
+|---|---|---|---|---|
+| DI1 | `w(t/d) = d w(t)` for all `t, d > 0` iff `w(t) = w(1)/t` (no regularity) | ANALYTICALLY_PROVED; Lean on open PR | `eq_div_of_equivariant`, `equivariant_div` | §1 |
+| DI2 | A finite law with weight `κ/t` has `m₁(t) = m₁(1)t^{-κ}` | ANALYTICALLY_PROVED; Lean on open PR | `lapMom_one_eq_rpow` | §1 |
+| DI3 | No finite rate law charging `(0,∞)` has equivariant EM weights | ANALYTICALLY_PROVED; Lean on open PR | `not_emWeight_eq_div`, `not_equivariant_emWeight` | §1 |
+| DI4 | Power law `λ^{κ-2}dλ`: `m₁ = Γ(κ)t^{-κ}`, weight `κ/t`, infinite mass; `κ = 1` is Haar, with marginal `1/\|β\|` (Figueiredo). Uniqueness among σ-finite laws: analytic only | existence and computation: ANALYTICALLY_PROVED; Lean on open PR. σ-finite uniqueness: ANALYTICALLY_PROVED, not formalized | `powerLaw_lapMom_one`, `powerLaw_lapMom_two`, `powerLaw_weight`, `powerLaw_not_integrable` | §1 |
+| DI5 | No finite measure charging `(0,∞)` is invariant under all dilations | ANALYTICALLY_PROVED; Lean on open PR | `not_dilation_invariant` | §1 |
+| DI6 | If `m(t) → ∞` as `t → 0+`, the log posterior is unbounded above on `{β_j ≠ 0}` for every design, link and `p`: no MAP | ANALYTICALLY_PROVED; Lean on open PR | `logPost_unbounded`, `tendsto_powerLaw`, `logPost_unbounded_powerLaw` | §2 |
+| DI7 | 1-D posterior propriety near 0 iff `κ < 1`; improper for every `κ` with a flat likelihood | ANALYTICALLY_PROVED; Lean on open PR | `integrableOn_powerLaw_gauss_iff`, `powerLaw_flat_improper` | §2 |
+| DI8 | Exclusion criterion: 0 is a global minimizer of `n/2(b-z)² + ρ(\|b\|)` iff `\|z\| ≤ inf_t (t/2 + ρ(t)/(nt))`; L0 exclusion set `\|z\| ≤ √(2c/n)` is rescaling invariant | ANALYTICALLY_PROVED; Lean on open PR | `excluded_iff`, `sqrt_le_thr`, `thr_at_sqrt`, `rescale_l0`, `excluded_l0_iff`, `excluded_l0_rescale_iff` | §3 |
+| DI9 | Under rescaling by `d → ∞`, the threshold tends to `√(2ρ(0+)/n)` | ANALYTICALLY_PROVED; Lean on open PR | `eventually_not_excluded`, `excluded_rescale_of_le` | §3 |
+| DI10 | For `ρ ≥ 0` nondecreasing on `(0,∞)`: invariant nontrivial exclusion iff `ρ` is a positive constant (L0). Orthogonal/scalar problem, global minimizer | ANALYTICALLY_PROVED; Lean on open PR | `invariant_selection_iff_l0` | §3 |
+| DI11 | A finite-mean Laplace mixture has `ρ` continuous at 0; every `z ≠ 0` is selected for large `d` | ANALYTICALLY_PROVED; Lean on open PR | `tendsto_mixPenalty`, `mixture_eventually_selected` | §3 |
+| DI12 | Proper laws (mass ≤ 1, finite mean) whose penalty ratios converge to L0 have `m_H(0) → 0` | ANALYTICALLY_PROVED; Lean on open PR | `tendsto_lapMom_zero_of_l0` | §4 |
+| DI13 | `J(β,H) ≤ sup ℓ + sup log π + p log m_H(0)`; with `m_H(0) → 0`, trajectories with `J ≥ J₀` have bounded `H`. EM monotonicity of the augmentation is a hypothesis, not formalized | ANALYTICALLY_PROVED; Lean on open PR (bound, given `J ≥ J₀`) | `sum_log_le`, `logPost_le`, `bounded_of_logPost_ge` | §4 |
+| DI14 | Two-point witness `G_H`: size-biased weights `(1-ω, ω)`, `M_H → 0`, penalty → `-log(1-ω)`, `M_H` decreasing; rate augmentation cannot move `H` (disjoint supports) | ANALYTICALLY_PROVED; Lean on open PR. Collapse to `H = 1`: NUMERICALLY_SUPPORTED | `witness_sizeBiased`, `tendsto_witnessM0`, `tendsto_witness_penalty`, `witnessM0_antitone`, `rateAug_support_disjoint` | §4, §12 |
+| DI15 | Rescaling = coordinate hyperparameter: `w_H(t/d)/d = w_{H/d}(t)` (scale family, GDP) | ANALYTICALLY_PROVED; Lean on open PR | `scaleWeight_rescale`, `gdpWeight_rescale` | §5 |
+| DI16 | Design-free Gamma EM from `(0,H₀)`, `H₀ ≤ p/c`, orthogonal column `j`: if `d_j\|x_jᵀy\| > (a+1)p/c`, coordinate `j` is nonzero at every iterate `m ≥ 1` | ANALYTICALLY_PROVED; Lean on open PR. NUMERICALLY_SUPPORTED (§12) | `abs_score_le_of_isMin`, `selected_of_large_scale` | §5, §12 |
+
+**Synthesis (§6), ANALYTICALLY_PROVED from DI3, DI6, DI10–DI13 and DI16.** The class is separable design-independent Laplace-rate mixtures, selection by global MAP or monotone EM, and coordinatewise rescaling. In this class, exact invariance, existence of the estimator and nontrivial selection are incompatible. Asymptotic invariance over bounded scale classes is open (C16c).
+
 ## Legacy formalization in this repository
 
 The former `GlmOracle/` library (984 declarations) is now `LeanWikiLib.OracleLasso` on LeanWiki `main` @ `fa890bf` (PR #14). Modules `GlmOracle.X` became `LeanWikiLib.OracleLasso.X`, and the declaration namespace `GlmOracle` became `OracleLasso`; declaration names are otherwise unchanged. Its sources were removed from this repository in glm-oracle PR #16, after all 91 files were compared with the migrated copies modulo this renaming (issue #12). Earlier documents that cite `GlmOracle.*` declarations refer to the corresponding `OracleLasso.*` declarations @ `fa890bf`.
