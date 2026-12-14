@@ -1,3 +1,38 @@
+# Session report — Design-independent priors and affine-invariant selection (2026-12-14)
+
+Issue #32 (RQ10b). LeanWiki issue #35, PR #36 (branch `research/35-scale-invariant-selection`, commit `ae88fcf`): 6 modules, 46 declarations audited locally with standard axioms only; PR CI runs 49211459386 and 49211492376 passed; **not merged**.
+
+- **Question.**
+  - Is there a design-independent hierarchical rate family (`H ~ Π`, `λ_j | H ~ G_H`) that, learned by EM, gives both oracle properties and affine-invariant selection?
+  - AF1–AF16 (design-dependent) are kept as the benchmark, not as the answer.
+- **Results** (ANALYTICALLY_PROVED; Lean on open PR):
+  - DI1–DI5: equivariant EM weights are exactly `κ/t`; no proper law has them; the power law `λ^{κ-2}dλ` (Haar for `κ = 1`) does; no finite dilation-invariant measure exists.
+  - DI6–DI7: no MAP for any `κ` (any design, link, `p`); one-dimensional propriety iff `κ < 1`.
+  - DI8–DI11:
+    - exclusion criterion;
+    - the threshold tends to `√(2ρ(0+)/n)`;
+    - invariant nontrivial selection ⇔ L0 (nondecreasing penalties);
+    - finite-mean mixtures are eventually selected.
+  - DI12–DI14:
+    - proper L0 limits have `m_H(0) → 0`, so monotone learning keeps `H` bounded;
+    - two-point witness;
+    - degenerate rate augmentation.
+  - DI15–DI16: rescaling = coordinate hyperparameter `H/d`; large scales force selection in the design-free Gamma EM.
+  - Synthesis: in this class, exact invariance, estimator existence and nontrivial selection are incompatible. This is not a general impossibility.
+- **Numerics** (`experiments/sim_design_free_invariance.py`, R = 30):
+  - design-free Gamma and two-point methods change support;
+  - the two-point ECM stays at `H = 1`;
+  - the Haar EM is invariant, with about 2/45 false positives (fixed level).
+- **Literature.** 10 sources digested. Pending: Ročková 2018, Ročková–George 2016, BGT, Feller. Novelty is claimed only as "not found in the sources reviewed".
+- **Not done.**
+  - C16c (bounded-class asymptotic invariance);
+  - non-orthogonal DI10;
+  - EM monotonicity of the indicator augmentation;
+  - σ-finite power-law uniqueness in Lean;
+  - C16d;
+  - §19 formalizations (GDP, Zou–Li, Fan–Xue–Zou, Polson–Scott, Knight–Fu, Geyer, Wu, Widder, Feller, BGT);
+  - C15c.
+
 # Session report — Affine-equivariant hierarchical EM-LASSO (2026-12-13)
 
 Issue #30 (RQ10, #18). LeanWiki issue #33, PR #34: 55 declarations audited with standard axioms only; PR CI runs 49175054828 and 49175058691 passed; merged on user confirmation as `9db2f15` (main CI run 49176410034 passed). THEOREMS rows AF1–AF16 are FORMALLY_VERIFIED in their listed components.

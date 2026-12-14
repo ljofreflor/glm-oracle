@@ -199,3 +199,21 @@ Metadata verified 2026-12-13. Entries are in LeanWiki `sources/bibliography.bib`
 Lean dependencies:
 - The Mathlib Gaussian library `Probability/Distributions/Gaussian/` (`stdGaussian_map`, `Measure.ext_of_charFunDual`, `charFunDual_pi`, `charFun_gaussianReal`), used for AF13.
 - Earlier LeanWiki modules: `ScaleFamilyEM`, `ScaleFamilyEMInvariant`, `ScaleFamilyOracle` (SF rows at `c7ca66a`), `WeightedLassoDuality`, and `GaussianMax` (`iidInactiveGaussianMeasure`).
+
+## Design-independent priors and scale-invariant selection (issue #32)
+
+Digests in LeanWiki `wiki/sources/` (branch `research/35-scale-invariant-selection`, PR #36).
+
+| Reference | Use here |
+|---|---|
+| Carter, Rossell & Smith (2024). Partial correlation graphical LASSO. *Scand. J. Statist.* 51(1); arXiv 2104.10099 (`carterrossellsmith2024pcglasso`) | Prop. 1: equivariance ⇔ L0 or log penalty (matrices); selection invariance only conjectured. DI10 is the scalar version |
+| Figueiredo (2001). Adaptive sparseness using Jeffreys prior. *Advances in NIPS* 14 (`figueiredo2001jeffreys`) | Marginal `1/\|β\|` = Haar power law (DI4); no MAP (DI6) |
+| Figueiredo (2003). Adaptive sparseness for supervised learning. *IEEE TPAMI* 25(9) (`figueiredo2003adaptive`) | Same hierarchy, EM equivariant |
+| Bayarri, Berger, Forte & García-Donato (2012). Criteria for Bayesian model choice with application to variable selection. *Ann. Statist.* 40(3) (`bayarri2012criteria`) | Invariance via design-dependent priors, excluded in RQ10b |
+| Rudy & Sapsis (2021). Sparse methods for automatic relevance determination. *Physica D* 418; arXiv 2005.08741 (`rudysapsis2021ard`) | ARD false-positive rate constant in σ, n: fixed-level test like `haar_free` |
+| Bai, Ročková & George (2021). Spike-and-slab meets LASSO: a review of the spike-and-slab LASSO. In *Handbook of Bayesian Variable Selection* (`bairockovageorge2021ssl`) | Global-mode threshold Δ; C16d |
+| Butucea, Ndaoud, Stepanova & Tsybakov (2018). Variable selection with Hamming loss. *Ann. Statist.* 46(5) (`butucea2018hamming`) | Thm 4.4: exact recovery needs a growing threshold; fixed-level invariant tests fail |
+| Pinelis (2016). On the extreme points of moments sets. *Math. Methods Oper. Res.* 83(3); arXiv 1204.0249 (`pinelis2016extreme`) | Open-access alternative to Winkler 1988 for extremal rate laws |
+| Kevei (2020). Regularly log-periodic functions and some applications. *Probab. Math. Statist.* 40(1); Meerschaert & Scheffler (2013). Tauberian theorems for matrix regular variation. *Trans. AMS* 365(4) (`kevei2020logperiodic`, `meerschaertscheffler2013tauberian`) | Tauberian theory; no self-contained scalar Karamata (C14c not advanced) |
+
+Pending (LeanWiki `sources/pending.jsonl`): Ročková (2018) *Ann. Statist.* 46(1), DOI 10.1214/17-AOS1554; Ročková & George (2016), Abel Symposium; Bingham–Goldie–Teugels (1987); Feller vol. II.

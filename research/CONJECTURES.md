@@ -558,3 +558,36 @@ Setting:
 - Equivariance follows from the reparametrization together with design-equivariant rates. It is not a property of the hierarchy as such.
 - The hierarchy contributes the learned weights and `H`. C15a shows that they are compatible with the group.
 - Endogenous learning of the regularization level is not resolved: the C14 caveats on `H⁰` and on `c` still apply.
+
+## C16. Design-independent priors and affine-invariant selection (issue #32, 2026-12-14)
+
+Analytic source: `design-independent-invariance-proof.md`. Lean: LeanWiki issue #35, PR #36 (open, not merged). See `THEOREMS.md`, rows DI1–DI16.
+
+Setting:
+- `λ_j | H ~iid G_H` with `G_H` and the prior on `H` independent of `X`;
+- Laplace coefficients;
+- coordinatewise rescaling `X' = X diag(d)`.
+
+- **C16a (refuted within the class; ANALYTICALLY_PROVED, Lean on open PR).** Exact invariance.
+  - No proper `G_H` has equivariant EM weights (DI3).
+  - The equivariant improper power law has no MAP (DI6).
+  - Nontrivial exact invariance of the global-MAP selection with a nondecreasing penalty forces L0 (DI10).
+  - Finite-mean mixtures are not invariant (DI11).
+  - Proper L0 limits have `m_H(0) → 0`, so monotone learning keeps `H` bounded and cannot reach them (DI12–DI13).
+  - Scope: scalar/orthogonal problem, global minimizers, separable priors.
+- **C16b (refuted; ANALYTICALLY_PROVED, Lean on open PR).** Uniform invariance over unbounded scale classes.
+  - For the design-free Gamma–Exp EM, any null orthogonal column with `x_jᵀy ≠ 0` is selected once `d_j|x_jᵀy| > (a+1)p/c` (DI16).
+  - Hence `sup_{d} P(support changes) → 1`.
+- **C16c (open).** Asymptotic invariance over a bounded scale class `𝒟 = [d_-, d_+]^p`.
+  - Conjecture: `P(∀ d ∈ 𝒟: Ŝ(X diag d) = S) → 1` under a beta-min and a null-threshold window that absorb `d_+/d_-`.
+  - By DI15 this is the SF oracle theorem with heterogeneous `H_j ∈ [H/d_+, H/d_-]`.
+  - Not proved. The simulations (§12) show support changes grow with `log(d_+/d_-)` at fixed `n`.
+- **C16d (open).** Non-separable priors (spike-and-slab LASSO).
+  - The L0 cost depends on `λ₀/λ₁` and `θ` only.
+  - The validity condition `σ(λ₀ − λ₁) > 2√n` is not invariant.
+  - The derivation comes from the literature digest; Ročková 2018 and Ročková–George 2016 are pending, so it is not yet checked against the originals.
+
+**What C16 does not claim.**
+- It does not claim that RQ10b is impossible in general.
+- The negative results hold for the class above: exact invariance, separable priors, global MAP or monotone EM.
+- Asymptotic and non-separable versions remain open.

@@ -1,6 +1,24 @@
 # glm-oracle research frontier
 
 
+## Design-independent priors and scale-invariant selection (issue #32, RQ10b; 2026-12-14)
+
+- **Done (analytic; Lean on LeanWiki PR #36, not merged).**
+  - Rows DI1–DI16 and the §6 synthesis of `design-independent-invariance-proof.md`.
+  - Within separable design-independent mixtures, global-MAP or monotone-EM selection and coordinatewise rescaling, exact invariance, existence of the estimator and nontrivial selection are incompatible.
+  - AF1–AF16 (design-dependent, RQ10) stay as the benchmark.
+- **Numerics** (§12): `gamma_free` and `twopoint_free` change support; `haar_free` is invariant but is a fixed-level test (about 2 false positives among 45 nulls).
+- **Open, in order:**
+  1. **C16c.** Asymptotic invariance over bounded scale classes `[d_-, d_+]^p`. Route: the SF oracle theorem with heterogeneous `H_j ∈ [H/d_+, H/d_-]` (DI15).
+  2. **DI10 beyond the scalar case.** Non-orthogonal designs; non-monotone penalties.
+  3. **EM monotonicity of the two-point indicator augmentation** (used as a hypothesis in DI13).
+  4. **σ-finite uniqueness of the power law (DI4).** This is Laplace uniqueness for infinite measures; the TauCeti Laplace uniqueness covers finite measures only.
+  5. **C16d.** Non-separable SSL. Blocked on Ročková 2018 and Ročková–George 2016 (pending).
+  6. **C14c Karamata.** Still blocked on BGT; Kevei and Meerschaert–Scheffler do not replace it.
+- **Next.**
+  - Merge LeanWiki PR #36 after CI and user confirmation, then record its SHA in the DI rows.
+  - Attempt C16c.
+
 ## Affine-equivariant hierarchical EM-LASSO (issue #30; 2026-12-13)
 
 - **Done** (analytic and formal; LeanWiki issue #33, PR #34, merged as `9db2f15`; main CI run 49176410034 passed; 5 modules, 55 audited declarations, standard axioms only; formal scope per THEOREMS AF rows):
