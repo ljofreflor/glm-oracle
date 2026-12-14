@@ -1788,7 +1788,7 @@ python sim_monotone_threshold_em.py
 ### LeanWiki
 - Issue #35, branch `research/35-scale-invariant-selection`, commit `ae88fcf`, PR #36 (open).
 - 6 modules; local audit of 46 declarations, standard axioms only; each module compiled locally.
-- CI pending at time of writing. **Not merged.**
+- PR CI runs 49211459386 and 49211492376 passed. **Not merged.**
 
 ### Literature
 10 sources digested in LeanWiki:

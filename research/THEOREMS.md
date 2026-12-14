@@ -188,7 +188,7 @@ LeanWiki formalization: issue #33, PR #34 (https://github.com/ljofreflor/lean-wi
 
 Analytic source: `design-independent-invariance-proof.md`.
 
-LeanWiki formalization: issue #35, **PR #36 open** (https://github.com/ljofreflor/lean-wiki/pull/36), branch `research/35-scale-invariant-selection`, head commit `ae88fcf`. Not merged. Remote CI was pending when this was written.
+LeanWiki formalization: issue #35, **PR #36 open** (https://github.com/ljofreflor/lean-wiki/pull/36), branch `research/35-scale-invariant-selection`, head commit `ae88fcf`. Not merged. PR CI runs 49211459386 and 49211492376 passed (2026-12-14).
 - Modules: `LeanWikiLib.Analysis.LaplaceTransform.ScaleInvariantWeight`, `LeanWikiLib.Shrinkage.PowerLawRatePrior`, `LeanWikiLib.Optimization.ScaleInvariantSelection`, `LeanWikiLib.Analysis.LaplaceTransform.MixtureSelection`, `LeanWikiLib.Analysis.LaplaceTransform.ProperL0Limit`, `LeanWikiLib.Statistics.DesignFreeRescaling`.
 - Local verification: every module compiles without errors or warnings. The local axiom audit (`AxiomAuditScaleInvariance.lean`, 46 declarations) uses standard axioms only.
 - **Status rule.** Until the PR is merged and its SHA is recorded here, every row keeps its analytic status. The Lean column names the declarations on the open branch.

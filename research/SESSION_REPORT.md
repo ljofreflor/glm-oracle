@@ -1,6 +1,6 @@
 # Session report — Design-independent priors and affine-invariant selection (2026-12-14)
 
-Issue #32 (RQ10b). LeanWiki issue #35, PR #36 (branch `research/35-scale-invariant-selection`, commit `ae88fcf`): 6 modules, 46 declarations audited locally with standard axioms only; remote CI pending at time of writing; **not merged**.
+Issue #32 (RQ10b). LeanWiki issue #35, PR #36 (branch `research/35-scale-invariant-selection`, commit `ae88fcf`): 6 modules, 46 declarations audited locally with standard axioms only; PR CI runs 49211459386 and 49211492376 passed; **not merged**.
 
 - **Question.**
   - Is there a design-independent hierarchical rate family (`H ~ Π`, `λ_j | H ~ G_H`) that, learned by EM, gives both oracle properties and affine-invariant selection?
