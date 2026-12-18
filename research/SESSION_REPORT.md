@@ -11,8 +11,23 @@ mixture / inactive NPMLE readout tracks toward the authentic design
   rate comparison, `v=1/n` notation). Axiom audit standard only.
 - Suspended further work on foreign pilots, inactive readouts, near-gap certificates,
   and global contractivity unless they discharge an explicit #5 dependency.
-- **Not done this session:** Jensen ratio, Hellinger affinity, learning-rate formalization,
-  one-step oracle transfer, PR CI (pending push).
+- **Delivered this session:**
+  - LeanWiki PR https://github.com/ljofreflor/lean-wiki/pull/39 (CI Lean verification green on head through Hellinger algebra; mean-zero Laplace follow-up pushed).
+  - glm-oracle PR https://github.com/ljofreflor/glm-oracle/pull/37 (architecture CI green).
+
+| Obligación | Estado analítico | Estado Lean | PR | CI |
+|---|---|---|---|---|
+| P0A kernel pos/envelope/mult. | Closed in proof §2 | Formalized (`NormalLaplaceKernel`) | lean-wiki #39 | green (PR run) |
+| P0A continuity in z | Closed | Reused `continuous_laplaceGaussConv` | #39 | green |
+| P0A joint continuity in λ | Closed (DCT) | Not yet formalized | — | — |
+| P0A Jensen `K/φ≥e^{-n/λ²}` | Closed | Mean-zero done; second moment + Jensen open | #39 | pending latest push |
+| P0A CF ∫cos K = … | Closed | Algebraic CF exists; integral ID open | — | — |
+| P0B existence + selector | Closed Thm 1–2 | Open | — | — |
+| P0C Hellinger algebra | Closed Lemma 10 | Formalized (`HellingerAffinity`) | #39 | green |
+| P0C affinity integral + LR Markov | Closed | Open | — | — |
+| P0D–E learning rates | Closed Thm 4–7 | Open | — | — |
+| §§7–8 oracle transfer / one-step CLT | Outline only | Open | — | — |
+| P1 nonparametric mixer | Deferred | Deferred | — | — |
 
 # Session report — Dual surrogates and selection over bounded scale classes (2026-12-14)
 
