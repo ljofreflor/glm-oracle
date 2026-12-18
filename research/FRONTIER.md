@@ -16,13 +16,15 @@ distinguishes the near-global selector from EM local maxima. §§7–8 of the
 research directive (activation cost → null deletion → active bias → one-step
 oracle) remain open analytically.
 
-**LeanWiki status (issue #5, branch `research/5-authentic-marginal-kernel`).**
-P0A partial: `NormalLaplaceKernel.lean` — positivity, Laplace/Gaussian envelopes,
-multiplicative rate comparison, authentic `v=1/n` notation, continuity in \(z\).
-Axiom audit ⊆ {propext, Classical.choice, Quot.sound}. Still missing: Jensen
-ratio bound, joint continuity in \(\lambda\), CF integral identification with
-`integral_laplaceRateKernel_char`, Hellinger affinity, learning rates, oracle
-transfer.
+**LeanWiki status (issue #5, branch `research/5-authentic-marginal-kernel`, PR #39).**
+- P0A partial: `NormalLaplaceKernel.lean` — positivity, Laplace/Gaussian envelopes,
+  multiplicative rate comparison, authentic `v=1/n` notation, continuity in \(z\).
+- P0C algebra: `HellingerAffinity.lean` — \(\Delta^2\le 8(1-\rho)\) and
+  \(\rho\le\exp(-\Delta^2/8)\) from the CS factorization (Lemma 10 packaging).
+- Axiom audits ⊆ {propext, Classical.choice, Quot.sound}.
+- Still missing: Jensen ratio bound, joint continuity in \(\lambda\), CF integral
+  identification with `integral_laplaceRateKernel_char`, integral Hellinger
+  affinity, LR Markov product, learning rates, oracle transfer.
 
 **Suspended (valid but not this theorem).** Fixed-noise selection, foreign
 pilots, replication centering, null extraction via known support, non-equivariant
