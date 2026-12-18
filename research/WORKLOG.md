@@ -1,5 +1,17 @@
 # glm-oracle worklog
 
+## 2026-12-18 — Issue #5: authentic hierarchical oracle (reorientation + P0A)
+
+- Reoriented research to the authentic orthogonal design and two-point marginal MAP
+  witness; suspended fixed-noise mixture / inactive NPMLE readout expansion.
+- Analytical: confirmed DCT continuity wording; added §10 (selector vs EM); recorded
+  open §§7–8 transfer in FRONTIER.
+- LeanWiki (issue #5, `research/5-authentic-marginal-kernel`):
+  `NormalLaplaceKernel.lean` + `AxiomAuditNormalLaplaceKernel.lean`;
+  `lake env lean` EXIT=0; axioms ⊆ {propext, Classical.choice, Quot.sound}.
+- Next: Jensen `K/φ ≥ exp(-1/(λ²v))`, joint continuity in rate, CF integral bridge,
+  then Hellinger / learning rates / oracle transfer.
+
 ## 2026-12-13 — Issue #30: affine-equivariant hierarchical EM-LASSO
 
 - **Analytic** (`affine-equivariance-proof.md`, AF1–AF16):
