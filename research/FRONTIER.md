@@ -1,5 +1,37 @@
 # glm-oracle research frontier
 
+## Authentic hierarchical oracle (issue #5; reoriented 2026-12-18) — ACTIVE P0
+
+**Objective.** Close the two-point marginal-MAP witness: learn \((\eta,H)\) from
+\(J_n\) under the true orthogonal design \(Z_j=\beta^0_j+\varepsilon_j/\sqrt n\),
+then transfer to one-step support recovery and active CLT. Do **not** confuse this
+with fixed-variance Laplace–Gaussian mixture sampling, foreign pilots, or
+inactive NPMLE readout geometry.
+
+**Analytical status.** `research/authentic-marginal-map-proof.md` covers kernel
+calculus, existence, measurable 1-approximate selectors, Hellinger/cosine
+separation, and learning rates through Theorem 7. Continuity of \(K_n\) is by
+local dominated convergence (not differentiation under the integral). §10 now
+distinguishes the near-global selector from EM local maxima. §§7–8 of the
+research directive (activation cost → null deletion → active bias → one-step
+oracle) remain open analytically.
+
+**LeanWiki status (issue #5, branch `research/5-authentic-marginal-kernel`).**
+P0A partial: `NormalLaplaceKernel.lean` — positivity, Laplace/Gaussian envelopes,
+multiplicative rate comparison, authentic `v=1/n` notation, continuity in \(z\).
+Axiom audit ⊆ {propext, Classical.choice, Quot.sound}. Still missing: Jensen
+ratio bound, joint continuity in \(\lambda\), CF integral identification with
+`integral_laplaceRateKernel_char`, Hellinger affinity, learning rates, oracle
+transfer.
+
+**Suspended (valid but not this theorem).** Fixed-noise selection, foreign
+pilots, replication centering, null extraction via known support, non-equivariant
+penalties, near-gap certificates, global contractivity as a mandatory gate.
+Prior Lean on those tracks is retained; no further resources unless an explicit
+dependency of issue #5 appears.
+
+**Next.** Jensen \(K_n/\varphi_n\ge e^{-n/\lambda^2}\); Hellinger affinity from the
+cosine gap; then existence/selector and learning rates; then §§7–8 oracle transfer.
 
 ## Bounded scale classes and dual surrogates (issue #35, C16c; 2026-12-14)
 

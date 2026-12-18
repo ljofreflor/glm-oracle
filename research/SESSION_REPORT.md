@@ -1,3 +1,19 @@
+# Session report — Authentic hierarchical oracle reorientation (2026-12-18)
+
+Issue #5 (glm-oracle and LeanWiki). Reoriented away from fixed-noise Laplace–Gaussian
+mixture / inactive NPMLE readout tracks toward the authentic design
+`Z_j=β⁰_j+ε_j/√n` and the two-point marginal MAP witness.
+
+- Audited `research/authentic-marginal-map-proof.md`: continuity of `K_n` already by
+  local DCT; clarified selector ≠ EM local max (§10); §§7–8 oracle transfer still open.
+- LeanWiki branch `research/5-authentic-marginal-kernel`: new module
+  `Probability.NormalLaplaceKernel` (P0A partial — positivity, envelopes, multiplicative
+  rate comparison, `v=1/n` notation). Axiom audit standard only.
+- Suspended further work on foreign pilots, inactive readouts, near-gap certificates,
+  and global contractivity unless they discharge an explicit #5 dependency.
+- **Not done this session:** Jensen ratio, Hellinger affinity, learning-rate formalization,
+  one-step oracle transfer, PR CI (pending push).
+
 # Session report — Dual surrogates and selection over bounded scale classes (2026-12-14)
 
 Issue #35 (C16c). LeanWiki issue #37, PR #38: 2 modules, 19 declarations audited with standard axioms only. PR CI runs 49295717784 and 49295730909 passed; merged on user confirmation as `29bfeaa` (main CI run 49299733755 passed).
