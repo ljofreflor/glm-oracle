@@ -670,6 +670,12 @@ The following order is the mathematical dependency order. Items already present 
 
 Suggested compilation groups, each closed before the next begins: (1–2) algebra; (3–6) kernel analysis; (7–9) existence; (10–11) witness and selector; (12–13) affinity and tails; (14–17) separation; (18–19) logarithmic upper bounds.
 
-## 10. What this does not prove
+## 10. Selector versus EM
 
-The argument stops at the hyperparameters \((\hat\eta,\hat H)\). It does not identify the induced posterior rate weight \(w(t)\), the activation cost, support recovery, or active-coordinate normality. Those transfers need a separate comparison of \(w\) and of the KL gap \(g(t)\) with the orthogonal soft-threshold and hard-gap maps, using the rates proved here as inputs.
+The measurable 1-approximate maximizer of Theorems 1–2 is a **near-global** selector for \(J_n\). It is not an EM fixed point, not a local maximizer of a majorizing surrogate, and not the output of a finite number of ECME steps. Rate theorems for \((\hat\eta,\hat H)\) apply to every 1-approximate maximizer (measurable or not) on the high-probability event of Theorem 2. They do not automatically transfer to arbitrary critical points of an EM trajectory unless that trajectory is separately shown to produce a 1-approximate maximizer of \(J_n\).
+
+The comparison value \((\eta,H)=(1/n,n)\) remains a proof device only. It is never the definition of the estimator.
+
+## 11. What this does not prove
+
+The argument stops at the hyperparameters \((\hat\eta,\hat H)\). It does not identify the induced posterior rate weight \(w(t)\), the activation cost, support recovery, or active-coordinate normality. Those transfers need a separate comparison of \(w\) and of the KL gap \(g(t)\) with the orthogonal soft-threshold and hard-gap maps, using the rates proved here as inputs. Closing \(P(\widehat S_n=S_n)\to 1\) and the active one-step CLT from the learned two-point prior is the next analytical obligation (directive §§7–8); it is not discharged by the learning rates alone.
