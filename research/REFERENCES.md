@@ -217,3 +217,17 @@ Digests in LeanWiki `wiki/sources/` (PR #36, merged as `6b5c3f7`).
 | Kevei (2020). Regularly log-periodic functions and some applications. *Probab. Math. Statist.* 40(1); Meerschaert & Scheffler (2013). Tauberian theorems for matrix regular variation. *Trans. AMS* 365(4) (`kevei2020logperiodic`, `meerschaertscheffler2013tauberian`) | Tauberian theory; no self-contained scalar Karamata (C14c not advanced) |
 
 Pending (LeanWiki `sources/pending.jsonl`): Ročková (2018) *Ann. Statist.* 46(1), DOI 10.1214/17-AOS1554; Ročková & George (2016), Abel Symposium; Bingham–Goldie–Teugels (1987); Feller vol. II.
+
+## VF-1 · Sequential Fisher selection
+
+[Analytical note](variational-fisher-convergence.md) · [Local BibTeX](variational-fisher.bib) · [LeanWiki registry at source revision](https://github.com/ljofreflor/lean-wiki/blob/bc5c05869d9a45fc4e31e9c79e21b7e5cac081af/sources/bibliography.bib)
+
+| BibTeX key | Use in VF-1 |
+| --- | --- |
+| `dinkelbach1967fractional` | Dinkelbach, fractional residual (§3) |
+| `frieden1990fisher` | Frieden, variational Fisher criterion (§1) |
+| `brezis2011functional` | Brezis, local Sobolev compactness (§2) |
+| `dempster1977em` | Dempster, Laird and Rubin, EM auxiliary function (§§4, 7) |
+| `zouli2008onestep` | Zou and Li, one-step Oracle context (§6) |
+
+Use the local subset or the full registry in a given bibliography to avoid duplicate keys.
