@@ -16,15 +16,22 @@ distinguishes the near-global selector from EM local maxima. §§7–8 of the
 research directive (activation cost → null deletion → active bias → one-step
 oracle) remain open analytically.
 
-**LeanWiki status (issue #5, branch `research/5-authentic-marginal-kernel`, PR #39).**
-- P0A partial: `NormalLaplaceKernel.lean` — positivity, Laplace/Gaussian envelopes,
-  multiplicative rate comparison, authentic `v=1/n` notation, continuity in \(z\).
-- P0C algebra: `HellingerAffinity.lean` — \(\Delta^2\le 8(1-\rho)\) and
-  \(\rho\le\exp(-\Delta^2/8)\) from the CS factorization (Lemma 10 packaging).
-- Axiom audits ⊆ {propext, Classical.choice, Quot.sound}.
-- Still missing: Jensen ratio bound, joint continuity in \(\lambda\), CF integral
-  identification with `integral_laplaceRateKernel_char`, integral Hellinger
-  affinity, LR Markov product, learning rates, oracle transfer.
+**LeanWiki status (issue #5; updated 2026-12-21).** Statuses are taken from lean-wiki `main` at `fbc8360` and from open PRs. Nothing below is registered in `research/THEOREMS.md` until it is merged.
+- On `main`:
+  - Lemma 5 (Jensen) and the pointwise witness inequality: `NormalLaplaceJensen`.
+  - Lemma 2 (cosine gap): `NormalLaplaceIntegral`.
+  - Lemma 10 (Hellinger and KL): `HellingerIntegral`, `NormalLaplaceHellinger`.
+  - Theorem 3 (comparison witness, with \(P(\mathcal W_n)\to1\)): `NormalLaplaceWitness.twoRate_comparison_witness`.
+- Open, CI green:
+  - Theorem 1 (existence): `NormalLaplaceExistence`, PR #52.
+  - Lemmas 6 and 9 (Borel grid selector): `NormalLaplaceGrid`, PR #54, stacked on #52.
+  - Lemma 8: `NormalLaplaceSignal`, PR #55.
+- Open, this session:
+  - Lemma 12 and the probabilistic Theorem 2: `NormalLaplaceLocalization.twoRate_theorem2`, PR #59 (CI green at `cec266e`, run 50892572782), stacked on #54. It gives Borel selectors and events with \(P(G_n)\to1\). On \(G_n\) the selector is a 1-approximate global maximizer of \(J_n\) and every 1-approximate maximizer lies in \(\mathcal K_n=[e^{-p},1-e^{-p}]\times[L,e^{p}]\). The chi-square event uses the threshold \((3/2)m\) instead of \(m+m^{2/3}\). That is enough because \(p\ge n^\alpha\gg\log n\).
+  - Lemma 11 (likelihood-ratio tail, general and normal–Laplace): `LikelihoodRatioTail`, PR #60 (CI green at `21ba437`, run 50894616371). Lemma 13 (uniform cosine gaps, parameterized by `H² ≤ nK`): `NormalLaplaceCosineGapBounds`, same PR.
+- PR #58 duplicates #52 and #54. Closing it without merging is recommended.
+- All audits ⊆ {propext, Classical.choice, Quot.sound}.
+- Still missing: Theorem 4 (union over the grid plus separation), Lemma 14, Theorems 6–7, and the §§7–8 oracle transfer.
 
 **Suspended (valid but not this theorem).** Fixed-noise selection, foreign
 pilots, replication centering, null extraction via known support, non-equivariant
@@ -32,8 +39,7 @@ penalties, near-gap certificates, global contractivity as a mandatory gate.
 Prior Lean on those tracks is retained; no further resources unless an explicit
 dependency of issue #5 appears.
 
-**Next.** Jensen \(K_n/\varphi_n\ge e^{-n/\lambda^2}\); Hellinger affinity from the
-cosine gap; then existence/selector and learning rates; then §§7–8 oracle transfer.
+**Next.** Theorem 4: Lemma 11 together with a union bound over the Lemma 9 grid (\(N_n\le n^8\)) and Lemma 6. Then Lemma 14 and Theorem 6. Then the §§7–8 oracle transfer.
 
 ## Bounded scale classes and dual surrogates (issue #35, C16c; 2026-12-14)
 

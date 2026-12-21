@@ -646,7 +646,15 @@ The proof never replaces \((\hat\eta,\hat H)\) by \((1/n,n)\). That pair is a fe
 
 ## 9. Lean lemma dependency order
 
-The following order is the mathematical dependency order. Items already present are marked. Nothing in this list has been type-checked as part of this argument.
+The following order is the mathematical dependency order. The names below are planning names. The actual LeanWiki declarations and their status (2026-12-21) are listed here; merged items are registered in `research/THEOREMS.md` only after merge.
+
+- On lean-wiki `main` (`fbc8360`): items 2, 3, 5 and 12 (`NormalLaplaceKernel`, `NormalLaplaceJensen`, `NormalLaplaceIntegral`, `NormalLaplaceHellinger`) and item 11 (`NormalLaplaceWitness.twoRate_comparison_witness`).
+- Open PRs, CI green: item 9 (PR #52), items 6 and 10 without localization (PR #54), item 8 (PR #55).
+- Open PRs:
+  - Item 13 (Lemma 11): `LikelihoodRatioTail.measureReal_sum_log_ge_le` and `twoRate_likelihoodRatio_{tail,sep,poly}`, PR #60.
+  - Item 14 (Lemma 12) and the probabilistic half of Theorem 2: `NormalLaplaceLocalization.twoRateObjective_le_witness_sub_two` and `twoRate_theorem2`, PR #59. The formal chi-square event is \(\sum_{j\notin S}\varepsilon_j^2\le\tfrac32 m\), proved by Chebyshev with \(\operatorname{Var}(\varepsilon^2)<\infty\). The resulting gap \(p-\tfrac34 m-O(\log n)\ge p/4-O(\log n)\) exceeds \(2\) because \(p\ge n^\alpha\).
+- Item 15 (Lemma 13): `NormalLaplaceCosineGapBounds.cosineGap_ge_of_sq_le` and `cosineGap_ge_weight`, PR #60. The high-rate bound is stated for any region `H² ≤ nK` with `K ≥ 1`.
+- Not yet formalized: items 16–19.
 
 1. `laplaceCF_eq` — Lemma 1. Algebraic; no measure theory.
 2. `laplaceCF_fixed_rate_at_sqrt_n`, `laplaceCF_high_rate_at_sqrt_n`, `twoPointHierarchicalNullCF_at_sqrt_n` — already in `LeanWikiLib.Probability.LaplaceGaussianCF`. These are the algebraic specializations of Lemma 2, not yet the integral identification with \(K_n\).
