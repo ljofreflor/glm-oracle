@@ -168,6 +168,12 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   \texttt{inactiveCost\_le\_improvementBudget\_pilot},
   \texttt{monotoneDeletionCertificate\_pilot},
   \texttt{pilot\_overdeletion}.
+  In probability, with iid $N(0,1/n)$ errors and weights $w_j=\kappa nt$ ($\kappa\ge1$), let
+  $c_0=P(|N(0,1)|\ge1)$. If eventually $(\kappa+1)t<\beta_{\min}$ and
+  $n\beta_{\min}^2\le c_0|S^c|/2$, and $|S^c|\to\infty$, the pilot endogenous threshold fails
+  exact separation with probability $\to1$. The proof is Chebyshev for
+  $\#\{j\notin S:n\omega_j^2\ge1\}$. Lean (same PR, CI green, standard axioms):
+  \texttt{PilotOverdeletionGaussian.tendsto\_prob\_not\_pilotSeparates\_iid}.
   \emph{Informal, awaiting formalization:} with universal weights and Gaussian noise, the
   greedy rule from the pilot deletes a true signal with probability $\to1$ once
   $(p-s)\sqrt{\log p}/(n\beta_{\min}^2)\to\infty$, and recovers $S$ when

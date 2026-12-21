@@ -126,9 +126,33 @@ So the pilot-start endogenous rule is support-consistent essentially iff
 condition `β_min > 2 t_n ≍ √(log p / n)` (C9a). **Greedy maximum-cardinality deletion is
 not an oracle-compatible selection rule in high dimension.** The deletion count has to be
 capped by a statistical threshold, with the GEM budget used only as an acceptance test
-(IX-e shows that test passes at the pilot). The probabilistic statements in this section
-are proved here analytically. Their Lean formalization (Chebyshev for bounded iid
-variables, a Gaussian tail moment) is open.
+(IX-e shows that test passes at the pilot). The sharp `p √(log p)` statements above are proved
+here analytically and are not formalized. The weaker rate of §4.1 is formalized.
+
+### 4.1 Over-deletion at the rate `n β_min² ≲ p − s` (formalized)
+
+**Theorem IX-f.** Let `ω_j` be iid `N(0, 1/n)`, `Z = β⁰ + ω`, `supp β⁰ ⊆ S`, `m = |Sᶜ|`,
+`t` the universal threshold `√(2(1+δ) log p / n)` (`δ > 0`), weights `w_j = κ n t` with
+`κ ≥ 1`, and `c₀ = P(|N(0,1)| ≥ 1) > 0`. Assume that eventually `(κ+1) t < β_min` and
+`n β_min² ≤ c₀ m / 2`, and that `m → ∞`. Then
+`P(the pilot endogenous threshold b̂ fails exact support separation) → 1`.
+
+*Proof.* Let `A = {max_j |ω_j| ≤ t}` (`P(A) → 1`, the Gaussian maximum bound) and
+`N = #{j ∉ S : n ω_j² ≥ 1}`. The indicators are independent, take values in `[0,1]`, and
+`E N = m c₀`. So `Var N ≤ m/4`, and Chebyshev gives `P(N ≤ m c₀/2) ≤ (m/4)/(m c₀/2)² = 1/(c₀² m)`.
+The formal bound `m/(m c₀)²` is the cruder one, `Var ≤ Σ b_i²/4` with `b_i = 1`.
+On `A ∩ {N > m c₀/2}`:
+* inactive `|Z_j| = |ω_j| ≤ t ≤ κ t`, so `u_j = 0`;
+* active `|Z_j| ≥ β_min − t > κ t`, so `u_j ≠ 0`;
+* for `j₀` attaining `β_min`, `|u_{j₀}| = |Z_{j₀}| − κ t ≤ β_min + t − κ t ≤ β_min`.
+
+Then
+`(n/2) u_{j₀}² ≤ (n/2) β_min² ≤ N/2 ≤ Σ_{j∉S} (n/2) Z_j²`,
+and IX-d applies. Finally, `P(A ∩ {N > m c₀/2}) ≥ P(A) − 1/(c₀² m) → 1`. ∎
+
+The condition is weaker than the sharp `p √(log p)` rate, which needs the `a√(2/π)` mean of
+the pilot gap. It already shows that with `s` fixed and `β_min` fixed, over-deletion occurs
+w.p. → 1 as soon as `p − s ≳ n`, a regime where the exogenous rule (C9a) is exact.
 
 ## 5. Numerical validation
 
@@ -175,6 +199,9 @@ Push CI is green at `4ace6fd` (run 50873824932). Axiom audits report only
 | IX-e | `…PilotBudgetWindow.inactiveCost_le_improvementBudget_pilot` | CI green |
 | IX-e, C9a acceptance | `…PilotBudgetWindow.monotoneDeletionCertificate_pilot` (any threshold `b`, eligible inactive set) | CI green |
 | IX-d | `…PilotBudgetWindow.pilot_overdeletion` | CI green |
-| §4 phase transition | — | analytic only |
+| §4 sharp phase transition (`p √log p`) | — | analytic only |
+| §4.1 Chebyshev count bound | `LeanWikiLib.Probability.PiCountConcentration.measureReal_sum_le_half_mean_le`; `OracleLasso.PilotOverdeletionGaussian.measureReal_count_le_half_le` | CI green at `b1a13a0` (run 50883124984) |
+| §4.1 good-event over-deletion | `…PilotOverdeletionGaussian.not_pilotSeparates_of_events` | CI green at `b1a13a0` (run 50883124984) |
+| IX-f (over-deletion in probability) | `…PilotOverdeletionGaussian.tendsto_prob_not_pilotSeparates_iid` | CI green at `b1a13a0` (run 50883124984) |
 
 Immutable SHAs and CI run IDs go into `research/THEOREMS.md` after the LeanWiki merge.

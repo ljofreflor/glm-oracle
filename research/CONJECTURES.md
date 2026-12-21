@@ -363,7 +363,9 @@ start, `G_0 ≥ Σ_{zeroed}(n/2)Z_j² + Σ_{kept} w_j²/(2n)`, and the greedy ru
 over-deletes once `n β_min² ≲ p √(log p)`. Proofs and numerics are in
 `research/endogenous-budget-window-proof.md`. The deterministic parts are formalized in
 LeanWiki (`EndogenousBudgetWindow`, `PilotBudgetWindow`; PR #56, CI green, registry entry after merge).
-The in-probability phase transition is analytic only. **Consequence: greedy
+Over-deletion with probability → 1 is formalized at the weaker rate
+`n β_min² ≤ c₀ (p − s)/2` (`PilotOverdeletionGaussian.tendsto_prob_not_pilotSeparates_iid`,
+`c₀ = P(|N(0,1)| ≥ 1)`). The sharp `p √(log p)` transition is analytic only. **Consequence: greedy
 maximum-cardinality deletion is not oracle-compatible in high dimension.** The
 deletion count must be capped by a statistical threshold.
 

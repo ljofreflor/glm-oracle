@@ -17,7 +17,14 @@
   - LeanWiki PR #56 is open and unmerged. `research/THEOREMS.md` rows wait for the merge SHA.
 - **Numerics.** `experiments/sim_pilot_budget_window.py` (seed `20261221`). The budget was never below the window. At `n = 2000`, `β_min = 0.5`, the rule recovers the support for `p ≤ 50` and over-deletes for `p ≥ 200`. The deterministic lower bound held in 6400/6400 draws.
 - **Conclusion.** The greedy endogenous rule is not oracle-compatible in high dimension. The deletion count must be capped by a statistical threshold, with the budget used as an acceptance test.
-- **Next.** Budgets at later iterations, with weight refresh; a capped-deletion rule combining the C9a threshold with acceptance; Lean formalization of §4 (Chebyshev for bounded iid variables).
+- **Over-deletion in probability, weaker rate (IX-f, proof note §4.1).**
+  - Setting: iid `N(0, 1/n)` errors, weights `w = κ n t` with `κ ≥ 1`, margin `(κ+1)t < β_min`, and `n β_min² ≤ c₀ |Sᶜ|/2`, where `c₀ = P(|N(0,1)| ≥ 1)`.
+  - If `|Sᶜ| → ∞`, the pilot endogenous threshold fails exact separation w.p. → 1.
+  - Lean at `b1a13a0` (same branch, PR #56):
+    - `Probability.PiCountConcentration.measureReal_sum_le_half_mean_le`: the general Chebyshev lower tail under `Measure.pi`;
+    - `OracleLasso.PilotOverdeletionGaussian.tendsto_prob_not_pilotSeparates_iid`.
+  - Compiled locally with no errors; push CI green (run 50883124984); 8 declarations audited, standard axioms only.
+- **Next.** Budgets at later iterations, with weight refresh; a capped-deletion rule combining the C9a threshold with acceptance; the sharp `p √(log p)` rate, which needs the mean `a√(2/π) − 1/2` of the bounded pilot gap.
 
 ## 2026-12-18 — Issue #5: authentic hierarchical oracle (reorientation + P0A)
 
