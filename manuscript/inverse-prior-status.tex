@@ -161,11 +161,12 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   \]
   and $C_I\le G_0$ whenever $|Z_j|\le 2w_j/n$ off $S$. Under the latter condition the
   C9a acceptance test passes at the pilot step without a budget assumption.
-  Lean (LeanWiki \#53; SHAs registered after merge):
+  Lean (LeanWiki PR \#56, CI green, standard axioms; SHAs registered after merge):
   \texttt{EndogenousBudgetWindow.exactSupportSeparation\_endogenous\_of\_window},
   \texttt{not\_exactSupportSeparation\_endogenous\_of\_budget},
   \texttt{PilotBudgetWindow.improvementBudget\_pilot\_ge},
   \texttt{inactiveCost\_le\_improvementBudget\_pilot},
+  \texttt{monotoneDeletionCertificate\_pilot},
   \texttt{pilot\_overdeletion}.
   \emph{Informal, awaiting formalization:} with universal weights and Gaussian noise, the
   greedy rule from the pilot deletes a true signal with probability $\to1$ once

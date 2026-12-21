@@ -156,21 +156,25 @@ variables, a Gaussian tail moment) is open.
 This explains the over-deletion seen in the 2026-12-08 comparison
 (`sim_monotone_threshold_em.py`, `n = 80`, `p = 30`).
 
-## 6. Formal status (LeanWiki branch `proof/IX-endogenous-budget-window`)
+## 6. Formal status (LeanWiki PR #56, branch `proof/IX-endogenous-budget-window`)
+
+Push CI is green at `4ace6fd` (run 50873824932). Axiom audits report only
+`[propext, Classical.choice, Quot.sound]`. The PR is not yet merged.
 
 | Result | LeanWiki declaration | Status |
 |---|---|---|
-| Lemma 1 | `LeanWikiLib.Optimization.GreedyCardinality.greedyCard_eq_iff` | compiled locally; CI pending |
-| Lemma 2 | `…GreedyCardinality.sorted_split_of_perm` | compiled locally; CI pending |
-| IX-a(1) | `OracleLasso.EndogenousBudgetWindow.endogenousCount_eq_length_iff` | CI pending |
-| IX-a(2) | `…EndogenousBudgetWindow.exactSupportSeparation_endogenous_of_window` | CI pending |
-| IX-a(3) | `…EndogenousBudgetWindow.not_exactSupportSeparation_endogenous_of_budget` | CI pending |
-| IX-a(4) | `…EndogenousBudgetWindow.endogenousCount_lt_length_of_lt` | CI pending |
-| IX-a in probability | `…EndogenousBudgetWindow.endogenousSeparationGoal_of_window` | CI pending |
-| IX-b | `…EndogenousBudgetWindow.dcost_endogenousThreshold_le`, `eventually_endogenousThreshold_lt` | CI pending |
-| IX-c | `OracleLasso.PilotBudgetWindow.improvementBudget_pilot_eq_sum`, `improvementBudget_pilot_ge` | CI pending |
-| IX-e | `…PilotBudgetWindow.inactiveCost_le_improvementBudget_pilot` | CI pending |
-| IX-d | `…PilotBudgetWindow.pilot_overdeletion` | CI pending |
+| Lemma 1 | `LeanWikiLib.Optimization.GreedyCardinality.greedyCard_eq_iff` | compiled locally; CI green |
+| Lemma 2 | `…GreedyCardinality.sorted_split_of_perm` | compiled locally; CI green |
+| IX-a(1) | `OracleLasso.EndogenousBudgetWindow.endogenousCount_eq_length_iff` | CI green |
+| IX-a(2) | `…EndogenousBudgetWindow.exactSupportSeparation_endogenous_of_window` | CI green |
+| IX-a(3) | `…EndogenousBudgetWindow.not_exactSupportSeparation_endogenous_of_budget` | CI green |
+| IX-a(4) | `…EndogenousBudgetWindow.endogenousCount_lt_length_of_lt` | CI green |
+| IX-a in probability | `…EndogenousBudgetWindow.endogenousSeparationGoal_of_window` | CI green |
+| IX-b | `…EndogenousBudgetWindow.dcost_endogenousThreshold_le`, `eventually_endogenousThreshold_lt` | CI green |
+| IX-c | `OracleLasso.PilotBudgetWindow.improvementBudget_pilot_eq_sum`, `improvementBudget_pilot_ge` | CI green |
+| IX-e | `…PilotBudgetWindow.inactiveCost_le_improvementBudget_pilot` | CI green |
+| IX-e, C9a acceptance | `…PilotBudgetWindow.monotoneDeletionCertificate_pilot` (any threshold `b`, eligible inactive set) | CI green |
+| IX-d | `…PilotBudgetWindow.pilot_overdeletion` | CI green |
 | §4 phase transition | — | analytic only |
 
 Immutable SHAs and CI run IDs go into `research/THEOREMS.md` after the LeanWiki merge.

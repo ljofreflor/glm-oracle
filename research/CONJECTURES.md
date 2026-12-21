@@ -362,7 +362,7 @@ coordinates. Always `(n/2) b̂² ≤ G`, so `G_k → 0` forces `b̂_k → 0`. Fr
 start, `G_0 ≥ Σ_{zeroed}(n/2)Z_j² + Σ_{kept} w_j²/(2n)`, and the greedy rule
 over-deletes once `n β_min² ≲ p √(log p)`. Proofs and numerics are in
 `research/endogenous-budget-window-proof.md`. The deterministic parts are formalized in
-LeanWiki (`EndogenousBudgetWindow`, `PilotBudgetWindow`; registry entry after merge).
+LeanWiki (`EndogenousBudgetWindow`, `PilotBudgetWindow`; PR #56, CI green, registry entry after merge).
 The in-probability phase transition is analytic only. **Consequence: greedy
 maximum-cardinality deletion is not oracle-compatible in high dimension.** The
 deletion count must be capped by a statistical threshold.
@@ -420,7 +420,7 @@ A statistically calibrated deletion threshold (Donoho–Johnstone / restricted-d
 
 In orthogonal Gaussian regression with known variance, let $t_n=\sigma\sqrt{2\log(2p_n/\delta_n)/n}$ and use total likelihood normalization. On the event $\max_j|Z_j-\beta_j^0|\le t_n$, if $\beta_{\min,n}>2t_n+\sigma^2\max_{j\in S_n}w_j^{(k)}/n$, all active M-step coefficients exceed $t_n$ and all inactive coefficients are at most $t_n$. If the full candidate deletion set also satisfies the common-E-step budget, exact support follows at that iteration.
 
-Status: **deterministic certificate + iid Gaussian statistical inhabitation proved** (`exactSupportSeparation_of_uniform_pilot_error`; `endogenousSeparationGoalIndexed_iid_of_betaMin_margin` under eventual `βmin>2tₙ`). Deterministic and in-probability deletion-budget / GEM coupling under separation are **proved** (`monotoneDeletionCertificate_of_separation_budget`; `tendsto_prob_monotoneDeletion_iid_of_betaMin_budget` under pathwise univ budget ≥ `(n/2)·p·t²`). Endogenous iteration-dependent budgets and fixed-`Ω` packaging for non-product models remain open. At the pilot step the budget hypothesis is no longer needed. If `|Z_j| ≤ 2 w_j/n` on the inactive set (for example `w_j ≥ n t_n/2` on the uniform pilot-error event), the pilot budget pays the full inactive deletion cost (`PilotBudgetWindow.inactiveCost_le_improvementBudget_pilot`, issue #41). The statistical threshold is not the true beta-min. No independence of learned weights and the data is required.
+Status: **deterministic certificate + iid Gaussian statistical inhabitation proved** (`exactSupportSeparation_of_uniform_pilot_error`; `endogenousSeparationGoalIndexed_iid_of_betaMin_margin` under eventual `βmin>2tₙ`). Deterministic and in-probability deletion-budget / GEM coupling under separation are **proved** (`monotoneDeletionCertificate_of_separation_budget`; `tendsto_prob_monotoneDeletion_iid_of_betaMin_budget` under pathwise univ budget ≥ `(n/2)·p·t²`). Endogenous iteration-dependent budgets and fixed-`Ω` packaging for non-product models remain open. At the pilot step the budget hypothesis is no longer needed. If `|Z_j| ≤ 2 w_j/n` on the inactive set (for example `w_j ≥ n t_n/2` on the uniform pilot-error event), the pilot budget pays the full inactive deletion cost. Hence deleting the eligible inactive set is GEM-acceptable for any threshold `b` (`PilotBudgetWindow.inactiveCost_le_improvementBudget_pilot`, `monotoneDeletionCertificate_pilot`, issue #41). The statistical threshold is not the true beta-min. No independence of learned weights and the data is required.
 
 ### C9b. Weak and strong statistical selection
 
