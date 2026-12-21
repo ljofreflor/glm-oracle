@@ -1,0 +1,707 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{Inverse prior design for hierarchical LASSO rates\\
+\large Status note (verified Lean results)}
+\author{glm-oracle research}
+\date{9 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Objective}
+Characterize proper hierarchical priors $\pi$ on Laplace rates whose data-driven
+hyperparameter learning yields oracle properties in GLMs, without prescribing
+Gamma, horseshoe, finite mixtures, or Dirichlet processes as the solution.
+
+\section{Working definition}
+For a probability measure $\pi$ on $(0,\infty)$,
+\[
+  m_1(t)=\int \lambda e^{-t\lambda}\,\pi(d\lambda),\qquad
+  m_2(t)=\int \lambda^2 e^{-t\lambda}\,\pi(d\lambda),\qquad
+  w_\pi(t)=\frac{m_2(t)}{m_1(t)}\quad(m_1(t)>0).
+\]
+The weight is derived from $\pi$; it is not an independent penalty choice.
+
+\section{Verified results}
+\begin{enumerate}
+  \item \textbf{Moment equivalence.}
+  $w(t)\ge A \iff m_2-Am_1\ge 0$ and $w(t)\le B \iff m_2-Bm_1\le 0$.
+  Lean: \texttt{weight\_ge\_iff\_moment}, \texttt{weight\_le\_iff\_moment}.
+
+  \item \textbf{Feasibility.}
+  For every $0<r<d$ and $0<B<A<\infty$, there exists a (two-point) $\pi$ with
+  $w(r)\ge A$ and $w(d)\le B$.
+  Lean: \texttt{PriorFeasibility.admissible\_nonempty}.
+  The witness is a normalized probability measure on $\{L,H\}$ with masses
+  $q/(1+q)$ and $1/(1+q)$
+  (\texttt{certificate\_induces\_normalized\_prior});
+  finite-sample feasibility does not imply asymptotic oracle learning.
+  Axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.
+
+  \item \textbf{Monotonicity.}
+  Two-point weights are antitone in $t$, so continuum constraints reduce to
+  endpoints. Lean: \texttt{twoPointWeight\_anti}.
+
+  \item \textbf{Convexity.}
+  The two-scale moment inequalities define a convex set in moment space.
+  Lean: \texttt{twoScaleMomentFeasible\_convex}.
+
+  \item \textbf{Asymptotic necessity (two-point).}
+  $w\le H$, hence $A_n\to\infty$ forces $H_n\to\infty$ along certificates.
+  Lean: \texttt{tendsto\_highRate\_of\_tendsto\_inactiveTarget}.
+
+  \item \textbf{EM invariant region (conditional).}
+  If $w\le n\cdot(T/2)$, then $[T/2,T]$ is invariant for soft-threshold
+  updates with pilot $T$. Lean: \texttt{EmInvariant.invariant\_half\_interval}.
+
+  \item \textbf{Two-point $w'=-\mathrm{Var}$.}
+  Size-biased tilted variance; \texttt{FiniteMixer.hasDerivAt\_twoPointWeight}.
+
+  \item \textbf{EM fixed-point freezing (Thm~I).}
+  Limits of exact weighted-abs M-steps minimize the limiting objective.
+  Pathwise only. Lean: \texttt{EmArgminClosed.isWeightedAbsMin\_of\_tendsto}.
+
+  \item \textbf{Orthogonal Lipschitz stability (Thm~II).}
+  $|B(\lambda)-B(\mu)|\le|\lambda-\mu|/n$.
+  Lean: \texttt{orthogonalMap\_lipschitz}.
+
+  \item \textbf{Support stability under selection margins (Thm~IV).}
+  $|\widehat\lambda-\lambda^*|<\Delta_n(\lambda^*)$ preserves soft-threshold support,
+  with no independence assumption. Lean: \texttt{support\_stable\_of\_margin}.
+
+  \item \textbf{Beta-min, endogenous weights (Thm~VI, orthogonal).}
+  $|\beta^0|>\widehat\lambda/n+|Z-\beta^0|$ prevents false negatives.
+  Lean: \texttt{BetaMin.no\_false\_neg\_of\_beta\_min}.
+
+  \item \textbf{Finite support identification (Thm~VIII, conditional).}
+  Geometric weight error below the margin implies eventual support equality.
+  Contractivity of hierarchical EM remains unproved.
+
+  \item \textbf{Admissible weight region (Thm~VII, deterministic core).}
+  Open ball around a reference weight with positive selection margins:
+  every $\lambda$ in the region shares the soft-threshold support.
+  Lean: \texttt{OracleTransfer.support\_eq\_of\_mem\_admissible}.
+  Probabilistic membership of EM weights remains open.
+
+  \item \textbf{Prior sensitivity.}
+  Two-point EM weights are Lipschitz with constant $(H-L)^2/4$ via
+  $\mathrm{Var}\le(H-L)^2/4$. Coefficient error $\varepsilon$ stays inside a
+  margin $\Delta$ when $((H-L)^2/4)\varepsilon<\Delta$.
+  Lean: \texttt{PriorSensitivity.twoPointWeight\_lipschitz}.
+
+  \item \textbf{Cross-Gram score gap (Thm~V, linear).}
+  Under a uniform cross-block bound and $\ell_2$ control on the active
+  coefficient gap, inactive score gaps are $\le nK\varepsilon$, and inactive
+  dual feasibility follows from the margin lemma.
+  Lean: \texttt{ScoreGap.abs\_linearScore\_gap\_le\_of\_crossBlock}.
+
+  \item \textbf{Concrete scales$\to$two-point map.}
+  Explicit $(r,d,A,B)\mapsto(L,H,q)$ lands in $\mathcal A(r,d,A,B)$.
+  Data-driven estimation of the scales remains open.
+  Lean: \texttt{ConcreteLearning.mkCertificate}.
+
+  \item \textbf{EM coordinate Banach convergence (fixed $Z$).}
+  When $(H-L)^2/(4n)<1$, coordinate iterates converge to the unique fixed
+  point. Lean: \texttt{EmContractivity.tendsto\_emCoord\_iterate}.
+  Coefficient convergence implies weight-region membership under positive
+  margins: \texttt{EmWeightBridge}.
+
+  \item \textbf{Fixed-$Z$ EM support identification.}
+  Under contraction and a positive fixed-point margin, endogenous soft-threshold
+  support eventually matches the fixed point.
+  Lean: \texttt{EmIterateSupport.eventually\_support\_eq\_of\_emCoord\_contraction}.
+  Algorithmic only; statistical concentration remains open.
+
+  \item \textbf{Prior gap restriction (sufficient, not necessary).}
+  Popoviciu stability budget $((H-L)^2/4)\varepsilon<\Delta$ forces
+  $|H-L|<2\sqrt{\Delta/\varepsilon}$. This is a sufficient certificate, not a
+  necessary prior condition.
+  Lean: \texttt{PriorSensitivity.rate\_gap\_lt\_of\_stability\_budget}.
+
+  \item \textbf{Controlled-odds tilted EmWeight (conditional, empty on oracle scales).}
+  When $qH/L\le 1/4$, the tilted Lip $(qH/L)(H-L)^2$ beats Popoviciu and
+  inhabits EmWeight concentration. But every two-point certificate satisfies
+  $qH/L>(A-B)re\exp((A-B)r)$, so the hypothesis is empty on universal oracle
+  scales. Near-gap EmWeight is closed under $H=A+1/r$ when $A/B\ge 2$ and
+  $Br\ge 2\log 2$: constructive $q_{\mathrm{Lo}}\le q_{\mathrm{Hi}}$,
+  pathwise admissibility/reference recovery, and in-probability sandwich
+  (fixed shape and per-index certificates).
+  Lean: \texttt{mkNearGapCertificate},
+  \texttt{emWeightConcentrationGoalInProb\_nearGap\_iid},
+  \texttt{emWeightConcentrationGoalInProb\_mkNearGap\_iid},
+  \texttt{tiltedOdds\_gt\_sep\_envelope}.
+
+  \item \textbf{Probabilistic uniform transfer (orthogonal soft-threshold).}
+  $P(\widehat\lambda\in\mathrm{AdmissibleWeightRegion})\to 1$ implies
+  soft-threshold support equality with the reference; with pathwise reference
+  recovery of $S_n$, true-support recovery follows in probability.
+  Lean: \texttt{OracleTransferMeasure}, \texttt{OracleTransferOp}.
+  Scope: separable orthogonal soft-threshold support, not full GLM oracle normality.
+
+  \item \textbf{Bregman / orthogonal monotone deletion.}
+  Under weighted-LASSO KKT, hard-deleting nonzero coordinates yields
+  $q(v)-q(u)=D_f(v,u)$; orthogonally $D_f=(n/2)\|v-u\|_2^2$.
+  GEM acceptance preserves $F$-monotonicity; $\eta$-improvement telescopes
+  and forces $G_k\to 0$.
+  Lean: \texttt{BregmanDeletion}, \texttt{MonotoneThresholding},
+  \texttt{MonotoneThresholdEM}.
+
+  \item \textbf{Greedy max-cardinality deletion (orthogonal).}
+  Sorting by ascending magnitude and taking the largest feasible prefix
+  maximises cardinality under the sparsity budget.
+  Lean: \texttt{GreedyCardinality.MaxCardinalityGreedyGoal\_holds}.
+
+  \item \textbf{Approximate M-step closedness.}
+  Vanishing optimisation error preserves weighted-abs minimality in the limit.
+  Lean: \texttt{ApproximateArgmin.isWeightedAbsMin\_of\_tendsto\_approx}.
+
+  \item \textbf{Bounded-weight impossibility (deterministic).}
+  Soft-threshold stationarity with weights $\le M$ and exact inactive zeros
+  forces $n|Z_j|\le M$ off the true support; thresholded GEM limits inherit
+  the obstruction.
+  Lean: \texttt{BoundedWeightImpossibility.exact\_support\_requires\_inactive\_pilots\_le}.
+
+  \item \textbf{Inactive Gaussian law / product selection bound.}
+  Under independent inactive $N(0,1/n)$ laws, the soft-threshold selection
+  probability factors through \texttt{inactivePilotFactor}; the bounded-weight
+  Gaussian-tail law goal is inhabited.
+  Lean: \texttt{InactiveGaussianLawGoal\_holds},
+  \texttt{BoundedWeightGaussianTailGoal\_holds}.
+
+  \item \textbf{Gaussian inactive-max extreme value ($\to_p 1$).}
+  For iid inactive pilots $Z_j\sim N(0,1/n)$, with $T=\max_j|Z_j|$ and
+  $p\to\infty$,
+  \[
+    \frac{n T^2}{2\log p}\ \to_p\ 1.
+  \]
+  Lean: \texttt{extremeValueInProbability\_inactiveMax},
+  \texttt{GaussianMaxExtremeValueGoal\_holds}
+  (axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+  Corollary: for fixed $M$, $P(nT\le M)\to 0$
+  (\texttt{tendsto\_n\_mul\_T\_le\_of\_extremeValue}).
+
+  \item \textbf{Endogenous separation (packaging).}
+  If $b$ separates inactive and active M-step magnitudes, hard-thresholding
+  recovers the support.
+  Bonferroni packaging: $P(A)\to1$ and $P(B)\to1$ imply $P(A\cap B)\to1$;
+  $\beta_{\min}$ plus uniform pilot error yields the active margin;
+  under a pathwise $\beta_{\min}$ margin, estimation events with probability
+  $\to1$ transfer to active-margin concentration.
+  Lean: \texttt{hardThreshold\_support\_eq\_of\_separation},
+  \texttt{tendsto\_prob\_inter\_of\_tendsto\_one\_measurable},
+  \texttt{active\_margin\_of\_betaMin\_estimation},
+  \texttt{tendsto\_prob\_active\_margin\_of\_estimation}.
+  C9a certificate: on $\max_j|u_j-\beta_j^0|\le t$ with $\beta_{\min}>2t$,
+  hard threshold $t$ separates the true support
+  (\texttt{exactSupportSeparation\_of\_uniform\_pilot\_error}).
+  Inactive control concentrates when a noise cutoff is dominated by $\widehat b$
+  (\texttt{tendsto\_prob\_inactive\_control\_of\_noise\_cutoff}).
+  On iid centered $N(0,1/n)$ product spaces the estimation-error event is
+  inhabited by GaussianMax EV, yielding indexed endogenous separation under
+  eventual $\beta_{\min}>2t_n$
+  (\texttt{endogenousSeparationGoalIndexed\_iid\_of\_betaMin\_margin}).
+  Soft-threshold GEM certificates under separation are closed in probability
+  (\texttt{tendsto\_prob\_monotoneDeletion\_iid\_softThreshold}); frozen-weight
+  multi-iterate surplus is closed
+  (\texttt{monotoneDeletionCertificate\_of\_separation\_softThreshold\_from});
+  endogenous weight-refresh GEM budgets remain open.
+
+  \item \textbf{Intrinsic hard/soft M-step (RQ8 algebraic core).}
+  For $f(b)=(a/2)(Z-b)^2+w|b|+g\,1_{\{b\neq 0\}}$ with $a>0$, $w,g\ge 0$,
+  the soft-threshold candidate $u=S(Z;w/a)$ satisfies
+  $f(0)-f(u)=(a/2)u^2-g$ when $u\neq 0$, hence preferring $u$ is equivalent to
+  $|Z|>w/a+\sqrt{2g/a}$. No prior family is prescribed: $(w,g)$ are arbitrary
+  nonnegative E-step weights.
+  Operator cases: below the absolute threshold the map returns $0$; above it,
+  it returns the soft candidate.
+  Lean: \texttt{IntrinsicThreshold.soft\_beats\_zero\_iff\_abs\_threshold},
+  \texttt{intrinsicHardSoft\_eq\_zero\_of\_abs\_le},
+  \texttt{intrinsicHardSoft\_eq\_soft\_of\_abs\_gt}.
+  Mixed-measure normalization $Z(\lambda,c)=1+2e^{-c}/\lambda$, the
+  $g=0$ soft-threshold degeneration, and global M-step optimality of the
+  intrinsic hard/soft map (maximizing the E-step auxiliary $Q$) are formalized
+  (\texttt{isMinOn\_intrinsicHardSoft},
+  \texttt{isMaxOn\_auxiliary\_of\_intrinsicHardSoft}).
+  Finite-mixer observed-likelihood EM monotonicity after the intrinsic
+  hard/soft M-step is proved
+  (\texttt{MixedMeasureEM.observedLogLik\_mono\_of\_intrinsicHardSoft\_mstep});
+  truncated Finset-support variational mono is proved
+  (\texttt{variational\_mono\_of\_intrinsicHardSoft\_finset\_support}).
+  Compact-support continuous observed EM mono is closed
+  (\texttt{observedLogLikCont\_mono\_of\_intrinsicHardSoft\_of\_isCompact\_support}),
+  via continuous ELBO, Q-mono, and the variational inequality
+  $\ell\ge Q+H$ (Gibbs/KL). Integrability-based general-measure packaging is
+  closed
+  (\texttt{observedLogLikCont\_ge\_emQ\_add\_entropy},
+  \texttt{observedLogLikCont\_mono\_of\_intrinsicHardSoft});
+  Laplace positivity from a positive-measure compact plus integrable kernel is
+  closed
+  (\texttt{laplaceMassCont\_pos\_of\_pos\_measure\_compact}).
+  Exponential-moment domination and kernel integrability are proved
+  (\texttt{exp\_completeLogMixedCont\_le},
+  \texttt{integrable\_exp\_completeLogMixedCont\_of\_exp\_moments}).
+  Remaining: discharge those moments for concrete mixers, and hyperparameter
+  learning of intrinsic $(\lambda,c)$ mixers.
+
+  \item \textbf{Finite-mixer Lipschitz / prior restriction.}
+  Discrete Laplace-rate mixers satisfy
+  $|w(t_1)-w(t_2)|\le ((H-L)^2/4)|t_1-t_2|$ via $w'=-\mathrm{Var}$ and Popoviciu.
+  Lean: \texttt{FiniteWeightDeriv.finiteWeight\_lipschitz}.
+
+  \item \textbf{ECM-style coupled $(\beta,t)$ contraction (compiled core / A-window).}
+  Joint map $(\beta,t)\mapsto(B(w(t)),|B(w(t))|)$ is Lipschitz with constant
+  $(H-L)^2/(2n)$ in the product absolute metric.
+  Lean: \texttt{EmCouple.emCoupleTwoPoint\_lipschitz}.
+  Adaptive near-gap couple contracts on $\mathrm{pilotMax}\le t$;
+  A-window majorant truncated-cone contraction, cone MapsTo, and
+  uniqueness/decay \emph{assuming} a cone fixed point compiled at the
+  \texttt{e21c41a} lineage
+  (\texttt{adaptiveNearGapAWindowMajorant}, cone helpers).
+  Frozen/adaptive cone fixed-point \emph{existence} theorems are
+  \textbf{written-unverified} dirty edits (see Open); not axiom-audited.
+
+  \item \textbf{Near-gap NPMLE true-universal meeting (in probability).}
+  Under iid null pilots, near-gap certificates meet true universal scales
+  with probability $\to 1$
+  (\texttt{tendsto\_prob\_learnNearGapCertificate\_meets\_trueUniversal\_iid};
+  compiled at \texttt{e21c41a}). Lindsay/Carath\'eodory packaging:
+  \texttt{lindsay\_aligned\_with\_momentImage\_caratheodory\_R2},
+  \texttt{concreteLearningRule\_nonparametricMLE\_nearGap}.
+  This is scale meeting, not full oracle recovery.
+\end{enumerate}
+
+\section{Literature audit}
+Zhang (2015) Bernstein Thm~17 uses \emph{prescribed} $(\eta_n,\alpha_n)$, not learned
+mixers. Zhang--Li (2013) subordinators/ECME require care with properness.
+Lindsay (1983): NPMLE support size $\le K$ distinct observations (candidate learning
+geometry). Winkler (1988): extreme moment measures (PDF pending).
+Bertsimas--Popescu (2005): polynomial moment SDP; exponential kernels not automatic.
+Fan--Xue--Zou folded-concave vanishing derivatives do not apply verbatim to
+strictly positive Laplace-mixture weights.
+
+\section{Status alignment (compiled vs written-unverified)}
+\begin{itemize}
+  \item \textbf{Verified / compiled earlier (do not reopen):}
+  near-gap NPMLE in-probability true-universal meeting
+  (\texttt{tendsto\_prob\_learnNearGapCertificate\_meets\_trueUniversal\_iid},
+  HEAD \texttt{e21c41a}); Lindsay/Carath\'eodory packaging
+  (\texttt{lindsay\_aligned\_with\_momentImage\_caratheodory\_R2},
+  \texttt{concreteLearningRule\_nonparametricMLE\_nearGap});
+  majorant A-window truncated-cone contraction / MapsTo / uniqueness-and-decay
+  \emph{assuming} a fixed point (\texttt{adaptiveNearGapAWindowMajorant} lineage,
+  compiled before dirty cone-existence edits).
+  \item \textbf{Written-unverified (dirty \texttt{EmCouple}/\texttt{EmCoupleLearned};
+  no axiom-clean claim):}
+  frozen cone FP existence
+  (\texttt{existsUnique\_emCoupleTwoPoint\_fixedPoint\_mem\_truncatedCone},
+  \texttt{truncatedConeFixedPointExistenceObligation\_holds});
+  adaptive cone FP existence
+  (\texttt{existsUnique\_emCoupleAdaptiveNearGapMap\_fixedPoint\_mem\_truncatedCone},
+  \texttt{adaptiveTruncatedConeFixedPointExistenceObligation\_holds}).
+  Path~A recompile + \texttt{\#print axioms} blocked while
+  FreePhysicalMemory $<2.5$\,GB.
+  \item \textbf{Verified:} population identification of an arbitrary finite positive-rate Laplace mixture
+  (\texttt{arbitraryFiniteLaplaceMixer\_identified}, tail trichotomy
+  \texttt{slowest\_rate\_mass\_from\_tail}).
+  \textbf{Verified:} well-specified finite-grid sample NPMLE consistency in outer measure
+  (\texttt{sampleMax\_close\_in\_probability\_of\_wellSpecified}).
+  \textbf{Verified:} one selected maximizer converges in probability
+  (\texttt{sampleNpmle\_close\_in\_probability\_of\_wellSpecified});
+  the quadratic penalty is only a tie-break.
+  Identification of the Gaussian-convolved pilot kernel (\texttt{NpmleGaussConv}), including the mixture tail
+  above the slowest rate (\texttt{scaled\_gaussMixture\_diverges\_above\_slowest}).
+  \textbf{Verified (finitely many nonzero coefficients):} the tail
+  $n,n+1,\ldots$ is not given the zero enumeration, it is centered for every large $n$,
+  and \texttt{convSampleNpmle} converges
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_tailRead});
+  the enumeration depends on $n$, and one fixed enumeration disagrees
+  (\texttt{not\_tendsto\_measureReal\_tailRead\_fixedEnum\_disagreement}).
+  \textbf{Verified (infinitely many nonzero coefficients, prescribed zero indices):}
+  \texttt{oddRead} reads the odd coordinates of \texttt{evenSpike} (value $1$ on every even index)
+  and \texttt{convSampleNpmle} converges
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_oddRead},
+  \texttt{activeZeroPattern\_oddRead\_close\_in\_probability}).
+  The tail is not centered at any $n$ when the nonzero set is unbounded
+  (\texttt{tailRead\_ne\_centered\_of\_unbounded}), and no single index map is
+  centered for every such design
+  (\texttt{not\_forall\_unbounded\_indexRead\_eventually\_centered}).
+  \textbf{Verified (indices chosen from a finite head, values not slab-conditioned):}
+  a measurable choice that depends on the sample only through a finite head and
+  lands in the complementary block pushes \texttt{designLaw} to the i.i.d.\ shift
+  by the common selected coefficient
+  (\texttt{designLaw\_map\_headBlockRead}).
+  When that coefficient is eventually $0$, \texttt{convSampleNpmle} converges
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_headBlock},
+  \texttt{activeZeroPattern\_headBlock\_close\_in\_probability}).
+  \texttt{signOddRead} uses the sign of coordinate $0$ to choose $2i+1$ or $2i+3$.
+  On \texttt{evenSpike} both branches are zeros, both signs have positive mass,
+  and the index is not almost surely fixed
+  (\texttt{signOdd\_branch\_pos},
+  \texttt{signOddRead\_ne\_indexRead},
+  \texttt{signOddIndex\_not\_ae\_fixed},
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_signOdd}).
+  Every even coefficient equals $1$.
+  The constant coefficient $1$ misses the centered law for every such choice
+  (\texttt{not\_forall\_unbounded\_headBlock\_eventually\_centered}).
+  \textbf{Verified (vanishing miss, values not slab-conditioned):}
+  if a head-measurable disjoint-block choice is injective and measurable and
+  the probability that some selected coefficient is nonzero tends to $0$,
+  then \texttt{convSampleNpmle} converges
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_headBlock\_vanishing},
+  \texttt{activeZeroPattern\_headBlock\_vanishing\_close\_in\_probability}).
+  The proof repairs the index map on the miss set by one good sample, whose
+  pushforward is the centered product. The centered selector runs only on that
+  repair.
+  \texttt{rareOddRead} chooses $2i+1$ when $|x_0|\le n$ and $2i+2$ otherwise.
+  On \texttt{evenSpike} the miss set is $\{|x_0|>n\}$. Its probability is
+  positive at every $n$ and tends to $0$
+  (\texttt{rareOdd\_branch\_pos},
+  \texttt{tendsto\_measureReal\_rareOdd\_miss}).
+  The readout is not an index readout and not almost surely a fixed index
+  (\texttt{rareOddRead\_ne\_indexRead},
+  \texttt{rareOddIndex\_not\_ae\_fixed}).
+  The zero identity fails at every $n$
+  (\texttt{not\_rareOdd\_eventually\_all\_zero}),
+  and the pushforward is not the centered product
+  (\texttt{rareOddRead\_ne\_centered}).
+  Convergence still holds
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_rareOdd}).
+  Every even coefficient equals $1$.
+  The constant coefficient $1$ has miss probability $1$ for every index choice
+  (\texttt{not\_forall\_unbounded\_headBlock\_miss\_tendsto}).
+  \textbf{Verified (anchor split of the selected block, values not slab-conditioned):}
+  if two injective enumerations of zeros share an anchor at slot $0$,
+  the readout that follows the nonpositive enumeration when the anchor is at most $0$
+  and the positive enumeration otherwise has the centered pushforward
+  (\texttt{designLaw\_map\_anchorSplit}).
+  Agreement on the selected coordinates determines the branch
+  (\texttt{anchorSplit\_selectedBlock}).
+  \texttt{convSampleNpmle} converges
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_anchorSplit},
+  \texttt{activeZeroPattern\_anchorSplit\_close\_in\_probability}).
+  The centered selector runs only after that pushforward.
+  \texttt{innerOddRead} uses the sign of coordinate $1$.
+  Slot $0$ is $1$ on both branches; the later slots are $3,7,11,\ldots$ or $5,9,13,\ldots$.
+  Both pools are odd, hence zero on \texttt{evenSpike}.
+  Both signs have positive mass
+  (\texttt{innerOdd\_branch\_pos}).
+  Slot $1$ is not almost surely fixed
+  (\texttt{innerOddIndex\_not\_ae\_fixed}).
+  The readout is not an index readout
+  (\texttt{innerOddRead\_ne\_indexRead}),
+  not a head-disjoint choice
+  (\texttt{innerOdd\_not\_headDisjoint}),
+  not the $n$ smallest absolute values
+  (\texttt{innerOddRead\_ne\_smallAbsRead}),
+  and not the spike-dropped block
+  (\texttt{innerOddRead\_ne\_spikeDropRead}).
+  Convergence holds
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_innerOdd}).
+  Every even coefficient equals $1$.
+  The constant coefficient $1$ keeps the anchor off the centered law for every such split
+  (\texttt{not\_forall\_unbounded\_anchorSplit\_eventually\_centered}).
+  Both pools are fixed in advance.
+  \textbf{Verified (three-piece functional of the selected tuple, values not slab-conditioned):}
+  an arbitrary measurable functional of the selected tuple, cut at $0$ and at $1$,
+  chooses among three fixed enumerations.
+  When the functional takes the same value on all three enumerations,
+  agreement on the selected coordinates determines the indices
+  (\texttt{tuplePiece\_selectedBlock}).
+  If each enumeration is injective and lands on coefficient $c$,
+  the pushforward is the i.i.d.\ shift by $c$
+  (\texttt{designLaw\_map\_tuplePiece\_of\_const}).
+  When $c = 0$, that law is the centered product
+  (\texttt{designLaw\_map\_tuplePiece})
+  and \texttt{convSampleNpmle} converges
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_tuplePiece},
+  \texttt{activeZeroPattern\_tuplePiece\_close\_in\_probability}).
+  The centered selector runs only after that pushforward.
+  \texttt{cycleSumRead} rotates the first three odd coordinates by the sum of those
+  three selected values.
+  On \texttt{evenSpike} every selected coefficient is $0$.
+  All three pieces have positive mass
+  (\texttt{cycleSum\_piece\_pos}).
+  Slot $0$ equals $1$, $3$, or $5$, so it is not almost surely fixed
+  (\texttt{cycleSumIndex\_not\_ae\_fixed})
+  and the index is not a sign split of two fixed enumerations
+  (\texttt{cycleSumIndex\_not\_signSplit}).
+  The readout is not an anchor split
+  (\texttt{cycleSumRead\_ne\_anchorSplit}),
+  not an index readout
+  (\texttt{cycleSumRead\_ne\_indexRead}),
+  not a head-disjoint choice
+  (\texttt{cycleSum\_not\_headDisjoint}),
+  not the $n$ smallest absolute values
+  (\texttt{cycleSumRead\_ne\_smallAbsRead}),
+  and not the spike-dropped block
+  (\texttt{cycleSumRead\_ne\_spikeDropRead}).
+  Convergence holds
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_cycleSum}).
+  Every even coefficient equals $1$.
+  The constant coefficient $1$ shifts every coordinate, so no such triple is
+  eventually centered for every unbounded-nonzero design
+  (\texttt{not\_forall\_unbounded\_tuplePiece\_eventually\_centered}).
+  The three pools are fixed in advance.
+  The index image has size at most three.
+  \textbf{Verified (countable level cut of the selected tuple, values not slab-conditioned):}
+  an arbitrary measurable $\mathbb{N}$-valued functional of the selected tuple
+  chooses one enumeration from a fixed countable family.
+  When the functional takes the same value on every enumeration,
+  agreement on the selected coordinates determines the indices
+  (\texttt{level\_selectedBlock}).
+  If each enumeration is injective and lands on coefficient $c$,
+  countable additivity glues the pushforward to the i.i.d.\ shift by $c$
+  (\texttt{designLaw\_map\_level\_of\_const}).
+  When $c = 0$, that law is the centered product
+  (\texttt{designLaw\_map\_level})
+  and \texttt{convSampleNpmle} converges
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_level},
+  \texttt{activeZeroPattern\_level\_close\_in\_probability}).
+  The centered selector runs only after that pushforward.
+  \texttt{floorSlotRead} sets slot $0$ to the odd index $2k+3$,
+  where $k$ is the floor of the absolute value of coordinate $1$.
+  On \texttt{evenSpike} every selected coefficient is $0$.
+  Each value $3, 5, 7, \ldots$ has positive mass
+  (\texttt{floorSlot\_level\_pos}).
+  Slot $0$ is unbounded
+  (\texttt{floorSlotIndex\_unbounded}),
+  so the index is not a three-level cut
+  (\texttt{slot0\_unbounded\_not\_tuplePiece})
+  and not a sign split
+  (\texttt{slot0\_unbounded\_not\_signSplit}).
+  It is not almost surely fixed
+  (\texttt{floorSlotIndex\_not\_ae\_fixed}),
+  not an anchor split
+  (\texttt{floorSlotRead\_ne\_anchorSplit}),
+  not an index readout
+  (\texttt{floorSlotRead\_ne\_indexRead}),
+  not a head-disjoint choice
+  (\texttt{floorSlot\_not\_headDisjoint}),
+  not the $n$ smallest absolute values
+  (\texttt{floorSlotRead\_ne\_smallAbsRead}),
+  and not the spike-dropped block
+  (\texttt{floorSlotRead\_ne\_spikeDropRead}).
+  Convergence holds
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_floorSlot}).
+  Every even coefficient equals $1$.
+  The constant coefficient $1$ shifts every coordinate, so no such family is
+  eventually centered for every unbounded-nonzero design
+  (\texttt{not\_forall\_unbounded\_level\_eventually\_centered}).
+  The countable family is fixed in advance.
+  \texttt{oddRuleRead} keeps or swaps each pair $(4t+1,4t+3)$ by a
+  measurable decision that ignores order
+  (\texttt{PairSwapInvariant}).
+  Agreement on the selected coordinates determines the indices
+  (\texttt{oddRule\_selectedBlock}).
+  If every odd coefficient equals $c$, the pushforward is the i.i.d.\ shift by $c$
+  (\texttt{designLaw\_map\_oddRule\_of\_const}).
+  When $c = 0$, that law is the centered product
+  (\texttt{designLaw\_map\_oddRule})
+  and \texttt{convSampleNpmle} converges
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_oddRule},
+  \texttt{activeZeroPattern\_oddRule\_close\_in\_probability}).
+  The centered selector runs only after that pushforward.
+  \texttt{pairSwapRead} swaps a pair when the two values sum to a negative number.
+  Every pattern $\mathbb{N}\to\mathrm{Bool}$ occurs, so the index is not a level cut
+  (\texttt{pairSwapIndex\_not\_level}).
+  On \texttt{evenSpike} every odd coefficient is $0$ and every even coefficient equals $1$.
+  Convergence holds
+  (\texttt{tendsto\_measureReal\_convSampleNpmle\_of\_pairSwap}).
+  The constant coefficient $1$ shifts every odd coordinate
+  (\texttt{not\_forall\_unbounded\_oddRule\_eventually\_centered}).
+  Sorting each pair does not preserve an i.i.d.\ product
+  (\texttt{not\_map\_pairSort\_prod},
+  \texttt{pairSortRead\_ne\_centered}).
+  That obstruction is not special to sorting.
+  \texttt{ruleAsym} is empty for a swap-invariant decision
+  (\texttt{ruleAsym\_empty\_of\_pairSwapInvariant}).
+  If it has positive product mass, the keep-or-swap misses it
+  (\texttt{not\_map\_applyRule\_prod\_of\_asym}).
+  On \texttt{evenSpike} each selected index is still one of the two
+  predetermined odds
+  (\texttt{oddRuleIndex\_rearranges\_pair}),
+  hence a zero coefficient
+  (\texttt{evenSpike\_oddRule\_pair\_zero}).
+  The readout is not the centered product
+  (\texttt{oddRuleRead\_ne\_centered\_of\_asym}).
+  \texttt{thresholdSwapRule} swaps when the first coordinate exceeds $1$
+  and the second is negative.
+  It is not swap-invariant and it is not the full sort
+  (\texttt{thresholdSwapRule\_not\_invariant},
+  \texttt{thresholdSwapRule\_ne\_pairSort},
+  \texttt{thresholdSwapRead\_ne\_centered}).
+  The failure is at coefficient $0$.
+  It does not say that every measurable readout fails,
+  and it does not say that \texttt{convSampleNpmle} diverges.
+  The pairing is fixed in advance.
+  \textbf{Still open:} uniqueness of the population maximizer when the marginal is not the finite mixture
+  (in particular its Gaussian convolution);
+  the set of all far maximizers is still only an outer measure;
+  full NPMLE consistency for arbitrary mixing;
+  a self-measurable readout that is not a keep-or-swap
+  of the pairs of one fixed injective enumeration
+  (that class is not claimed to fail; a keep-or-swap whose asymmetric set
+  has positive product mass is not the centered product, including a
+  threshold that is not the full sort:
+  \texttt{not\_map\_applyRule\_prod\_of\_asym},
+  \texttt{oddRuleRead\_ne\_centered\_of\_asym},
+  \texttt{thresholdSwapRead\_ne\_centered};
+  on \texttt{evenSpike} the selected indices remain those pairs and are zeros:
+  \texttt{oddRuleIndex\_rearranges\_pair},
+  \texttt{evenSpike\_oddRule\_pair\_zero};
+  this does not say that every measurable readout fails,
+  and it does not say that \texttt{convSampleNpmle} diverges;
+  sorting each pair so the first entry is smaller is the earlier special case:
+  \texttt{not\_map\_pairSort\_prod},
+  \texttt{pairSortRead\_ne\_centered};
+  a swap-invariant rearrangement of one fixed odd pairing transfers when
+  every odd coefficient is $0$, and the sign-of-sum rule realizes every
+  pattern $\mathbb{N}\to\mathrm{Bool}$, so the index is not a level cut:
+  \texttt{designLaw\_map\_oddRule},
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_oddRule},
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_pairSwap},
+  \texttt{pairSwapIndex\_not\_level};
+  no such rule is eventually centered for every unbounded-nonzero design:
+  \texttt{not\_forall\_unbounded\_oddRule\_eventually\_centered};
+  a countable level cut of injective zero enumerations transfers, including
+  \texttt{floorSlotRead} on \texttt{evenSpike}, whose slot $0$ is unbounded:
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_level},
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_floorSlot};
+  no such family is eventually centered for every unbounded-nonzero design:
+  \texttt{not\_forall\_unbounded\_level\_eventually\_centered};
+  a three-level cut of one invariant functional of three injective zero
+  enumerations transfers:
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_tuplePiece},
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_cycleSum};
+  no such triple is eventually centered for every unbounded-nonzero design:
+  \texttt{not\_forall\_unbounded\_tuplePiece\_eventually\_centered};
+  an anchor split of two injective zero enumerations transfers:
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_anchorSplit},
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_innerOdd};
+  no such split is eventually centered for every unbounded-nonzero design:
+  \texttt{not\_forall\_unbounded\_anchorSplit\_eventually\_centered};
+  a head-measurable formula that already lands in zeros except on an event
+  of probability tending to $0$ transfers:
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_headBlock\_vanishing};
+  \texttt{rareOddRead} on \texttt{evenSpike} has positive miss probability at
+  every $n$, that probability tends to $0$, and the pushforward is not the
+  centered product:
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_rareOdd},
+  \texttt{rareOddRead\_ne\_centered};
+  no index choice has vanishing miss for every unbounded-nonzero design:
+  \texttt{not\_forall\_unbounded\_headBlock\_miss\_tendsto};
+  \texttt{signOddRead} on \texttt{evenSpike} lands in zeros for every sample:
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_signOdd};
+  no head-block choice is eventually centered for every unbounded-nonzero design:
+  \texttt{not\_forall\_unbounded\_headBlock\_eventually\_centered};
+  an index map that does not read the sample transfers when its indices are
+  eventually zeros, including \texttt{oddRead} on \texttt{evenSpike}, where every
+  even coefficient equals $1$:
+  \texttt{tendsto\_measureReal\_convSampleNpmle\_of\_oddRead};
+  the tail is not centered at any $n$ when the nonzero set is unbounded:
+  \texttt{tailRead\_ne\_centered\_of\_unbounded};
+  no single index map serves every such design:
+  \texttt{not\_forall\_unbounded\_indexRead\_eventually\_centered};
+  the $n$ smallest absolute values on a window containing one nonzero coefficient,
+  and the same block after the absolute-value maximum is removed, agree with every
+  injective zero enumeration with probability tending to $0$:
+  \texttt{tendsto\_measureReal\_smallAbsRead\_agrees},
+  \texttt{tendsto\_measureReal\_spikeDropRead\_agrees};
+  the smallest label inside the quantile band is neither upward closed nor
+  swap-invariant, and on the one-spike design its separation probability does not
+  tend to $0$:
+  \texttt{exists\_nScale\_not\_tendsto\_measureReal\_bandMinPenalty\_sep};
+  that single-index penalty does not transfer centered \texttt{convSampleNpmle};
+  the full quantile band still fails:
+  \texttt{tendsto\_measureReal\_quantileBandPenalty\_sep};
+  upward-closed fast-cap penalties, including the upper median and top-$K$, already fail:
+  \texttt{tendsto\_measureReal\_upwardClosedPenalty\_sep});
+  full learning$\to$oracle transfer (selection consistency + active normality);
+  Winkler extreme-point theorem for measures (PDF blocked; no paywall bypass);
+  window-free joint $(\beta,\theta)$ Lip; RQ8 unrestricted half-plane Lebesgue;
+  large-$H$ EmWeight; general-measure $w'=-\mathrm{Var}$; nonlinear GLM score gaps.
+\end{itemize}
+
+\section{Open}
+\textbf{Precise remaining learning$\to$oracle gap.}
+True-universal near-gap scale meeting under iid null pilots is closed at
+\texttt{e21c41a}, but does \emph{not} imply selection consistency or active
+oracle normality for a learned prior--learning pair. For the frozen
+active-$\hat B$ certificate, under a positive $\beta_{\min}$ floor,
+$n\to\infty$, $p\to\infty$, and $\log(\max(p,2))/\sqrt n\to 0$,
+$\sqrt n(\beta^{(m)}_j-\beta^0_j)$ converges in distribution to $N(0,1)$
+for every iteration schedule
+(\texttt{tendstoInDistribution\_active\_emIter\_sqrt\_error\_stdNormal\_of\_betaMin\_floor}).
+The certificate is Borel by a finite active-set filter. This is not the
+full oracle, and it does not re-learn $(L,H,q)$. Still required:
+(i)~full NPMLE consistency beyond near-gap/universal scales;
+(ii)~transfer of learned weights into simultaneous admissible-region / support
+events for the actual EM/ECM output when hyperparameters are re-estimated;
+(iii)~uniqueness of the monotone fixed point, and the
+same limit after re-learning $(L,H,q)$.
+The inactive rate is verified for this frozen certificate:
+$\min_{j\notin S}\varphi(|\beta^{(m)}_j|)/\sqrt{n\log p}\to_p\infty$
+(\texttt{tendsto\_prob\_inactive\_emIter\_weight\_div\_inactiveRateDenom\_atTop\_of\_betaMin\_floor}),
+using the signal-inflated floor $\kappa n(\beta_{\min}-t)$.
+The null model, where that floor collapses to $t$, stays $\Theta(1)$.
+
+Large-H certificate EmWeight remains blocked
+(Popoviciu fit fails when $n t^2\to\infty$; tilted zero-envelope also fails for
+the $H{=}2A$ branch because $q_{\mathrm{Lo}}$ explodes).
+Scale-learned fixed-shape EmWeight is inhabited
+(\texttt{emWeightConcentrationGoalInProb\_scaleLearned\_iid});
+\texttt{learnHyper\_eq\_univ\_of\_pilotMax\_le} and
+\texttt{ebConsistencyGoal\_holds} closed;
+signal-dependent $\widehat B$ closed
+(\texttt{estimatedActiveTarget},
+\texttt{learnedWeight\_meets\_true\_of\_scalesFromPilotsActive};
+active-pilot envelope
+\texttt{tendsto\_prob\_activePilotMin\_gt\_universal\_iid}).
+First soft-threshold pilot$\to$0 / softThreshold-under-separation GEM surplus
+closed (including frozen-weight multi-iterate, inactive-monotone weight refresh,
+endogenous EmWeight $w(|\beta|)$ one-step couple, and one-step learned
+$(L,H,q)$ / near-gap couple via \texttt{EmWeightLearnedGemCouple};
+frozen-$\theta$ learned ECM Lip/contraction via \texttt{EmCoupleLearned}
+\emph{where previously compiled}).
+Controlled-odds tilted EmWeight inhabited under $qH/L\le 1/4$;
+near-gap EmWeight closed in probability
+(\texttt{mkNearGapCertificate}, \texttt{\ldots\_nearGap\_iid}).
+Finite/weighted-Dirac and compact-support continuous EM mono closed;
+exponential-moment Laplace-kernel integrability closed
+(\texttt{integrable\_exp\_completeLogMixedCont\_of\_exp\_moments});
+finite-Dirac concrete discharge closed
+(\texttt{integrable\_exp\_completeLogMixedCont\_finiteAtomMeasure}).
+Near-gap Lindsay packaging closed
+(\texttt{learnNearGapCertificate\_lindsay});
+frozen-$\theta$ near-gap ECM contraction criterion closed
+(\texttt{emCoupleLearnNearGapMap\_is\_contraction\_of\_scaleGap}).
+Adaptive joint-$(\beta,\theta)$ seeds closed: pilot$\to$gap Lip
+(\texttt{learnNearGapHyper\_gap\_lipschitz}), adaptive triangle
+(\texttt{emCoupleAdaptiveNearGapMap\_prodAbs\_triangle}),
+and fixed-$L$ weight/odds/high-rate hypersensitivity
+(\texttt{twoPointWeight\_abs\_sub\_le},
+\texttt{twoPointRho\_abs\_sub\_le\_of\_q},
+\texttt{twoPointRho\_abs\_sub\_le\_of\_H}).
+Winkler 1988 extremes remain open (PDF acquisition blocked; Unpaywall /
+Semantic Scholar / INFORMS without authorized PDF).
+
+\section{Numerical checks (executed)}
+Orthogonal deletion identity and general-design Bregman identity hold to
+machine precision ($\sim 10^{-13}$ / $\sim 10^{-15}$).
+On orthogonalised Gaussian designs with $n{=}80$, $p{=}30$, $s{=}5$,
+homogeneous weights $w=\sqrt{n\log p}$ (not oracle-informed), 40 replications:
+plain EM soft-thresholding had support recovery $0.15$;
+monotonicity-only GEM over-deleted (support recovery $0$; mean FN $1.58$);
+sufficient-improvement GEM ($\eta{=}0.5$) reached $0.225$;
+post-convergence magnitude thresholding recovered support in all replications;
+adaptive LASSO reached $0.975$; oracle unpenalized benchmark is $1$ by construction.
+Conclusion of this design: endogenous sparsification can destroy active signals
+when the weight/budget regime is harsh; monotonicity alone does not improve
+oracle recovery. Artifact:
+\texttt{experiments/results\_monotone\_threshold\_em.json}.
+
+\section*{Novelty note}
+Finite-sample feasibility of oracle weight scales as a generalized moment problem
+appears original relative to Zhang Bernstein (prescribed sequences) and
+Polson--Scott (envelope duality). Claim provisional pending Winkler/Lindsay audit.
+\end{document}
