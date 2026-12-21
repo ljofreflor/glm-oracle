@@ -225,6 +225,103 @@ and sample limits is needed. This extends the argument of
 [LeanWiki #49](https://github.com/ljofreflor/lean-wiki/pull/49) analytically
 to varying priors. Its fixed-prior theorem alone does not cover this update.
 
+## 7. Using the actual log-density term of the M step
+
+<!-- Cite [4] for the expected complete-data log likelihood. The moment guard,
+adaptive coefficient and proof below are additional design decisions. -->
+
+There is a second option that avoids the kernel in Section 4. It retains the
+prior-dependent part of the EM auxiliary function per coordinate,
+
+$
+Q_k(g)=\int\log g(s)\,P_k(ds),
+$
+
+where $P_k$ is exactly the averaged posterior of Section 4. Take a starting
+density positive almost everywhere with finite third moment. Use $q_0>0$ as
+before. At each step let $w$ be the **density** maximizing the unperturbed
+residual $S_q(g)=N(g)-qD(g)$ at $q=q_k$. It exists uniquely by Section 2,
+has $S_q(w)\ge0$ and $D(w)\le M/q_0$. This auxiliary solve makes the
+following rule constructive, at the cost of an additional optimization.
+
+Restrict trial densities to $\int s^3g(s)\,ds\le C_q=1+2\int s^3w(s)\,ds$.
+The bound is independent of the trial density. It is finite and uniformly
+bounded over $q\in[q_0,R]$ by the common exponential estimate of Section 5
+with $V=0$. Write $C=\max(0,\log(2/A))$. Since
+$\|u\|_\infty^2\le2\|u\|_2\|u'\|_2$, every candidate has
+$Q_k(g)\le C+D(g)$. The quantity $Q_k(w)$ is finite. Indeed the ODE of
+Section 2 for $\sqrt w$ gives $u''\le K^2u$ for a finite $K$ since the
+potential is bounded. Comparison with $u(0)e^{-Ks}$ gives a lower bound
+by this exponential, so $|\log w(s)|\le C_w(1+s)$. The posterior has a
+finite first moment.
+
+Set $\tau_k=q_0/(k+2)$, $D_{\max}=2(M+q_0)/q_0$ and choose
+
+$
+\eta_k=\min\left\{q_0/2,\frac{\tau_k}{1+C+D_{\max}+|Q_k(w)|}\right\}.
+$
+
+Take $g_k$ to maximize $S_q(g)+\eta_k Q_k(g)$ under the moment guard,
+then apply the same running maximum and coefficient update. This is a
+regularized M step with a changing coefficient. It is not the unrestricted
+EM algorithm and does not imply ascent of its original likelihood.
+
+**Existence and uniqueness.** The upper bound $M+\eta_k C-(q-\eta_k)D(g)$
+and comparison with $w$ bound maximizing sequences in square-root $H^1$.
+Local uniform compactness and the third-moment bound preserve unit mass
+and give convergence in weighted $L^1(1+s^2)$ along a subsequence.
+Fatou preserves the moment guard. The common upper bound on $\log g$
+along the sequence gives upper semicontinuity of $Q_k$ by reverse Fatou,
+allowing $\log 0=-\infty$. Weak lower semicontinuity of derivative energy
+therefore gives attainment. Since $P_k$ has a positive density almost
+everywhere, a finite optimum must be positive almost everywhere. Strict
+concavity of the log integral on such densities, concavity of $N$ and
+convexity of Fisher energy give uniqueness. The positivity hypothesis
+propagates to the next posterior. This proves full support in the measure
+sense. All moments are established for the limiting density, while only
+three are required for these intermediate fits.
+
+**A posterior-dependent error certificate.** Optimality against $w$ gives
+
+$
+(q-\eta_k)D(g_k)\le M+\eta_k(C+|Q_k(w)|)\le M+q_0 .
+$
+
+Hence $D(g_k)\le D_{\max}$ and
+
+$
+S_q(g_k)\ge S_q(w)-\eta_k(C+D_{\max}+|Q_k(w)|)
+\ge S_q(g_*)-\tau_k .
+$
+
+The last comparison uses the unrestricted optimality of $w$. It does not
+require $g_*$ to pass the trial guard. This is exactly the residual hypothesis
+in Section 3, even though the raw log score has unbounded oscillation. Thus
+all proposals have positive margins, converge to the same $g_*$ independently
+of the observations and start, and converge in weighted $L^1(1+s^2)$ by
+the uniform third-moment bound. Sections 5–6 apply with this tail argument
+replacing the exponential envelope for the moving densities.
+
+**Measurability details for this variant.** The unperturbed $w(q)$ varies
+continuously in weighted $L^1$ through order three and locally uniformly in
+square root, by the compactness and uniqueness argument of Section 5 with
+a common exponential envelope. Its value at zero is bounded away from zero
+on the compact parameter interval, and the preceding lower comparison has
+a common $K$ since $L\le M$. Hence $\log w(q)$ has a uniform linear envelope.
+Along convergent pilot inputs, induction gives convergence of posteriors
+in total variation weighted by $1+s$ from the preceding weighted density
+convergence through order two. This gives continuity of $Q_k(w)$, $\eta_k$
+and $C_q$. For moving maximizers extract a subsequence as in the existence
+proof. Upper semicontinuity still holds by truncating the logarithm below
+at $-m$, using total variation convergence and then sending $m$ to infinity.
+For a lower comparison mix the limiting optimizer with any small positive
+fraction of the limiting $w$. This fixed competitor has strict moment slack,
+is eventually feasible, and its log has a linear envelope. Its objective
+converges along the inputs. Sending the mixing fraction to zero recovers
+at least the limiting optimal value by concavity. Thus every extracted
+limit is the unique optimizer. This completes the induction and justifies
+measurability of the selected fits for deterministic initialization.
+
 ## References and attribution
 
 1. W. Dinkelbach (1967). [On Nonlinear Fractional Programming](https://doi.org/10.1287/mnsc.13.7.492). Management Science 13, 492–498. Parametric residual method.
