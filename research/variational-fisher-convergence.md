@@ -324,8 +324,10 @@ measurability of the selected fits for deterministic initialization.
 
 ## References and attribution
 
-1. W. Dinkelbach (1967). [On Nonlinear Fractional Programming](https://doi.org/10.1287/mnsc.13.7.492). Management Science 13, 492–498. Parametric residual method.
-2. B. R. Frieden (1990). [Fisher information, disorder, and the equilibrium distributions of physics](https://doi.org/10.1103/PhysRevA.41.4265). Physical Review A 41, 4265. Fisher variational background.
-3. H. Brezis (2011). [Functional Analysis, Sobolev Spaces and Partial Differential Equations](https://doi.org/10.1007/978-0-387-70914-7), Chapter 8. One-dimensional Sobolev theory.
-4. A. P. Dempster, N. M. Laird and D. B. Rubin (1977). [Maximum Likelihood from Incomplete Data Via the EM Algorithm](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x). JRSS B 39, 1–22. EM framework.
-5. H. Zou and R. Li (2008). [One-step sparse estimates in nonconcave penalized likelihood models](https://doi.org/10.1214/009053607000000802). Annals of Statistics 36, 1509–1533. One-step oracle context.
+[Download the five BibTeX entries](variational-fisher.bib). The keys below follow the LeanWiki registry.
+
+1. `dinkelbach1967fractional` · W. Dinkelbach (1967). [On Nonlinear Fractional Programming](https://doi.org/10.1287/mnsc.13.7.492). Management Science 13, 492–498. Parametric residual method.
+2. `frieden1990fisher` · B. R. Frieden (1990). [Fisher information, disorder, and the equilibrium distributions of physics](https://doi.org/10.1103/PhysRevA.41.4265). Physical Review A 41, 4265. Fisher variational background.
+3. `brezis2011functional` · H. Brezis (2011). [Functional Analysis, Sobolev Spaces and Partial Differential Equations](https://doi.org/10.1007/978-0-387-70914-7), Chapter 8. One-dimensional Sobolev theory.
+4. `dempster1977em` · A. P. Dempster, N. M. Laird and D. B. Rubin (1977). [Maximum Likelihood from Incomplete Data Via the EM Algorithm](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x). JRSS B 39, 1–22. EM framework.
+5. `zouli2008onestep` · H. Zou and R. Li (2008). [One-step sparse estimates in nonconcave penalized likelihood models](https://doi.org/10.1214/009053607000000802). Annals of Statistics 36, 1509–1533. One-step oracle context.
