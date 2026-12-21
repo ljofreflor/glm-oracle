@@ -1,5 +1,23 @@
 # glm-oracle worklog
 
+## 2026-12-21 — Issue #41: endogenous deletion threshold, budget window (Theorem IX)
+
+- **Question.** Is the GEM improvement budget large enough, or too large, for greedy
+  maximum-cardinality deletion to select the true support? The property is not assumed.
+- **Analytic** (`endogenous-budget-window-proof.md`):
+  - window theorem IX-a: exact selection iff `C_I ≤ G < C_I + (n/2) min_S u²`, over-deletion above the window, under-deletion below it;
+  - vanishing budget IX-b: `(n/2) b̂² ≤ G`;
+  - exact pilot budget IX-c;
+  - lower window edge IX-e: `|Z_j| ≤ 2w_j/n` off `S`, which removes the budget assumption of C9a at the pilot step;
+  - pilot over-deletion IX-d;
+  - in-probability phase transition `n β_min² ≍ p √(log p)` (§4, analytic only).
+- **Lean** (LeanWiki issue #53, branch `proof/IX-endogenous-budget-window`):
+  - `Optimization.GreedyBudgetWindow` and `OracleLasso.EndogenousBudgetWindow` at `e61b645`: CI run 50868859353 passed; 18 declarations audited, axioms ⊆ {propext, Classical.choice, Quot.sound}.
+  - `OracleLasso.PilotBudgetWindow` at `b8807ae`: CI pending.
+- **Numerics.** `experiments/sim_pilot_budget_window.py` (seed `20261221`). The budget was never below the window. At `n = 2000`, `β_min = 0.5`, the rule recovers the support for `p ≤ 50` and over-deletes for `p ≥ 200`. The deterministic lower bound held in 6400/6400 draws.
+- **Conclusion.** The greedy endogenous rule is not oracle-compatible in high dimension. The deletion count must be capped by a statistical threshold, with the budget used as an acceptance test.
+- **Next.** Budgets at later iterations, with weight refresh; a capped-deletion rule combining the C9a threshold with acceptance; Lean formalization of §4 (Chebyshev for bounded iid variables).
+
 ## 2026-12-18 — Issue #5: authentic hierarchical oracle (reorientation + P0A)
 
 - Reoriented research to the authentic orthogonal design and two-point marginal MAP
