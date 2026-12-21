@@ -1,5 +1,18 @@
 # glm-oracle worklog
 
+## 2026-12-21 — Issue #5: register merged LeanWiki SHAs
+
+- Review: LeanWiki PR #39 was closed unmerged, but its content reached `main` through
+  PR #40 (`dea9e8e`). PRs #42 (`009d613`) and #44 (`644f55d`) followed. #44 carries the
+  still-open #43; #49 (`517bf59`) carries the still-open #47 and #48.
+- Checked that the Lean statements match the analytic source (`twoRateObjective` is exactly
+  \(J_n\); Lemma 2, Lemma 3, Lemma 5, Lemma 7, Theorem 3, Lemma 10), and that LeanWiki CI
+  audits every declaration for non-standard axioms and rejects `sorry`/`admit`.
+- `THEOREMS.md`: new sections AM1–AM14 (authentic two-point marginal MAP) and FS1–FS5
+  (full-support and variational priors, a different estimator that does not learn
+  \((\eta,H)\)). `FRONTIER.md` and §9 of `authentic-marginal-map-proof.md` updated.
+- No new mathematics. Next: Theorems 1–2 (existence and measurable selector) in LeanWiki.
+
 ## 2026-12-18 — Issue #5: authentic hierarchical oracle (reorientation + P0A)
 
 - Reoriented research to the authentic orthogonal design and two-point marginal MAP

@@ -646,7 +646,7 @@ The proof never replaces \((\hat\eta,\hat H)\) by \((1/n,n)\). That pair is a fe
 
 ## 9. Lean lemma dependency order
 
-The following order is the mathematical dependency order. Items already present are marked. Nothing in this list has been type-checked as part of this argument.
+The following order is the mathematical dependency order. The names below are planning names. The formal status of each item, with the actual LeanWiki declaration names and merge SHAs, is in `THEOREMS.md`, rows AM1–AM14: items 1–3, 5, 7, 11 and 12 and the kernel half of item 6 are formally verified on LeanWiki `main`. The remaining items are not formalized.
 
 1. `laplaceCF_eq` — Lemma 1. Algebraic; no measure theory.
 2. `laplaceCF_fixed_rate_at_sqrt_n`, `laplaceCF_high_rate_at_sqrt_n`, `twoPointHierarchicalNullCF_at_sqrt_n` — already in `LeanWikiLib.Probability.LaplaceGaussianCF`. These are the algebraic specializations of Lemma 2, not yet the integral identification with \(K_n\).

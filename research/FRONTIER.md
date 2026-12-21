@@ -16,15 +16,24 @@ distinguishes the near-global selector from EM local maxima. §§7–8 of the
 research directive (activation cost → null deletion → active bias → one-step
 oracle) remain open analytically.
 
-**LeanWiki status (issue #5, branch `research/5-authentic-marginal-kernel`, PR #39).**
-- P0A partial: `NormalLaplaceKernel.lean` — positivity, Laplace/Gaussian envelopes,
-  multiplicative rate comparison, authentic `v=1/n` notation, continuity in \(z\).
-- P0C algebra: `HellingerAffinity.lean` — \(\Delta^2\le 8(1-\rho)\) and
-  \(\rho\le\exp(-\Delta^2/8)\) from the CS factorization (Lemma 10 packaging).
-- Axiom audits ⊆ {propext, Classical.choice, Quot.sound}.
-- Still missing: Jensen ratio bound, joint continuity in \(\lambda\), CF integral
-  identification with `integral_laplaceRateKernel_char`, integral Hellinger
-  affinity, LR Markov product, learning rates, oracle transfer.
+**LeanWiki status (merged on `main`; registry rows AM1–AM14 in `THEOREMS.md`).**
+- Merged: LeanWiki PR #40 (`dea9e8e`; carries the closed PR #39), PR #42
+  (`009d613`) and PR #44 (`644f55d`; carries the open PR #43). PR and main CI
+  passed; CI audit ⊆ {propext, Classical.choice, Quot.sound}.
+- Formally verified: Lemma 2 (CF identification and cosine moments), Lemma 3
+  (envelopes, joint continuity), Lemma 5 (Jensen), the kernel half of Lemma 6,
+  Lemma 7, Theorem 3 (comparison witness for the exact \(J_n\)), Lemma 10
+  (integral affinity and KL from the cosine gap), symmetry and affine
+  invariance of the marginal criterion.
+- Still missing in Lean: Theorem 1 (existence), Lemma 9 and Theorem 2
+  (measurable selector), the weight half of Lemma 6, Lemma 8, Lemmas 11–14
+  and Theorems 4–7 (likelihood-ratio tails, learning rates).
+- Open analytically and formally: §§7–8 oracle transfer (AM13).
+- Not this theorem: LeanWiki PRs #45, #46, #49 (rows FS1–FS5) prove oracle
+  properties for deterministic full-support priors chosen before the data and
+  for data-free prior selection. They do not learn \((\eta,H)\) from \(J_n\).
+- Redundant open PRs: LeanWiki #43, #47 and #48 are already on `main` (via #44
+  and #49); they can be closed rather than rebased.
 
 **Suspended (valid but not this theorem).** Fixed-noise selection, foreign
 pilots, replication centering, null extraction via known support, non-equivariant
@@ -32,8 +41,9 @@ penalties, near-gap certificates, global contractivity as a mandatory gate.
 Prior Lean on those tracks is retained; no further resources unless an explicit
 dependency of issue #5 appears.
 
-**Next.** Jensen \(K_n/\varphi_n\ge e^{-n/\lambda^2}\); Hellinger affinity from the
-cosine gap; then existence/selector and learning rates; then §§7–8 oracle transfer.
+**Next.** Theorem 1 and Theorem 2 (existence and measurable 1-approximate
+selector for \(J_n\)); then Lemma 11 (single-point likelihood-ratio tail from
+AM11) and the learning rates; then the §§7–8 oracle transfer.
 
 ## Bounded scale classes and dual surrogates (issue #35, C16c; 2026-12-14)
 
