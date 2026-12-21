@@ -240,3 +240,12 @@ LeanWiki formalization: issue #37, PR #38 (https://github.com/ljofreflor/lean-wi
 ## Legacy formalization in this repository
 
 The former `GlmOracle/` library (984 declarations) is now `LeanWikiLib.OracleLasso` on LeanWiki `main` @ `fa890bf` (PR #14). Modules `GlmOracle.X` became `LeanWikiLib.OracleLasso.X`, and the declaration namespace `GlmOracle` became `OracleLasso`; declaration names are otherwise unchanged. Its sources were removed from this repository in glm-oracle PR #16, after all 91 files were compared with the migrated copies modulo this renaming (issue #12). Earlier documents that cite `GlmOracle.*` declarations refer to the corresponding `OracleLasso.*` declarations @ `fa890bf`.
+
+
+## VF-1 · Sequential Fisher selection
+
+**Status** `ANALYTICALLY_PROVED`. [Proof and assumptions](variational-fisher-convergence.md), §§1–7, issue #38. No manuscript section assigned yet.
+
+For the two signed Laplace margins with 0 < r < d and 0 < B < A, positive certified lower start and either the bounded posterior feedback of §4 or the regularized EM log term with a third-moment constraint of §7, the exact proposals converge in L¹ to a unique full-support density independent of the observations and start. Their square roots converge in H¹. With the orthogonal Gaussian sequence, pilot initialization and beta-min in §6, the moving-weight fits converge and recover support with joint Gaussian limits on fixed active blocks. This uses local compactness, ODE positivity, tail control and a single simultaneous Gaussian event. It does not cover unrestricted EM, derivative convergence or general designs.
+
+**Formal dependency under review** · [LeanWiki PR #51](https://github.com/ljofreflor/lean-wiki/pull/51) at [ccaf1672e54e1bc4db53c42543033ba8c1ca44b4](https://github.com/ljofreflor/lean-wiki/commit/ccaf1672e54e1bc4db53c42543033ba8c1ca44b4) on its proof branch. Module and namespace `LeanWikiLib.Optimization.SafeguardedRatio`, declarations `residual_of_perturbation`, `gap_bound`, `scores`, `identified_limit`, `adaptive`. [PR verification and transitive audit](https://github.com/ljofreflor/lean-wiki/actions/runs/50780182130) and [push verification](https://github.com/ljofreflor/lean-wiki/actions/runs/50780175129). The PR audit passed across 6,067 declarations. Local audit passed for all five using only propext, Classical.choice and Quot.sound. The abstract component requires the compactness and identification property proved analytically in §2. It covers §3 only. VF-1 as a whole has no Lean declaration or full formal audit.
