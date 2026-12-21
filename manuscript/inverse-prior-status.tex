@@ -151,6 +151,36 @@ The weight is derived from $\pi$; it is not an independent penalty choice.
   maximises cardinality under the sparsity budget.
   Lean: \texttt{GreedyCardinality.MaxCardinalityGreedyGoal\_holds}.
 
+  \item \textbf{Budget window for the endogenous threshold (Theorem IX; issue \#41).}
+  Let $u=S(Z;w/n)$, let $G=q(\beta^k)-q(u)$, and let $C_I=\sum_{j\notin S}(n/2)u_j^2$. If
+  $|u|$ separates $S$ at some level, the greedy rule deletes exactly $S^c$ iff
+  $C_I\le G<C_I+(n/2)\min_{j\in S}u_j^2$. Above this window it deletes a true
+  signal, and always $(n/2)\widehat b^{\,2}\le G$. From the pilot $\beta^k=Z$,
+  \[
+    G_0\ \ge\ \sum_{|Z_j|\le w_j/n}\tfrac n2 Z_j^2+\sum_{|Z_j|>w_j/n}\tfrac{w_j^2}{2n},
+  \]
+  and $C_I\le G_0$ whenever $|Z_j|\le 2w_j/n$ off $S$. Under the latter condition the
+  C9a acceptance test passes at the pilot step without a budget assumption.
+  Lean (LeanWiki PR \#56, CI green, standard axioms; SHAs registered after merge):
+  \texttt{EndogenousBudgetWindow.exactSupportSeparation\_endogenous\_of\_window},
+  \texttt{not\_exactSupportSeparation\_endogenous\_of\_budget},
+  \texttt{PilotBudgetWindow.improvementBudget\_pilot\_ge},
+  \texttt{inactiveCost\_le\_improvementBudget\_pilot},
+  \texttt{monotoneDeletionCertificate\_pilot},
+  \texttt{pilot\_overdeletion}.
+  In probability, with iid $N(0,1/n)$ errors and weights $w_j=\kappa nt$ ($\kappa\ge1$), let
+  $c_0=P(|N(0,1)|\ge1)$. If eventually $(\kappa+1)t<\beta_{\min}$ and
+  $n\beta_{\min}^2\le c_0|S^c|/2$, and $|S^c|\to\infty$, the pilot endogenous threshold fails
+  exact separation with probability $\to1$. The proof is Chebyshev for
+  $\#\{j\notin S:n\omega_j^2\ge1\}$. Lean (same PR, CI green, standard axioms):
+  \texttt{PilotOverdeletionGaussian.tendsto\_prob\_not\_pilotSeparates\_iid}.
+  \emph{Informal, awaiting formalization:} with universal weights and Gaussian noise, the
+  greedy rule from the pilot deletes a true signal with probability $\to1$ once
+  $(p-s)\sqrt{\log p}/(n\beta_{\min}^2)\to\infty$, and recovers $S$ when
+  $n\beta_{\min}^2\gg p\sqrt{\log p}+s\log p$. Greedy max-cardinality deletion is
+  therefore not oracle-compatible in high dimension
+  (\texttt{research/endogenous-budget-window-proof.md}).
+
   \item \textbf{Approximate M-step closedness.}
   Vanishing optimisation error preserves weighted-abs minimality in the limit.
   Lean: \texttt{ApproximateArgmin.isWeightedAbsMin\_of\_tendsto\_approx}.
@@ -1060,6 +1090,13 @@ Conclusion of this design: endogenous sparsification can destroy active signals
 when the weight/budget regime is harsh; monotonicity alone does not improve
 oracle recovery. Artifact:
 \texttt{experiments/results\_monotone\_threshold\_em.json}.
+
+Pilot budget against the window (orthogonal, $s=5$, 200 replications per cell,
+$t=\sqrt{2\log p/n}$). With $n=2000$, $\beta_{\min}=0.5$ and universal weights $w=nt$, the
+greedy rule recovered $S$ in every replication for $p\le 50$ and in none for $p\ge 200$.
+With $n=200$, $\beta_{\min}=0.6$ it over-deleted in every replication from $p=20$. The
+budget was never below the window, and the lower bound on $G_0$ held in all 6400 draws.
+Artifact: \texttt{experiments/results\_pilot\_budget\_window.json}.
 
 \section*{Novelty note}
 Finite-sample feasibility of oracle weight scales as a generalized moment problem

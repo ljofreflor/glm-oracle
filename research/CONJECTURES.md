@@ -355,6 +355,20 @@ Status: **proved** for orthogonal equal-norm greedy exchange
 optimality of magnitude ordering remains open. The cutoff is determined by
 the auxiliary objective, not by the unknown true beta-min.
 
+**Budget window (issue #41).** Under separation at some level, the endogenous
+rule deletes exactly the inactive set iff `C_I ≤ G < C_I + (n/2) min_S u²`.
+Above the window it deletes a true signal; below it, it leaves inactive
+coordinates. Always `(n/2) b̂² ≤ G`, so `G_k → 0` forces `b̂_k → 0`. From the pilot
+start, `G_0 ≥ Σ_{zeroed}(n/2)Z_j² + Σ_{kept} w_j²/(2n)`, and the greedy rule
+over-deletes once `n β_min² ≲ p √(log p)`. Proofs and numerics are in
+`research/endogenous-budget-window-proof.md`. The deterministic parts are formalized in
+LeanWiki (`EndogenousBudgetWindow`, `PilotBudgetWindow`; PR #56, CI green, registry entry after merge).
+Over-deletion with probability → 1 is formalized at the weaker rate
+`n β_min² ≤ c₀ (p − s)/2` (`PilotOverdeletionGaussian.tendsto_prob_not_pilotSeparates_iid`,
+`c₀ = P(|N(0,1)| ≥ 1)`). The sharp `p √(log p)` transition is analytic only. **Consequence: greedy
+maximum-cardinality deletion is not oracle-compatible in high dimension.** The
+deletion count must be capped by a statistical threshold.
+
 ### C7c. Sufficient improvement and asymptotic exactness
 
 If $F_n$ is bounded above and every accepted update preserves a fraction $\eta>0$ of the full M-step gain, investigate $\sum_kG_k<\infty$, vanishing deletion cost, vanishing optimization error and stationary accumulation points. Under curvature, study the distance from the exact M-step. With convergence and suitable continuity, establish frozen-weight fixed-point equivalence for approximate M-steps.
@@ -380,7 +394,8 @@ Gaussian product-law packaging (`InactiveGaussianLawGoal_holds`) **proved**
 under independent inactive `N(0,1/n)` laws (`HasLaw` + `iIndepFun`).
 Executed homogeneous-weight sims show monotone GEM can over-delete;
 post-convergence thresholding / adaptive LASSO can fare better on that
-design. Separate intermediate recovery, stopped estimators, post-processed
+design. Issue #41 explains this: the pilot budget lies above the C7b window
+whenever `p √(log p) ≳ n β_min²` (`n = 80`, `p = 30` there). Separate intermediate recovery, stopped estimators, post-processed
 estimators and converged stationary solutions.
 
 ## C8. Beta-min, local stability and finite-sample recovery region
@@ -393,7 +408,10 @@ Status: **partial**. Deterministic endogenous separation ⇒ hard-threshold
 support **proved** (`EndogenousBetaMin.hardThreshold_support_eq_of_separation`);
 statistical `EndogenousSeparationGoal` and local tilted-variance certificates
 are available but full probabilistic recovery regions remain **open**.
-Empirical evidence is not an asymptotic theorem.
+Empirical evidence is not an asymptotic theorem. For the greedy endogenous
+rule from the pilot start (issue #41), the recovery region is analytically
+`n β_min² ≫ p √(log p) + s log p`. Outside it the rule deletes a true signal
+with probability tending to one.
 
 
 ## C9. Noise-calibrated monotone GEM and strong selection
@@ -404,7 +422,7 @@ A statistically calibrated deletion threshold (Donoho–Johnstone / restricted-d
 
 In orthogonal Gaussian regression with known variance, let $t_n=\sigma\sqrt{2\log(2p_n/\delta_n)/n}$ and use total likelihood normalization. On the event $\max_j|Z_j-\beta_j^0|\le t_n$, if $\beta_{\min,n}>2t_n+\sigma^2\max_{j\in S_n}w_j^{(k)}/n$, all active M-step coefficients exceed $t_n$ and all inactive coefficients are at most $t_n$. If the full candidate deletion set also satisfies the common-E-step budget, exact support follows at that iteration.
 
-Status: **deterministic certificate + iid Gaussian statistical inhabitation proved** (`exactSupportSeparation_of_uniform_pilot_error`; `endogenousSeparationGoalIndexed_iid_of_betaMin_margin` under eventual `βmin>2tₙ`). Deterministic and in-probability deletion-budget / GEM coupling under separation are **proved** (`monotoneDeletionCertificate_of_separation_budget`; `tendsto_prob_monotoneDeletion_iid_of_betaMin_budget` under pathwise univ budget ≥ `(n/2)·p·t²`). Endogenous iteration-dependent budgets and fixed-`Ω` packaging for non-product models remain open. The statistical threshold is not the true beta-min. No independence of learned weights and the data is required.
+Status: **deterministic certificate + iid Gaussian statistical inhabitation proved** (`exactSupportSeparation_of_uniform_pilot_error`; `endogenousSeparationGoalIndexed_iid_of_betaMin_margin` under eventual `βmin>2tₙ`). Deterministic and in-probability deletion-budget / GEM coupling under separation are **proved** (`monotoneDeletionCertificate_of_separation_budget`; `tendsto_prob_monotoneDeletion_iid_of_betaMin_budget` under pathwise univ budget ≥ `(n/2)·p·t²`). Endogenous iteration-dependent budgets and fixed-`Ω` packaging for non-product models remain open. At the pilot step the budget hypothesis is no longer needed. If `|Z_j| ≤ 2 w_j/n` on the inactive set (for example `w_j ≥ n t_n/2` on the uniform pilot-error event), the pilot budget pays the full inactive deletion cost. Hence deleting the eligible inactive set is GEM-acceptable for any threshold `b` (`PilotBudgetWindow.inactiveCost_le_improvementBudget_pilot`, `monotoneDeletionCertificate_pilot`, issue #41). The statistical threshold is not the true beta-min. No independence of learned weights and the data is required.
 
 ### C9b. Weak and strong statistical selection
 
