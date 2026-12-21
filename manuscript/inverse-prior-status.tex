@@ -933,6 +933,40 @@ at that commit.
 settles C16c for a fixed design-free prior, not the endogenous learning required by RQ10b.
 Global minimizers and orthogonal designs only.
 
+\section{Authentic two-point marginal MAP (issue \#5)}\label{sec:authmap}
+The estimator is a near-global maximizer of
+$J_n(\eta,H)=\sum_j\log f_{\eta,H}(Z_j)+\log\eta+\log(1-\eta)-2\log(1+H)$ over
+$\Theta=(0,1)\times[L,\infty)$. Here $f_{\eta,H}=\eta K_n(\cdot,L)+(1-\eta)K_n(\cdot,H)$, the
+kernel $K_n$ is the $N(0,1/n)$--Laplace convolution, and the data are
+$Z_j=\beta^0_j+\varepsilon_j/\sqrt n$. The pair $(1/n,n)$ is only a comparison point.
+Analytical proofs are in \texttt{research/authentic-marginal-map-proof.md}.
+\begin{enumerate}
+  \item {[F, LeanWiki \texttt{main}]} Lemma~5 (Jensen bound
+  $K_n(z,\lambda)\ge e^{-n/\lambda^2}\varphi_n(z)$), Lemma~2 (cosine gap), Lemma~10
+  (Hellinger and KL), and Theorem~3: on an event of probability tending to one,
+  $J_n(1/n,n)\ge\sum_{j\notin S}\log\varphi_n(Z_j)-(s+3)\log n-C_0$.
+  \item {[F, LeanWiki PRs \#52/\#54, unmerged]} Theorem~1 (maximizers exist for every
+  sample). Lemmas~6 and~9: a Borel grid selector that maximizes $J_n$ over the box
+  $\mathcal K_n=[e^{-p},1-e^{-p}]\times[L,e^{p}]$ up to $1$.
+  \item {[F, LeanWiki PR \#59, unmerged]} Lemma~12 and Theorem~2. Assume $n^\alpha\le p\le n$,
+  i.i.d.\ $N(0,1)$ errors and $s$ signals with $b\le|\beta^0_j|\le B$. Then, with probability
+  tending to one, the Borel selector is a $1$-approximate global maximizer of $J_n$, and every
+  $1$-approximate maximizer lies in $\mathcal K_n$ (\texttt{twoRate\_theorem2}). The null
+  chi-square step uses the threshold $\tfrac32 m$ and only $\operatorname{Var}(\varepsilon^2)<\infty$.
+  \item {[F, LeanWiki PR \#60, unmerged]} Lemma~11:
+  $P(\sum_i\log(f/\varphi_n)(X_i)\ge\tau)\le\rho^m e^{-\tau/2}$ under
+  $N(0,1/n)^{\otimes m}$, with $\rho$ the Hellinger affinity. Lemma~13: the uniform cosine
+  gaps $\Delta\ge e^{-1/2}/(2K)$ on $H^2\le nK$, and $\Delta\ge e^{-1/2}\eta/2$.
+  \item {[A]} Theorem~4 and Corollary~5 (learning rates
+  $\hat H>\sqrt n\,p^{1/8}$, $\hat\eta<p^{-7/16}$ w.p.\ $\to1$), and Theorems~6--7. These are
+  analytical only. The formal obligation is the union bound of Lemma~11 over the grid
+  ($N_n\le n^8$) together with the null-only form of Lemma~6.
+\end{enumerate}
+\textbf{Limits.} The result stops at $(\hat\eta,\hat H)$. Support recovery and the active
+one-step CLT under the learned prior (directive \S\S7--8) remain open. [F] marks results
+compiled and audited locally with standard axioms only. Items on unmerged PRs are not yet
+registered in \texttt{research/THEOREMS.md}.
+
 \section{Literature audit}
 Zhang (2015) Bernstein Thm~17 uses \emph{prescribed} $(\eta_n,\alpha_n)$, not learned
 mixers. Zhang--Li (2013) subordinators/ECME require care with properness.

@@ -1,5 +1,21 @@
 # glm-oracle worklog
 
+## 2026-12-21 — Issue #5: Lemma 11, Lemma 12 and the probabilistic Theorem 2
+
+- Audit of existing work. lean-wiki `main` (`fbc8360`) already contains Lemma 5, Lemma 2, Lemma 10 and Theorem 3, the last with \(P(\mathcal W_n)\to1\). Open PRs #52 and #54 (CI green) cover Theorem 1 and Lemmas 6/9. lean-wiki PR #58 from this session duplicates them, and closing it without merging is recommended. A rewritten Jensen module duplicating `main` was discarded before commit.
+- LeanWiki PR #59 (CI green at `cec266e`, run 50892572782), stacked on #54: `NormalLaplaceLocalization`.
+  - Lemma 12 (`twoRateObjective_le_witness_sub_two`).
+  - Theorem 2 in deterministic form (`twoRate_localization`) and probabilistic form (`twoRate_theorem2`). There are Borel selectors and events with \(P(G_n)\to1\). On \(G_n\) the selector is a 1-approximate global maximizer and every 1-approximate maximizer lies in \(\mathcal K_n\).
+  - Null chi-square by Chebyshev (`chiSquare_event_lower`). It uses only \(\operatorname{Var}(\varepsilon^2)<\infty\) and the threshold \(\tfrac32 m\), not \(m+m^{2/3}\).
+  - 15 declarations audited.
+- LeanWiki PR #60 (CI green at `21ba437`, run 50894616371), based on `main`: `LikelihoodRatioTail`.
+  - Lemma 11 in general form: Markov on \(\sqrt R\) under `Measure.pi`, \(E\sqrt R=\rho^m\), with separation and polynomial thresholds.
+  - Lemma 11 for \(f_{\eta,H}\) against \(N(0,1/n)^{\otimes m}\), via `affinity` and Lemma 10.
+  - 12 declarations audited.
+  - Lemma 13 (`NormalLaplaceCosineGapBounds`, same PR): \(\Delta\ge e^{-1/2}/(2K)\) on \(H^2\le nK\), and \(\Delta\ge e^{-1/2}\eta/2\). 5 declarations audited.
+- Local compilation: no errors or warnings. Audits ⊆ {propext, Classical.choice, Quot.sound}. No `sorry`, `admit` or custom axioms.
+- Next: Theorem 4 (grid union bound plus separation), then Lemma 14 and Theorem 6, then §§7–8.
+
 ## 2026-12-18 — Issue #5: authentic hierarchical oracle (reorientation + P0A)
 
 - Reoriented research to the authentic orthogonal design and two-point marginal MAP
